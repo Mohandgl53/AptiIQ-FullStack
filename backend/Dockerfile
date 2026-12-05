@@ -21,5 +21,5 @@ RUN npm run build
 # Expose port
 EXPOSE 3000
 
-# Start server
-CMD ["npm", "start"]
+# Apply committed schema migrations before starting the API.
+CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
