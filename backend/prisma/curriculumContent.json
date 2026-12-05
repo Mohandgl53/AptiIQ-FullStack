@@ -1,0 +1,1158 @@
+{
+  "subjects": [
+    {
+      "id": "math-001",
+      "name": "Mathematics",
+      "description": "Quantitative aptitude and mathematical reasoning",
+      "icon": "🔢",
+      "orderIndex": 1
+    },
+    {
+      "id": "logic-001",
+      "name": "Logical Reasoning",
+      "description": "Analytical and logical thinking",
+      "icon": "🧠",
+      "orderIndex": 2
+    },
+    {
+      "id": "verbal-001",
+      "name": "Verbal Ability",
+      "description": "English language and comprehension",
+      "icon": "📚",
+      "orderIndex": 3
+    }
+  ],
+  "chapters": [
+    {
+      "id": "math-ch-001",
+      "subjectId": "math-001",
+      "name": "Number Systems",
+      "description": "Types of numbers, LCM, HCF, divisibility rules",
+      "orderIndex": 1
+    },
+    {
+      "id": "math-ch-002",
+      "subjectId": "math-001",
+      "name": "Percentages & Profit/Loss",
+      "description": "Percentage calculations, profit, loss, discount",
+      "orderIndex": 2
+    },
+    {
+      "id": "math-ch-003",
+      "subjectId": "math-001",
+      "name": "Time, Speed & Distance",
+      "description": "Speed-distance-time problems, trains, boats",
+      "orderIndex": 3
+    },
+    {
+      "id": "math-ch-004",
+      "subjectId": "math-001",
+      "name": "Ratio, Proportion & Averages",
+      "description": "Ratios, proportions, mixtures, averages",
+      "orderIndex": 4
+    },
+    {
+      "id": "logic-ch-001",
+      "subjectId": "logic-001",
+      "name": "Series & Patterns",
+      "description": "Number series, letter series, pattern recognition",
+      "orderIndex": 1
+    },
+    {
+      "id": "logic-ch-002",
+      "subjectId": "logic-001",
+      "name": "Coding & Decoding",
+      "description": "Letter coding, number coding, substitution",
+      "orderIndex": 2
+    },
+    {
+      "id": "logic-ch-003",
+      "subjectId": "logic-001",
+      "name": "Syllogisms & Statements",
+      "description": "Logical deductions, conclusions, assumptions",
+      "orderIndex": 3
+    },
+    {
+      "id": "verbal-ch-001",
+      "subjectId": "verbal-001",
+      "name": "Vocabulary",
+      "description": "Synonyms, antonyms, word meanings",
+      "orderIndex": 1
+    },
+    {
+      "id": "verbal-ch-002",
+      "subjectId": "verbal-001",
+      "name": "Reading Comprehension",
+      "description": "Passage reading, inference, main idea",
+      "orderIndex": 2
+    },
+    {
+      "id": "verbal-ch-003",
+      "subjectId": "verbal-001",
+      "name": "Grammar & Sentence Correction",
+      "description": "Tenses, subject-verb agreement, error spotting",
+      "orderIndex": 3
+    },
+    {
+      "id": "math-ch-005",
+      "subjectId": "math-001",
+      "name": "Time & Work",
+      "description": "Work rates, combined work, and efficiency-based problems",
+      "orderIndex": 5
+    },
+    {
+      "id": "math-ch-006",
+      "subjectId": "math-001",
+      "name": "Algebra & Equations",
+      "description": "Linear equations, identities, and translating word problems",
+      "orderIndex": 6
+    },
+    {
+      "id": "math-ch-007",
+      "subjectId": "math-001",
+      "name": "Data Interpretation",
+      "description": "Tables, charts, ratios, averages, and percentage change",
+      "orderIndex": 7
+    },
+    {
+      "id": "logic-ch-004",
+      "subjectId": "logic-001",
+      "name": "Directions & Distance",
+      "description": "Orientation, turns, routes, and shortest-distance reasoning",
+      "orderIndex": 4
+    },
+    {
+      "id": "logic-ch-005",
+      "subjectId": "logic-001",
+      "name": "Seating Arrangements",
+      "description": "Linear and circular arrangements with multiple constraints",
+      "orderIndex": 5
+    },
+    {
+      "id": "logic-ch-006",
+      "subjectId": "logic-001",
+      "name": "Blood Relations & Ranking",
+      "description": "Family-tree reasoning, coded relations, and position rankings",
+      "orderIndex": 6
+    },
+    {
+      "id": "verbal-ch-004",
+      "subjectId": "verbal-001",
+      "name": "Para Jumbles & Sentence Order",
+      "description": "Build coherent paragraphs using grammar and transition clues",
+      "orderIndex": 4
+    },
+    {
+      "id": "verbal-ch-005",
+      "subjectId": "verbal-001",
+      "name": "Cloze Tests & Context",
+      "description": "Use grammar, meaning, and cohesion to complete passages",
+      "orderIndex": 5
+    },
+    {
+      "id": "verbal-ch-006",
+      "subjectId": "verbal-001",
+      "name": "Critical Reasoning",
+      "description": "Analyse arguments, assumptions, evidence, and conclusions",
+      "orderIndex": 6
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-math-ch1-01",
+      "chapterId": "math-ch-001",
+      "name": "Types of Numbers",
+      "orderIndex": 1,
+      "content": "Types of Numbers\n\nNatural Numbers: 1,2,3...\nWhole Numbers: 0,1,2...\nIntegers: ...,-2,-1,0,1,2...\nRational Numbers: p/q form (e.g. 1/2, 3/4)\nIrrational Numbers: cannot be expressed as p/q (e.g. sqrt(2), pi)\nReal Numbers: all rational + irrational\n\nKey Tip: In aptitude, numbers usually means positive integers unless stated otherwise."
+    },
+    {
+      "id": "lesson-math-ch1-02",
+      "chapterId": "math-ch-001",
+      "name": "LCM and HCF",
+      "orderIndex": 2,
+      "content": "LCM and HCF\n\nHCF: largest number dividing both numbers exactly.\nHCF(12,18): 12=2x2x3, 18=2x3x3, HCF=2x3=6\n\nLCM: smallest number divisible by both.\nFormula: LCM x HCF = Product of two numbers\nLCM(12,18) = (12x18)/6 = 36\n\nDivisibility Rules:\nBy 2: last digit even\nBy 3: digit sum divisible by 3\nBy 4: last 2 digits divisible by 4\nBy 9: digit sum divisible by 9\nBy 11: alternating digit sum divisible by 11"
+    },
+    {
+      "id": "lesson-math-ch1-03",
+      "chapterId": "math-ch-001",
+      "name": "Divisibility and Remainders",
+      "orderIndex": 3,
+      "content": "Divisibility and Remainders\n\nRemainder Theorem: a = b*q + r, where 0 <= r < b\nExample: 47 / 5 = 9 remainder 2\n\nCyclicity of Last Digits:\nPowers of 2: cycle 2,4,8,6 (period 4)\nPowers of 3: cycle 3,9,7,1 (period 4)\nPowers of 7: cycle 7,9,3,1 (period 4)\nExample: Last digit of 7^43? 43 mod 4 = 3, third in cycle = 3\n\nModular Arithmetic:\n(a+b) mod n = ((a mod n)+(b mod n)) mod n\n(a*b) mod n = ((a mod n)*(b mod n)) mod n"
+    },
+    {
+      "id": "lesson-math-ch2-01",
+      "chapterId": "math-ch-002",
+      "name": "Percentages Basics",
+      "orderIndex": 1,
+      "content": "Percentages\n\nPercentage = (Part/Whole) x 100\n\nPercentage Change:\nIncrease% = (Increase/Original) x 100\nDecrease% = (Decrease/Original) x 100\n\nKey Fractions: 1/2=50%, 1/3=33.33%, 1/4=25%, 1/5=20%, 1/8=12.5%, 1/10=10%\n\nSuccessive Changes: If value changes by x% then y%:\nNet change = x + y + (xy/100)%\nExample: +20% then -10%: Net = 20-10-(20x10/100) = 8%\n\nPopulation Formula: P x (1+r/100)^n"
+    },
+    {
+      "id": "lesson-math-ch2-02",
+      "chapterId": "math-ch-002",
+      "name": "Profit Loss and Discount",
+      "orderIndex": 2,
+      "content": "Profit, Loss and Discount\n\nCP = Cost Price, SP = Selling Price, MP = Marked Price\n\nProfit% = (Profit/CP) x 100\nLoss% = (Loss/CP) x 100\nSP = CP x (1 + Profit%/100)\nSP = CP x (1 - Loss%/100)\n\nDiscount% = (Discount/MP) x 100\nSP = MP x (1 - Discount%/100)\n\nCombined: If markup=m%, discount=d%:\nProfit% = m - d - (m*d)/100\n\nDishonest Trader: Uses x grams instead of 1000g:\nProfit% = (1000-x)/x x 100\nExample: 900g weight -> Profit% = 100/900 x 100 = 11.11%"
+    },
+    {
+      "id": "lesson-math-ch2-03",
+      "chapterId": "math-ch-002",
+      "name": "Simple and Compound Interest",
+      "orderIndex": 3,
+      "content": "Simple and Compound Interest\n\nSimple Interest: SI = (P x R x T)/100\nAmount = P + SI\nExample: P=1000, R=10%, T=3yr -> SI=300, Amount=1300\n\nCompound Interest: Amount = P x (1+R/100)^n\nCI = Amount - P\nExample: P=1000, R=10%, T=2yr -> Amount=1210, CI=210\n\nCI vs SI: For same P,R,T: CI > SI always (T>1)\nDifference for 2 years = P x (R/100)^2\n\nHalf-yearly: R->R/2, T->2T\nQuarterly: R->R/4, T->4T"
+    },
+    {
+      "id": "lesson-math-ch3-01",
+      "chapterId": "math-ch-003",
+      "name": "Speed Distance Time",
+      "orderIndex": 1,
+      "content": "Speed, Distance and Time\n\nSpeed = Distance / Time\nDistance = Speed x Time\nTime = Distance / Speed\n\nUnit Conversions:\nkm/h to m/s: multiply by 5/18\nm/s to km/h: multiply by 18/5\nExample: 72 km/h = 72 x 5/18 = 20 m/s\n\nAverage Speed:\nEqual distances: Avg = 2ab/(a+b)\nEqual times: Avg = (a+b)/2\nExample: 60 km/h going, 40 km/h returning -> Avg = 48 km/h\n\nRelative Speed:\nSame direction: |v1-v2|\nOpposite direction: v1+v2"
+    },
+    {
+      "id": "lesson-math-ch3-02",
+      "chapterId": "math-ch-003",
+      "name": "Trains and Boats",
+      "orderIndex": 2,
+      "content": "Trains and Boats\n\nTrain crossing a pole: Time = Length/Speed\nTrain crossing platform: Time = (Train+Platform)/Speed\nTwo trains opposite: Time = (L1+L2)/(v1+v2)\nTwo trains same dir: Time = (L1+L2)/|v1-v2|\n\nExample: 200m train at 72km/h crosses 300m platform:\nSpeed=20m/s, Time=(200+300)/20=25 seconds\n\nBoats and Streams:\nDownstream speed = u+v\nUpstream speed = u-v\nBoat speed = (Downstream+Upstream)/2\nStream speed = (Downstream-Upstream)/2\n\nExample: Downstream=15, Upstream=9 -> Boat=12, Stream=3"
+    },
+    {
+      "id": "lesson-math-ch3-03",
+      "chapterId": "math-ch-003",
+      "name": "Clocks and Calendars",
+      "orderIndex": 3,
+      "content": "Clocks and Calendars\n\nClock: 12 hours = 360 degrees\nHour hand: 0.5 degrees per minute\nMinute hand: 6 degrees per minute\nRelative speed: 5.5 degrees per minute\n\nAngle at H hours M minutes: |30H - 5.5M|\nExample: 3:20 -> |90-110| = 20 degrees\n\nHands coincide every 720/11 = 65.45 minutes\n\nCalendar Odd Days:\n1 ordinary year = 1 odd day\n1 leap year = 2 odd days\n100 years = 5 odd days\n400 years = 0 odd days\n\nLeap Year: divisible by 4, but century years must be divisible by 400.\n1900 is NOT a leap year. 2000 IS a leap year."
+    },
+    {
+      "id": "lesson-math-ch4-01",
+      "chapterId": "math-ch-004",
+      "name": "Ratio and Proportion",
+      "orderIndex": 1,
+      "content": "Ratio and Proportion\n\nRatio a:b = a/b. Equivalent ratios: 2:3 = 4:6 = 6:9\n\nProportion: a:b = c:d means a*d = b*c\n\nDividing N in ratio a:b:\nFirst part = N * a/(a+b)\nSecond part = N * b/(a+b)\nExample: Divide 120 in 3:5 -> 45 and 75\n\nDirect Proportion: y = kx (more x, more y)\nInverse Proportion: xy = k (more x, less y)\n\nMixture: Two solutions c1 and c2 mixed in ratio r1:r2:\nFinal concentration = (c1*r1 + c2*r2)/(r1+r2)"
+    },
+    {
+      "id": "lesson-math-ch4-02",
+      "chapterId": "math-ch-004",
+      "name": "Averages and Weighted Average",
+      "orderIndex": 2,
+      "content": "Averages\n\nAverage = Sum of values / Number of values\n\nProperties:\nIf each value increases by k, average increases by k\nIf each value multiplied by k, average multiplied by k\n\nWeighted Average: (n1*a1 + n2*a2)/(n1+n2)\nExample: Class A (30 students, avg 70) + Class B (20 students, avg 80):\nWeighted avg = (30*70+20*80)/50 = 74\n\nAlligation Rule: To mix items at p1 and p2 to get mean price m:\nRatio = (p2-m):(m-p1)\n\nShortcut: If avg of n numbers is A, replace x with y:\nNew avg = A + (y-x)/n"
+    },
+    {
+      "id": "lesson-math-ch4-03",
+      "chapterId": "math-ch-004",
+      "name": "Permutations and Combinations",
+      "orderIndex": 3,
+      "content": "Permutations and Combinations\n\nFundamental Principle: m ways AND n ways = m*n ways total\n\nPermutations (order matters): nPr = n!/(n-r)!\nArranging n items: n!\nExample: Arrange 3 from 5 letters: 5P3 = 60\n\nCombinations (order does not matter): nCr = n!/(r!*(n-r)!)\nExample: Choose 3 from 5: 5C3 = 10\n\nKey Identities:\nnC0 = nCn = 1\nnCr = nC(n-r)\n\nCircular arrangements: (n-1)!\nNecklace/bracelet: (n-1)!/2\nAt least one = Total - None"
+    },
+    {
+      "id": "lesson-logic-ch1-01",
+      "chapterId": "logic-ch-001",
+      "name": "Number Series",
+      "orderIndex": 1,
+      "content": "Number Series\n\nCommon Pattern Types:\n1. Arithmetic: constant difference (3,7,11,15 -> +4)\n2. Geometric: constant ratio (2,6,18,54 -> x3)\n3. Squares: 1,4,9,16,25...\n4. Cubes: 1,8,27,64,125...\n5. Fibonacci: each term = sum of previous two (1,1,2,3,5,8,13...)\n6. Difference series: differences form a pattern (2,3,5,9,17 -> differences 1,2,4,8)\n7. Mixed: 1,2,6,24,120 (x2,x3,x4,x5 = factorials)\n\nStrategy:\n1. Find differences between consecutive terms\n2. If not constant, find differences of differences\n3. Check multiplication/division patterns\n4. Look for alternating patterns"
+    },
+    {
+      "id": "lesson-logic-ch1-02",
+      "chapterId": "logic-ch-001",
+      "name": "Letter and Alphanumeric Series",
+      "orderIndex": 2,
+      "content": "Letter and Alphanumeric Series\n\nAlphabet Positions: A=1,B=2,...,Z=26\nReverse: A=26,B=25,...,Z=1\nEJOTY trick: E=5,J=10,O=15,T=20,Y=25\n\nLetter Series Patterns:\nA,C,E,G,? -> skip 1 letter -> I\nZ,X,V,T,? -> reverse, skip 1 -> R\n\nAlphanumeric Series:\nA1,C3,E5,G7,? -> letters skip 1, numbers +2 -> I9\n\nStrategy:\nWrite alphabet with positions\nCheck +1,+2,+3 jumps\nCheck reverse alphabet\nLook for vowel/consonant patterns"
+    },
+    {
+      "id": "lesson-logic-ch1-03",
+      "chapterId": "logic-ch-001",
+      "name": "Analogy and Classification",
+      "orderIndex": 3,
+      "content": "Analogy and Classification\n\nAnalogy - Find the relationship in first pair, apply to second:\nPart to whole: Wheel:Car :: Page:Book\nTool to use: Pen:Write :: Knife:Cut\nCause to effect: Fire:Smoke :: Rain:Flood\nDegree: Warm:Hot :: Cool:Cold\nWorker to product: Baker:Bread :: Carpenter:Furniture\n\nNumber Analogy:\n4:16 :: 5:25 (square)\n3:27 :: 4:64 (cube)\n\nClassification (Odd One Out):\nFind the item that does not belong.\nExample: Apple,Mango,Potato,Banana -> Potato (vegetable)\nExample: 8,27,64,100,125 -> 100 (not a perfect cube)\n\nStrategy: Check squares, cubes, primes, even/odd, multiples"
+    },
+    {
+      "id": "lesson-logic-ch2-01",
+      "chapterId": "logic-ch-002",
+      "name": "Letter Coding",
+      "orderIndex": 1,
+      "content": "Letter Coding\n\nType 1 - Shift Coding: each letter shifted by fixed number\nExample: CAT=FDW means +3 shift. DOG -> GRJ\n\nType 2 - Reverse Alphabet: A<->Z, B<->Y, C<->X...\nExample: COME=XLNV (reverse alphabet)\n\nType 3 - Position based: odd/even positions shift differently\n\nType 4 - Word Coding: APPLE=BQQMF means each letter +1\n\nStrategy:\n1. Write original and coded word side by side\n2. Find the difference for each letter\n3. Check if difference is constant\n4. Apply same rule to question word\n\nCommon patterns: +1,+2,+3 shifts, reverse alphabet, alternate shifts"
+    },
+    {
+      "id": "lesson-logic-ch2-02",
+      "chapterId": "logic-ch-002",
+      "name": "Number Coding and Substitution",
+      "orderIndex": 2,
+      "content": "Number Coding and Substitution\n\nNumber Coding: Letters replaced by numbers\nExample: A=1,B=2,C=3... CAB = 312\n\nSubstitution Coding: Words replaced by other words\nExample:\nsky is blue = pqr stu vwx\nblue is beautiful = vwx stu abc\nCode for beautiful = abc (find word in both sentences)\n\nSymbol Coding: Letters replaced by symbols A=@, B=#...\n\nDecoding: Reverse the coding process\nIf +3 was used to encode, use -3 to decode\n\nMatrix Coding: 5x5 matrix, each letter has row-column code\nA=11, B=12, H=23 etc."
+    },
+    {
+      "id": "lesson-logic-ch2-03",
+      "chapterId": "logic-ch-002",
+      "name": "Direction and Distance",
+      "orderIndex": 3,
+      "content": "Direction and Distance\n\nThe 8 Directions: N, NE, E, SE, S, SW, W, NW\n\nTurning Rules:\nLeft turn from North -> West\nRight turn from North -> East\n180 degree turn -> Opposite direction\n\nShadow Problems:\nMorning (sunrise East): Shadow falls West\nEvening (sunset West): Shadow falls East\nNoon: Shadow falls North (in India)\n\nDistance Calculation: Use Pythagoras theorem\nIf you go a East and b North: Distance = sqrt(a^2 + b^2)\n\nExample: Walk 5km North, right 3km, right 5km.\nFinal position: 3km East of start. Distance = 3km\n\nTip: Draw the path. Final distance is not equal to total distance walked"
+    },
+    {
+      "id": "lesson-logic-ch3-01",
+      "chapterId": "logic-ch-003",
+      "name": "Syllogisms",
+      "orderIndex": 1,
+      "content": "Syllogisms\n\nTypes of Statements:\nA (Universal Positive): All A are B -> A is subset of B\nE (Universal Negative): No A is B -> A and B have no overlap\nI (Particular Positive): Some A are B -> A and B overlap\nO (Particular Negative): Some A are not B\n\nVenn Diagram Approach: Draw circles, check if conclusion is ALWAYS true.\n\nDefinite Conclusions:\nAll A are B + All B are C -> All A are C\nAll A are B + No B is C -> No A is C\nSome A are B + All B are C -> Some A are C\nNo A is B -> No B is A (conversion)\n\nPossibility: Check if conclusion is possible (not contradicted)\n\nExam Strategy: Draw all possible Venn diagrams, check if conclusion holds in ALL cases"
+    },
+    {
+      "id": "lesson-logic-ch3-02",
+      "chapterId": "logic-ch-003",
+      "name": "Assumptions and Inferences",
+      "orderIndex": 2,
+      "content": "Assumptions and Inferences\n\nAssumption: Something taken for granted in a statement.\nRules:\nMust be implicit (not explicitly stated)\nMust be necessary for the statement to make sense\nShould not be too broad or too narrow\n\nExample: Join our coaching to crack IIT-JEE\nValid assumption: Students want to crack IIT-JEE\nInvalid: All students will crack IIT-JEE (too strong)\n\nInferences: Conclusion drawn from the statement.\nTypes: Definitely True, Probably True, Definitely False, Probably False, Data Inadequate\n\nCourses of Action: Must address root cause, be feasible, not create bigger problems\n\nTip: Do not use outside knowledge. Only use given information."
+    },
+    {
+      "id": "lesson-logic-ch3-03",
+      "chapterId": "logic-ch-003",
+      "name": "Blood Relations and Seating",
+      "orderIndex": 3,
+      "content": "Blood Relations and Seating Arrangement\n\nBlood Relations:\nFather or Mother brother = Uncle\nFather or Mother sister = Aunt\nUncle or Aunt child = Cousin\nSon wife = Daughter-in-law\nWife or Husband brother = Brother-in-law\n\nSolving: Draw a family tree. Use M/F for gender.\nExample: A is son of B. C is daughter of A. C is B granddaughter.\n\nLinear Seating:\nA is to the left of B: draw positions\nExactly 2 people between A and B: count carefully\n\nCircular Seating:\nFix one person as reference point\nArrange others relative to them\nImmediate left/right = adjacent seats\n\nStrategy: List all constraints, start with most specific"
+    },
+    {
+      "id": "lesson-verbal-ch1-01",
+      "chapterId": "verbal-ch-001",
+      "name": "Synonyms and Antonyms",
+      "orderIndex": 1,
+      "content": "Synonyms and Antonyms\n\nSynonyms (same meaning):\nAbundant = Plentiful, Copious, Ample\nAmbiguous = Vague, Unclear, Equivocal\nBenevolent = Kind, Generous, Philanthropic\nCandid = Frank, Honest, Straightforward\nDiligent = Hardworking, Industrious, Assiduous\nEloquent = Articulate, Fluent, Expressive\nFrugal = Thrifty, Economical, Sparing\nGregarious = Sociable, Outgoing, Extroverted\n\nAntonyms (opposite meaning):\nAbundant <-> Scarce\nBenevolent <-> Malevolent\nCandid <-> Deceptive\nDiligent <-> Lazy\nEloquent <-> Inarticulate\nFrugal <-> Extravagant\n\nWord Roots: bene=good, mal=bad, loqui=speak, greg=group"
+    },
+    {
+      "id": "lesson-verbal-ch1-02",
+      "chapterId": "verbal-ch-001",
+      "name": "One Word Substitution",
+      "orderIndex": 2,
+      "content": "One Word Substitution\n\nCommon Substitutions:\nOne who speaks two languages = Bilingual\nOne who eats both plants and animals = Omnivore\nFear of water = Hydrophobia\nStudy of birds = Ornithology\nOne who walks in sleep = Somnambulist\nGovernment by the people = Democracy\nMurder of father = Patricide\nOne who lives on others = Parasite\nIncapable of being corrected = Incorrigible\nOne who doubts everything = Skeptic\n\nIdioms:\nBite the bullet = Endure pain\nBreak the ice = Start a conversation\nBurn the midnight oil = Work late\nHit the nail on the head = Be exactly right\nLet the cat out of the bag = Reveal a secret\nOnce in a blue moon = Very rarely"
+    },
+    {
+      "id": "lesson-verbal-ch1-03",
+      "chapterId": "verbal-ch-001",
+      "name": "Word Analogies",
+      "orderIndex": 3,
+      "content": "Word Analogies\n\nTypes of Word Relationships:\n1. Synonym: Happy:Joyful :: Sad:Sorrowful\n2. Antonym: Hot:Cold :: Fast:Slow\n3. Part to Whole: Chapter:Book :: Verse:Poem\n4. Tool to Action: Pen:Write :: Scissors:Cut\n5. Worker to Workplace: Doctor:Hospital :: Teacher:School\n6. Worker to Product: Author:Novel :: Sculptor:Statue\n7. Degree: Warm:Hot :: Cool:Cold :: Chilly:Freezing\n8. Cause and Effect: Fire:Smoke :: Rain:Flood\n9. Symbol to Concept: Dove:Peace :: Scales:Justice\n10. Animal to Sound: Dog:Bark :: Cat:Meow :: Lion:Roar\n\nStrategy:\n1. Identify relationship in first pair\n2. Express as sentence: A is the ___ of B\n3. Apply same relationship to find answer"
+    },
+    {
+      "id": "lesson-verbal-ch2-01",
+      "chapterId": "verbal-ch-002",
+      "name": "Reading Comprehension Strategy",
+      "orderIndex": 1,
+      "content": "Reading Comprehension\n\n5-Step Approach:\n1. Skim the passage (30 seconds) - get main idea\n2. Read the questions before reading in detail\n3. Read actively - underline key points\n4. Answer factual questions directly from text\n5. Infer for inference questions using logic\n\nQuestion Types:\nMain Idea: What is the passage primarily about?\nFactual: Directly stated in passage\nInference: Not directly stated, must be deduced\nVocabulary in Context: Use surrounding sentences\nAuthors Tone: Positive/Negative/Neutral\n\nCommon Mistakes:\nUsing general knowledge instead of passage\nSelecting too extreme answers\nMissing scope of question\n\nTime: 60-70% reading, 30-40% answering"
+    },
+    {
+      "id": "lesson-verbal-ch2-02",
+      "chapterId": "verbal-ch-002",
+      "name": "Para Jumbles",
+      "orderIndex": 2,
+      "content": "Para Jumbles\n\nStrategy:\nStep 1 - Find Opening Sentence:\nIntroduces the topic\nNo pronoun reference to unknown entity\nNo connective words at start (however, therefore)\nOften has a general statement\n\nStep 2 - Find Closing Sentence:\nConcludes or summarizes\nMay have: thus, therefore, finally\n\nStep 3 - Find Mandatory Pairs:\nPronoun -> Noun (he/she/it -> person introduced earlier)\nThis/That/These/Those -> refers to previous sentence\nConnectives: However=contrast, Moreover=addition\n\nConnector Words:\nHowever/But/Yet = Contrast\nMoreover/Furthermore/Also = Addition\nTherefore/Thus/Hence = Conclusion\nFor example/For instance = Illustration\nFirst/Then/Finally = Sequence"
+    },
+    {
+      "id": "lesson-verbal-ch2-03",
+      "chapterId": "verbal-ch-002",
+      "name": "Critical Reasoning",
+      "orderIndex": 3,
+      "content": "Critical Reasoning\n\nArgument Structure:\nPremise: Evidence/facts given\nConclusion: What is being argued\nAssumption: Unstated premise bridging premise to conclusion\n\nQuestion Types:\n1. Strengthen: Find option making conclusion more likely\n2. Weaken: Find option making conclusion less likely\n3. Find Assumption: Unstated premise without which argument fails\n4. Identify Conclusion: Look for therefore, thus, hence, so\n5. Paradox: Explain why two contradictory facts can both be true\n\nNegation Test for Assumptions:\n1. Negate the option\n2. If argument becomes invalid -> it IS an assumption\n3. If argument still holds -> it is NOT an assumption\n\nCommon Traps: Out of scope, too extreme, strengthen vs weaken confusion"
+    },
+    {
+      "id": "lesson-verbal-ch3-01",
+      "chapterId": "verbal-ch-003",
+      "name": "Tenses and Subject-Verb Agreement",
+      "orderIndex": 1,
+      "content": "Tenses and Subject-Verb Agreement\n\nTense Overview:\nSimple Present: She writes every day\nPresent Continuous: She is writing now\nPresent Perfect: She has written the letter\nSimple Past: She wrote yesterday\nPast Perfect: She had written before I arrived\nSimple Future: She will write tomorrow\n\nSubject-Verb Agreement Rules:\n1. Singular subject -> singular verb: The dog runs fast\n2. Plural subject -> plural verb: The dogs run fast\n3. Collective nouns -> singular: The team is ready\n4. Either/Neither + singular -> singular: Either Ram or Shyam is coming\n5. Each/Every/Everyone -> singular: Each student has a book\n6. Uncountable nouns -> singular: The information is correct\n\nCommon Errors:\nHe dont know -> He doesnt know\nThe data are correct (data is plural of datum)"
+    },
+    {
+      "id": "lesson-verbal-ch3-02",
+      "chapterId": "verbal-ch-003",
+      "name": "Error Spotting",
+      "orderIndex": 2,
+      "content": "Error Spotting\n\nCommon Error Categories:\n\n1. Subject-Verb Agreement:\nWrong: The list of items are on the table\nRight: The list of items is on the table (subject=list)\n\n2. Pronoun-Antecedent:\nWrong: Everyone should bring their book\nRight: Everyone should bring his or her book\n\n3. Tense Errors:\nWrong: When I reached, he already left\nRight: When I reached, he had already left (past perfect)\n\n4. Preposition Errors:\nGood at (skill), Interested in, Afraid of, Responsible for, Married to\nWrong: She is good in mathematics\nRight: She is good at mathematics\n\n5. Article Errors:\nWrong: She is an university student (u sounds like yu)\nRight: She is a university student\n\n6. Redundancy:\nWrong: Return back to your seat\nRight: Return to your seat"
+    },
+    {
+      "id": "lesson-verbal-ch3-03",
+      "chapterId": "verbal-ch-003",
+      "name": "Fill in the Blanks",
+      "orderIndex": 3,
+      "content": "Fill in the Blanks\n\nSingle Blank Strategy:\nRead the entire sentence\nIdentify the tone (positive/negative)\nUse context clues (contrast words, cause-effect)\nEliminate options that do not fit grammatically\n\nDouble Blank: Both blanks must fit logically and grammatically\nCheck if blanks have similar or contrasting relationship\nEliminate options where even one blank does not fit\n\nContext Clue Words:\nAlthough/Despite/However = Contrast (opposite meaning in blank)\nBecause/Since/Therefore = Cause-effect (similar meaning)\nAnd/Also/Moreover = Addition (similar meaning)\nBut/Yet/Nevertheless = Contrast\n\nExample: Although she was _____, she completed the marathon.\nAlthough signals contrast -> blank should be negative (tired, exhausted)\n\nCommon Collocations:\nMake a decision (not take a decision)\nDo homework (not make homework)\nPay attention (not give attention)"
+    },
+    {
+      "id": "lesson-math-work-01",
+      "chapterId": "math-ch-005",
+      "name": "Work Rates and One-Day Work",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Convert completion time into a rate of work.\n- Compare workers without guessing from the number of days.\n\n## The core model\nTreat one complete job as 1 unit. If a person finishes it in `n` days, that person's rate is `1/n` job per day. Rates add when people work together. For a fixed job, time and rate are inversely related: doubling the rate halves the time.\n\n## Worked example\nA can finish a task in 12 days. A's rate is `1/12` per day. In 4 days A completes `4/12 = 1/3`, so `2/3` remains. Always state what the unit of work is before calculating.\n\n## Reliable method\n1. Find each one-day rate.\n2. Add or subtract rates according to who is working.\n3. Divide remaining work by the resulting rate.\n4. Check that the answer is less than the slowest solo time when workers cooperate.\n\n## Common mistake\nDo not add days. Two people taking 12 and 18 days do not take 30 days together; add `1/12 + 1/18` instead."
+    },
+    {
+      "id": "lesson-math-work-02",
+      "chapterId": "math-ch-005",
+      "name": "Combined Work and Efficiency",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Solve combined-work and efficiency questions.\n- Use a common total of work to avoid awkward fractions.\n\n## Common-unit method\nFor workers taking 12 and 18 days, choose total work as LCM(12,18) = 36 units. Their rates are 3 and 2 units per day, so together they complete 5 units per day and finish in `36/5 = 7.2` days. This is the same as adding reciprocal rates.\n\n## Efficiency ratios\nIf A is twice as efficient as B, their rates are 2:1. For equal work, their times are in the inverse ratio 1:2. If A alone takes 10 days and B is half as efficient, B takes 20 days.\n\n## Alternating shifts\nCalculate the work done during one complete repeating cycle first. Subtract full cycles from the total, then use the rate of the next worker for the remaining part. Keep track of whose turn comes next.\n\n## Check your result\nRates have units such as units/day; time has units of days. A result that makes the team slower than its fastest member signals an arithmetic or interpretation error."
+    },
+    {
+      "id": "lesson-math-work-03",
+      "chapterId": "math-ch-005",
+      "name": "Pipes, Cisterns, and Work Left",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Combine filling and emptying rates.\n- Handle workers who start or stop partway through a job.\n\n## Inlet and outlet rates\nA filling pipe is a positive rate; a drain is a negative rate. If an inlet fills a tank in 6 hours and an outlet empties it in 9 hours, the net rate is `1/6 - 1/9 = 1/18` tank per hour. With both open, the empty tank fills in 18 hours.\n\n## Changing workers\nSuppose A works alone for 4 days on a job that takes A 12 days. A completes `4/12 = 1/3`. If B can finish the full job in 18 days, B's rate is `1/18`; the remaining `2/3` takes `(2/3)/(1/18) = 12` days.\n\n## Exam routine\nWrite a short timeline, mark each interval, and calculate work for each interval separately. Add completed portions at the end.\n\n## Pitfalls\nA negative net rate means the tank is draining or the task is moving backwards. If net rate is zero, the level does not change; the task never completes under those conditions."
+    },
+    {
+      "id": "lesson-math-algebra-01",
+      "chapterId": "math-ch-006",
+      "name": "Linear Equations and Balance",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Solve one-variable linear equations.\n- Preserve equality while simplifying.\n\n## Balance principle\nAn equation is a balance. Whatever operation you apply to one side, apply to the other. For `3x + 7 = 25`, subtract 7 from both sides to get `3x = 18`, then divide by 3: `x = 6`. Verify by substitution: `3(6)+7 = 25`.\n\n## Equations with brackets\nExpand brackets carefully, collect variable terms on one side, and constants on the other. Example: `2(x+4)=3x-1` becomes `2x+8=3x-1`; subtract `2x`, add 1, and obtain `x=9`.\n\n## Word-problem translation\nChoose a variable and write what it represents. “Five more than twice a number is 23” becomes `2x+5=23`, so `x=9`. Translate “is” as equality and keep the order of phrases.\n\n## Check\nSubstitute the answer into the original statement, not just the simplified equation. This catches sign and bracket errors."
+    },
+    {
+      "id": "lesson-math-algebra-02",
+      "chapterId": "math-ch-006",
+      "name": "Algebraic Identities and Factorisation",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Recognise useful square identities.\n- Factor simple quadratic expressions.\n\n## Identities worth knowing\n- `(a+b)^2 = a^2 + 2ab + b^2`\n- `(a-b)^2 = a^2 - 2ab + b^2`\n- `a^2-b^2 = (a-b)(a+b)`\n\nThese identities speed up arithmetic and simplify expressions. For example, `49^2 = (50-1)^2 = 2500-100+1 = 2401`.\n\n## Factoring a monic quadratic\nFor `x^2+bx+c`, find two numbers whose sum is `b` and product is `c`. Thus `x^2-5x+6 = (x-2)(x-3)`, so its roots are 2 and 3. Check by expanding.\n\n## Sign discipline\nA negative product means opposite signs; a positive product means matching signs. The sum identifies which pair works. Do not confuse factors with roots: set each factor equal to zero after factoring.\n\n## Practice habit\nExpand your proposed factors to verify the middle term and constant."
+    },
+    {
+      "id": "lesson-math-algebra-03",
+      "chapterId": "math-ch-006",
+      "name": "Modeling Aptitude Word Problems",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Turn ages, prices, and number relationships into equations.\n- Keep units and constraints visible.\n\n## A four-step model\n1. Define the unknown with a variable.\n2. Express every other quantity using that variable.\n3. Translate the relationship into an equation.\n4. Solve and check the story's constraints.\n\n## Worked age example\nA mother is three times her child's age. In 8 years, she will be twice the child's age. Let the child's age be `x`; the mother's is `3x`. Then `3x+8 = 2(x+8)`, so `x=8`; the mother is 24. Check the future ages: 16 and 32, and 32 is twice 16.\n\n## Consecutive integers\nRepresent consecutive integers as `n`, `n+1`, and `n+2`, not as three unrelated variables. For an even integer, use `2n`; for an odd integer, use `2n+1`.\n\n## Pitfalls\n“Twice older” is ambiguous in ordinary language. Use exact phrases such as “twice as old” and translate them literally before calculating."
+    },
+    {
+      "id": "lesson-math-di-01",
+      "chapterId": "math-ch-007",
+      "name": "Reading Tables and Units",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Read row and column labels before calculating.\n- Select the right operation for totals, differences, and averages.\n\n## Start with the table structure\nIdentify the population, period, unit, and whether values are counts, percentages, or currency. A number such as 240 may mean students, thousands of rupees, or units sold. Never infer the unit from the number alone.\n\n## Worked example\nA store sells 120, 150, and 180 notebooks over three months. The total is `120+150+180=450`; the average is `450/3=150` notebooks per month. The increase from month 1 to month 3 is 60 notebooks, or `60/120 × 100 = 50%` relative to month 1.\n\n## Efficient workflow\n- Read the question first to know which rows matter.\n- Copy only the needed values.\n- Estimate the answer before doing exact arithmetic.\n- Include units in the final answer.\n\n## Common trap\nA percentage increase uses the starting value as the denominator, not the ending value."
+    },
+    {
+      "id": "lesson-math-di-02",
+      "chapterId": "math-ch-007",
+      "name": "Bar Charts, Line Graphs, and Comparisons",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Extract values from chart scales.\n- Compare categories and calculate change.\n\n## Read the axes\nCheck the axis labels, scale interval, legend, and time period. If a chart begins at 50 rather than 0, a visual bar twice as tall does not necessarily represent twice the value. Read the numeric scale.\n\n## Comparing values\nFor values 80 and 100, the difference is 20. The percentage by which 100 exceeds 80 is `20/80 × 100 = 25%`. If asked how much 80 is less than 100, the base changes: `20/100 × 100 = 20%`.\n\n## Multi-step questions\nWhen a question combines two years or categories, write each selected value before calculating. For an average across categories, add the raw counts first; do not average percentages unless their group sizes are equal.\n\n## Accuracy checks\nRound only at the end. An answer should fit the chart's scale and direction of change. Recheck which series or colour the legend assigns to the requested category."
+    },
+    {
+      "id": "lesson-math-di-03",
+      "chapterId": "math-ch-007",
+      "name": "Percentages, Ratios, and Averages in DI",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Combine percentages and ratios with chart data.\n- Choose weighted averages when groups differ in size.\n\n## Percentage share\nIf a category contributes 45 of a total 180, its share is `45/180 × 100 = 25%`. For percentage change, use `(new-old)/old × 100`; the old value is the base.\n\n## Ratios\nIf departments A and B have 2:3 employees and together have 250, the 5 ratio parts each represent 50 people. A has 100 and B has 150.\n\n## Weighted average\nGroup 1 has 20 students averaging 70; group 2 has 30 averaging 80. Combined average is `(20×70 + 30×80)/50 = 76`, not the simple mean 75, because group sizes differ.\n\n## Exam strategy\nCheck whether the question asks for an absolute difference, a ratio, a share, or a percentage change. These use different denominators. Estimate first to catch misplaced decimal points."
+    },
+    {
+      "id": "lesson-logic-directions-01",
+      "chapterId": "logic-ch-004",
+      "name": "Orientation and Turns",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Track a person's facing direction after turns.\n- Translate left and right relative to the current facing.\n\n## Compass framework\nUse North at the top, East to the right, South at the bottom, and West to the left. A left turn is a 90-degree anticlockwise turn from the direction the person currently faces. It is not always west. Facing south, left is east.\n\n## Turn cycle\nFrom North: right → East → South → West → North. From South: left → East. Draw a small compass and update the facing after every instruction.\n\n## Worked route\nStart facing North. Turn right, walk 3 m; turn left, walk 4 m. The person ends 3 m East and 4 m North of the start. The facing direction at the end is North-East only if the question asks for the direction from the starting point; the person's facing remains North. These are different questions.\n\n## Pitfalls\nSeparate final facing from final position. A route can end north-east of the start while the person faces south."
+    },
+    {
+      "id": "lesson-logic-directions-02",
+      "chapterId": "logic-ch-004",
+      "name": "Displacement and Shortest Distance",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Find net displacement after a route.\n- Use right triangles for shortest distance.\n\n## Net movement\nCombine north-south movements and east-west movements separately. North 7 m then south 2 m gives net north 5 m. East 3 m then west 8 m gives net west 5 m.\n\n## Pythagoras\nIf the net perpendicular movements are 5 m north and 12 m east, shortest distance from the start is `√(5²+12²)=13 m`. The route walked may be much longer; do not report total path length when asked for shortest distance.\n\n## Direction\nUse the signs of the two net components: north plus east means north-east; south plus west means south-west. For an angle, use a diagram and the appropriate trigonometric ratio only if the question requests an angle.\n\n## Check\nThe straight-line distance cannot exceed the total distance walked. If it does, revisit the net movements."
+    },
+    {
+      "id": "lesson-logic-directions-03",
+      "chapterId": "logic-ch-004",
+      "name": "Direction Puzzles and Maps",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Solve multi-step routes without losing the reference point.\n- Use coordinates for longer paths.\n\n## Coordinate method\nLet east be positive x and north be positive y. A walk 6 m east, 4 m south, then 2 m west gives net position `(4,-4)`: 4 m east and 4 m south of the start. The displacement is `√(4²+4²)=4√2 m`, toward the south-east.\n\n## Relative positions\nWhen one person is described relative to another, draw the first person's position as the origin. If B is west of A and C is north of B, place C before answering where C is relative to A.\n\n## Timed method\nRecord each move in a small table of east, west, north, and south totals. Update facing separately.\n\n## Common traps\n“Turn left” changes orientation; “move left” may refer to page direction only when a diagram defines it. Follow the wording and keep a consistent coordinate convention."
+    },
+    {
+      "id": "lesson-logic-seating-01",
+      "chapterId": "logic-ch-005",
+      "name": "Linear Seating: Fixed Positions First",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Translate clues into position constraints.\n- Place fixed and adjacent pairs before filling gaps.\n\n## A stable process\n1. Draw numbered seats.\n2. Place clues such as “at an end” or “in the middle.”\n3. Join immediate neighbours as blocks.\n4. Apply left/right constraints.\n5. Test remaining cases against every clue.\n\n## Direction convention\nFor a row, decide whether everyone faces north or south. If all face north, a person's left is the page's left. If all face south, left and right reverse. State the convention beside the diagram.\n\n## Example\nIn five seats, P is at the left end and Q is in the middle; R sits immediately to Q's right. Number seats 1–5 from left to right. P=1, Q=3, and R=4. The remaining people occupy seats 2 and 5, subject to any other clues.\n\n## Pitfall\n“Immediately left” means adjacent. “Somewhere to the left” allows gaps."
+    },
+    {
+      "id": "lesson-logic-seating-02",
+      "chapterId": "logic-ch-005",
+      "name": "Circular Seating and Neighbour Rules",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Handle left and right in circular arrangements.\n- Reduce equivalent rotations.\n\n## Fix a reference person\nIn a circle, rotations describe the same arrangement. Fix one person at the top, then place others relative to that person. For n distinct people around a round table, the number of arrangements is `(n−1)!` when mirror images count as different.\n\n## Facing direction matters\nIf all face the centre, a person's left is clockwise and right is anticlockwise. If all face outward, those directions reverse. Mark this before placing anyone.\n\n## Use blocks\nIf A and B must sit together, treat them as one block first. The block can be AB or BA, so account for both internal orders unless another clue fixes them.\n\n## Check every clue\nAfter drawing a candidate, verify neighbour, opposite, and between relationships. A correct-looking diagram can still violate one negative clue such as “A is not next to C.”"
+    },
+    {
+      "id": "lesson-logic-seating-03",
+      "chapterId": "logic-ch-005",
+      "name": "Constraint Puzzles and Case Tables",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Organise several constraints without repeated guessing.\n- Use cases when a clue has two possible interpretations.\n\n## Constraint table\nCreate one column per person and one row per property, such as seat, subject, or day. Mark impossible combinations with X and confirmed combinations with ✓. Do not assume a placement that is not stated or logically forced.\n\n## Start with the strongest clue\n“B is immediately between A and C” is stronger than “A is somewhere before C.” Place the fixed block first. For an either/or clue, branch into two small cases and eliminate any case that contradicts a later clue.\n\n## Efficient elimination\nUse each clue once to reduce possibilities, then revisit clues affected by the new placements. If a case creates a contradiction, discard the whole case.\n\n## Final validation\nRead the original clues one by one against the final arrangement. This is faster and safer than relying on memory."
+    },
+    {
+      "id": "lesson-logic-relations-01",
+      "chapterId": "logic-ch-006",
+      "name": "Family Trees and Generations",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Draw family relationships without confusing generations.\n- Distinguish a person's relation from another person's relation.\n\n## Draw, do not memorise the sentence\nUse one horizontal level per generation. Connect partners with a line and children below them. Add gender markers only when given. For “A is the mother of B,” place A one generation above B.\n\n## Worked example\nA is the brother of B. B is the daughter of C. A and B are both children of C, so A is also C's child. The statement does not tell us whether A is C's son or daughter unless A's gender is provided.\n\n## Count generations\nParent → child is one generation; grandparent → grandchild is two. Translate step by step: mother's brother = maternal uncle; brother's daughter = niece.\n\n## Pitfall\nDo not infer gender from a name or from the relationship unless the clue explicitly gives it."
+    },
+    {
+      "id": "lesson-logic-relations-02",
+      "chapterId": "logic-ch-006",
+      "name": "Coded Relations and Pronoun Tracking",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Decode symbol-based family statements.\n- Track who each pronoun refers to.\n\n## Decode symbols first\nIf `A + B` means A is the mother of B and `A − B` means A is the brother of B, rewrite a coded expression into words before drawing it. Do not mix the symbol rule with ordinary arithmetic.\n\n## Work from the centre\nFor a chain such as `P + Q − R`, apply the relation from left to right as defined by the question, then identify the exact pair asked about. The symbols can be directional, so check whether `A + B` describes A's relation to B or B's relation to A.\n\n## Pronouns\nIn a sentence with “his,” “her,” or “their,” underline the noun that the pronoun refers to before solving.\n\n## Verification\nRestate the final relation in one sentence. If the result says “uncle,” confirm the person is a parent's sibling, not a sibling's parent."
+    },
+    {
+      "id": "lesson-logic-relations-03",
+      "chapterId": "logic-ch-006",
+      "name": "Ranking, Order, and Position",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Convert ranks from opposite ends into totals.\n- Compare positions using a consistent direction.\n\n## Total people formula\nIf a student is rank r from the top and s from the bottom, total people are `r+s−1`; the student is counted in both ranks, so subtract one. Rank 8th from the top and 13th from the bottom gives `8+13−1=20`.\n\n## Position between two people\nIf A is 7th and B is 15th from the same end, the number strictly between them is `15−7−1=7`. Check whether the question asks for positions apart or people in between.\n\n## Relative order\nTranslate “A is ahead of B” into an inequality using one axis. For a ranking from best to worst, smaller rank number means a better position.\n\n## Pitfall\nDo not subtract 1 when asked for the distance between positions; subtract 1 only when counting people strictly between them."
+    },
+    {
+      "id": "lesson-verbal-para-01",
+      "chapterId": "verbal-ch-004",
+      "name": "Finding the Opening and Closing Sentence",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Identify likely opening and concluding sentences.\n- Use references and transition words as evidence.\n\n## Find the opener\nA paragraph often begins with a broad topic sentence that introduces a subject without relying on an unexplained pronoun. A sentence beginning “This result” or “However” usually refers to something already stated, so it is less likely to open.\n\n## Find the closer\nA concluding sentence may summarise an argument or state its implication. Words such as “therefore” can signal a conclusion, but meaning matters more than the signal word.\n\n## Example strategy\nIf one sentence introduces a city-wide recycling programme and another says “These changes reduced waste,” the programme sentence must come first because “these changes” needs an antecedent.\n\n## Pitfall\nDo not arrange sentences only by transition words. Check that every pronoun and reference has a clear earlier source."
+    },
+    {
+      "id": "lesson-verbal-para-02",
+      "chapterId": "verbal-ch-004",
+      "name": "Mandatory Pairs and Logical Flow",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Find sentence pairs that must stay together.\n- Arrange supporting details in a logical sequence.\n\n## Common pair clues\n- A noun is often followed by a sentence using “it,” “they,” or “this.”\n- A problem is followed by its cause, evidence, or response.\n- A general claim is followed by an example introduced with “for instance.”\n- A question is followed by an answer or explanation.\n\n## Build a chain\nWrite mandatory pairs first, then connect them to the opening and conclusion. Check time order, cause and effect, and general-to-specific movement.\n\n## Example\n“Researchers recorded rising temperatures” should precede “The measurements were repeated each month,” because “the measurements” refers to the recording activity. A later sentence about the conclusion can follow the evidence.\n\n## Exam method\nTest each candidate order by reading it aloud. If a pronoun has no clear referent or “however” has no contrast, the order probably needs revision."
+    },
+    {
+      "id": "lesson-verbal-para-03",
+      "chapterId": "verbal-ch-004",
+      "name": "Ordering a Full Paragraph Efficiently",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Combine opening, mandatory-pair, and transition clues.\n- Avoid over-reading every possible order.\n\n## Four-pass method\n1. Identify the topic and likely opener.\n2. Link pronoun, example, contrast, and cause-effect pairs.\n3. Identify the sentence that resolves or summarises the paragraph.\n4. Read the proposed sequence once for coherence.\n\n## Transition logic\n“Moreover” adds a related point; “however” introduces contrast; “therefore” signals a result; “for example” introduces evidence. The preceding sentence must create the relationship the transition refers to.\n\n## Elimination\nReject any order that begins with an unexplained reference, puts an example before its claim, or states a conclusion before the evidence when the argument clearly builds toward it.\n\n## Pitfall\nA sentence can contain “first” without being the paragraph opener. Use the whole passage, not one keyword."
+    },
+    {
+      "id": "lesson-verbal-cloze-01",
+      "chapterId": "verbal-ch-005",
+      "name": "Meaning and Context Clues",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Choose a word that fits the passage's meaning and tone.\n- Use nearby clues instead of guessing from memory.\n\n## Read the whole sentence\nBefore looking at options, predict whether the blank needs a positive, negative, strong, or cautious meaning. Contrast words such as “although” and “despite” often signal that the blank should oppose the main clause. Cause words such as “because” connect compatible ideas.\n\n## Example\n“Although the evidence was ___, the committee delayed its decision.” The contrast suggests incomplete or uncertain evidence; “inconclusive” fits better than “decisive.”\n\n## Check collocation\nWords have common partners: “reach a decision,” “strong evidence,” and “heavy rain.” A synonym may match the broad meaning but sound unnatural in the sentence.\n\n## Pitfall\nDo not choose a word only because it is familiar. Check grammar, meaning, tone, and the sentence that follows."
+    },
+    {
+      "id": "lesson-verbal-cloze-02",
+      "chapterId": "verbal-ch-005",
+      "name": "Grammar and Connectors in Cloze Tests",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Use subject-verb agreement, tense, and connectors to eliminate options.\n- Maintain the passage's time and point of view.\n\n## Grammar checks\nAfter selecting a possible word, read the full sentence and check whether the surrounding verb, article, preposition, and number agree. “Neither of the answers ___ correct” takes “is” in standard test grammar because “neither” is singular.\n\n## Connector map\n- Contrast: although, however, nevertheless\n- Cause: because, since\n- Result: therefore, consequently\n- Addition: moreover, furthermore\n\n## Passage cohesion\nA blank may refer to a noun introduced several sentences earlier. Track repeated ideas and pronouns across the passage, not just the words beside the blank.\n\n## Efficient order\nSolve clear grammar blanks first, then meaning-dependent blanks, then reread the completed passage to ensure the argument stays coherent."
+    },
+    {
+      "id": "lesson-verbal-cloze-03",
+      "chapterId": "verbal-ch-005",
+      "name": "A Timed Cloze-Test Workflow",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Complete a short passage without losing overall meaning.\n- Review uncertain answers systematically.\n\n## Workflow\n1. Read the passage once without filling blanks.\n2. Summarise its topic and tone in a few words.\n3. Fill grammar-obvious blanks.\n4. Use context and connectors for the remaining blanks.\n5. Read the passage again with every selected option.\n\n## When two options seem possible\nCheck precise meaning, register, collocation, and whether the option creates repetition. Eliminate an option if it makes the next sentence illogical.\n\n## Time management\nDo not spend the entire section on one blank. Mark uncertainty, complete the passage, and return with the whole context visible.\n\n## Pitfalls\nAvoid changing a correct first choice without new evidence. A grammatically valid word can still be wrong if it reverses the passage's point."
+    },
+    {
+      "id": "lesson-verbal-critical-01",
+      "chapterId": "verbal-ch-006",
+      "name": "Arguments, Premises, and Conclusions",
+      "orderIndex": 1,
+      "content": "# Learning goals\n- Separate evidence from the claim it supports.\n- Identify what an argument is trying to prove.\n\n## Argument map\nA premise is a reason or piece of evidence. A conclusion is the claim the author wants you to accept. Words such as “because” often introduce a premise; “therefore” may introduce a conclusion, but these are clues rather than rules.\n\n## Example\n“Attendance rose after the library extended its hours, so longer hours may encourage students to visit.” Evidence: attendance rose after the change. Conclusion: longer hours may encourage visits. The timing alone does not prove the change caused the rise.\n\n## Question types\nStrengthen questions add evidence that supports the link. Weaken questions offer an alternative explanation or counterexample. Assumption questions ask what must be true for the reasoning to work.\n\n## Pitfall\nDo not treat an author's opinion as a fact. Evaluate only what follows from the stated evidence."
+    },
+    {
+      "id": "lesson-verbal-critical-02",
+      "chapterId": "verbal-ch-006",
+      "name": "Assumptions and Inference",
+      "orderIndex": 2,
+      "content": "# Learning goals\n- Find unstated assumptions.\n- Distinguish a valid inference from an unsupported possibility.\n\n## Assumption test\nAn assumption is an unstated bridge between evidence and conclusion. Try negating a candidate: if the argument collapses when the candidate is false, it may be necessary. “The new bus route will reduce lateness because it is faster” assumes students can use that route.\n\n## Inference discipline\nAn inference must be supported by the passage. It may restate a fact or combine facts, but it cannot rely on outside knowledge or a stronger claim than the text permits. “Some” does not imply “all”; correlation does not prove causation.\n\n## Eliminate choices\nReject options that introduce new facts, use absolute words such as “always” without support, or answer a different question.\n\n## Check\nPoint to the exact sentence or logical link that supports your selected answer."
+    },
+    {
+      "id": "lesson-verbal-critical-03",
+      "chapterId": "verbal-ch-006",
+      "name": "Strengthen and Weaken Questions",
+      "orderIndex": 3,
+      "content": "# Learning goals\n- Strengthen an argument by supporting its key link.\n- Weaken it with relevant counter-evidence.\n\n## Find the vulnerable link\nFirst identify the conclusion, then ask what evidence is supposed to support it. A useful answer addresses that link directly. Extra information about the topic may be interesting but irrelevant.\n\n## Strengthen\nIf a claim says a tutoring programme improved scores, evidence that participating students improved more than a comparable group supports the claim.\n\n## Weaken\nEvidence that the participants already had higher scores, or that a separate change affected results, weakens the causal conclusion. It does not need to prove the conclusion false; it only needs to make it less well supported.\n\n## Exam routine\nRestate the argument in one sentence, identify its assumption, then compare each option against that exact weakness. Avoid choices that merely repeat a premise."
+    }
+  ],
+  "questions": [
+    {
+      "id": "seed-question-math-percent-of-number",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-001",
+      "questionText": "What is 15% of 200?",
+      "optionA": "25",
+      "optionB": "30",
+      "optionC": "35",
+      "optionD": "40",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "15% of 200 = (15/100) × 200 = 30"
+    },
+    {
+      "id": "seed-question-math-train-speed",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-001",
+      "questionText": "If a train travels 120 km in 2 hours, what is its speed?",
+      "optionA": "50 km/h",
+      "optionB": "60 km/h",
+      "optionC": "70 km/h",
+      "optionD": "80 km/h",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Speed = Distance/Time = 120/2 = 60 km/h"
+    },
+    {
+      "id": "seed-question-logic-number-series",
+      "subjectId": "logic-001",
+      "questionText": "Complete the series: 2, 6, 12, 20, ?",
+      "optionA": "28",
+      "optionB": "30",
+      "optionC": "32",
+      "optionD": "34",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "Pattern: +4, +6, +8, +10. Next is 20 + 10 = 30"
+    },
+    {
+      "id": "seed-question-verbal-synonym-abundant",
+      "subjectId": "verbal-001",
+      "questionText": "Choose the synonym of \"Abundant\":",
+      "optionA": "Scarce",
+      "optionB": "Plentiful",
+      "optionC": "Rare",
+      "optionD": "Limited",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Abundant means plentiful or in large quantities"
+    },
+    {
+      "id": "seed-question-math-profit-discount",
+      "subjectId": "math-001",
+      "questionText": "A shopkeeper marks up goods by 40% and gives a discount of 20%. What is the net profit percentage?",
+      "optionA": "10%",
+      "optionB": "12%",
+      "optionC": "15%",
+      "optionD": "20%",
+      "correctAnswer": "B",
+      "difficulty": "HARD",
+      "explanation": "Let CP = 100. MP = 140. SP = 140 × 0.8 = 112. Profit = 12%"
+    },
+    {
+      "id": "content-q-math-work-01",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-005",
+      "questionText": "A can finish a job in 12 days and B in 18 days. How long will they take working together?",
+      "optionA": "6 days",
+      "optionB": "7.2 days",
+      "optionC": "15 days",
+      "optionD": "30 days",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "Their combined rate is 1/12 + 1/18 = 5/36 job per day, so time is 36/5 = 7.2 days."
+    },
+    {
+      "id": "content-q-math-work-02",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-005",
+      "questionText": "A completes a job in 10 days. After A works alone for 4 days, what fraction remains?",
+      "optionA": "2/5",
+      "optionB": "3/5",
+      "optionC": "1/2",
+      "optionD": "1/5",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "A completes 4/10 = 2/5 of the job, leaving 1 - 2/5 = 3/5."
+    },
+    {
+      "id": "content-q-math-work-03",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-005",
+      "questionText": "Six workers finish a task in 8 days. At the same rate, how many days will 8 workers need?",
+      "optionA": "4 days",
+      "optionB": "5 days",
+      "optionC": "6 days",
+      "optionD": "10 days",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "Total work is 6 × 8 = 48 worker-days. With 8 workers, time is 48/8 = 6 days."
+    },
+    {
+      "id": "content-q-math-algebra-01",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-006",
+      "questionText": "Solve 3x + 7 = 25.",
+      "optionA": "4",
+      "optionB": "6",
+      "optionC": "8",
+      "optionD": "10",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Subtract 7 to get 3x = 18, then divide by 3: x = 6."
+    },
+    {
+      "id": "content-q-math-algebra-02",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-006",
+      "questionText": "What are the roots of x² - 5x + 6 = 0?",
+      "optionA": "1 and 6",
+      "optionB": "2 and 3",
+      "optionC": "-2 and -3",
+      "optionD": "-1 and -6",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "Factor as (x - 2)(x - 3) = 0, giving roots 2 and 3."
+    },
+    {
+      "id": "content-q-math-algebra-03",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-006",
+      "questionText": "A price after a 20% reduction is ₹480. What was the original price?",
+      "optionA": "₹576",
+      "optionB": "₹580",
+      "optionC": "₹600",
+      "optionD": "₹620",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "₹480 is 80% of the original. Original = 480/0.8 = ₹600."
+    },
+    {
+      "id": "content-q-math-di-01",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-007",
+      "questionText": "Sales rose from 120 units to 150 units. What was the percentage increase?",
+      "optionA": "20%",
+      "optionB": "25%",
+      "optionC": "30%",
+      "optionD": "35%",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Increase is 30. Percentage increase = 30/120 × 100 = 25%."
+    },
+    {
+      "id": "content-q-math-di-02",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-007",
+      "questionText": "Three branches sold 60, 70, and 80 items. What was their average?",
+      "optionA": "65",
+      "optionB": "70",
+      "optionC": "75",
+      "optionD": "80",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "The total is 210; 210 divided by 3 is 70."
+    },
+    {
+      "id": "content-q-math-di-03",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-007",
+      "questionText": "A group has 240 students. If 35% passed, how many passed?",
+      "optionA": "72",
+      "optionB": "80",
+      "optionC": "84",
+      "optionD": "96",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "35% of 240 = 0.35 × 240 = 84."
+    },
+    {
+      "id": "content-q-math-old-01",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-002",
+      "questionText": "An item costing ₹500 is sold at a 20% profit. What is its selling price?",
+      "optionA": "₹550",
+      "optionB": "₹580",
+      "optionC": "₹600",
+      "optionD": "₹620",
+      "correctAnswer": "C",
+      "difficulty": "EASY",
+      "explanation": "20% of ₹500 is ₹100, so selling price is ₹600."
+    },
+    {
+      "id": "content-q-math-old-02",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-003",
+      "questionText": "A car travels 150 km in 3 hours. What is its average speed?",
+      "optionA": "45 km/h",
+      "optionB": "50 km/h",
+      "optionC": "55 km/h",
+      "optionD": "60 km/h",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Average speed = distance/time = 150/3 = 50 km/h."
+    },
+    {
+      "id": "content-q-math-old-03",
+      "subjectId": "math-001",
+      "chapterId": "math-ch-004",
+      "questionText": "Divide ₹96 in the ratio 5:3. What is the larger share?",
+      "optionA": "₹48",
+      "optionB": "₹56",
+      "optionC": "₹60",
+      "optionD": "₹64",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "There are 8 parts, each worth ₹12. The larger share is 5 × ₹12 = ₹60."
+    },
+    {
+      "id": "content-q-logic-directions-01",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-004",
+      "questionText": "A person walks 3 m east and then 4 m north. What is the shortest distance from the start?",
+      "optionA": "5 m",
+      "optionB": "6 m",
+      "optionC": "7 m",
+      "optionD": "12 m",
+      "correctAnswer": "A",
+      "difficulty": "EASY",
+      "explanation": "The route forms a 3-4-5 right triangle, so displacement is 5 m."
+    },
+    {
+      "id": "content-q-logic-directions-02",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-004",
+      "questionText": "A person is facing south and turns left. Which direction are they facing?",
+      "optionA": "East",
+      "optionB": "West",
+      "optionC": "North",
+      "optionD": "South",
+      "correctAnswer": "A",
+      "difficulty": "EASY",
+      "explanation": "A left turn from south is a 90-degree anticlockwise turn, which points east."
+    },
+    {
+      "id": "content-q-logic-directions-03",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-004",
+      "questionText": "A person walks 5 km north and 12 km east. How far are they from the start?",
+      "optionA": "7 km",
+      "optionB": "12 km",
+      "optionC": "13 km",
+      "optionD": "17 km",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "Shortest distance is √(5² + 12²) = √169 = 13 km."
+    },
+    {
+      "id": "content-q-logic-seating-01",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-005",
+      "questionText": "Five people sit in a row. Q is in the middle and R is immediately to Q's right. Which seat is R in when seats are numbered left to right?",
+      "optionA": "2",
+      "optionB": "3",
+      "optionC": "4",
+      "optionD": "5",
+      "correctAnswer": "C",
+      "difficulty": "EASY",
+      "explanation": "The middle seat is 3; the seat immediately to its right is 4."
+    },
+    {
+      "id": "content-q-logic-seating-02",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-005",
+      "questionText": "In how many distinct circular arrangements can 6 people sit around a round table, treating rotations as the same?",
+      "optionA": "24",
+      "optionB": "60",
+      "optionC": "120",
+      "optionD": "720",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "Fix one person to remove rotational duplicates; the other five can be arranged in 5! = 120 ways."
+    },
+    {
+      "id": "content-q-logic-seating-03",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-005",
+      "questionText": "A is left of B, C is immediately right of B, and D is at the far right. Which order is possible?",
+      "optionA": "A, B, C, D",
+      "optionB": "B, A, C, D",
+      "optionC": "A, C, B, D",
+      "optionD": "D, A, B, C",
+      "correctAnswer": "A",
+      "difficulty": "MEDIUM",
+      "explanation": "Only A, B, C, D satisfies A before B, C immediately after B, and D at the far right."
+    },
+    {
+      "id": "content-q-logic-relations-01",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-006",
+      "questionText": "A student ranks 8th from the top and 13th from the bottom. How many students are there?",
+      "optionA": "19",
+      "optionB": "20",
+      "optionC": "21",
+      "optionD": "22",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Total = 8 + 13 - 1 = 20 because the student's position is counted from both ends."
+    },
+    {
+      "id": "content-q-logic-relations-02",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-006",
+      "questionText": "A is the sister of B. B is the son of C. What is A's relation to C?",
+      "optionA": "Daughter",
+      "optionB": "Mother",
+      "optionC": "Aunt",
+      "optionD": "Cannot be determined",
+      "correctAnswer": "A",
+      "difficulty": "MEDIUM",
+      "explanation": "A and B are siblings and B is C's son, so A is also C's child. Since A is female, A is C's daughter."
+    },
+    {
+      "id": "content-q-logic-relations-03",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-006",
+      "questionText": "Ravi is 7th from the top in a class of 25. What is Ravi's rank from the bottom?",
+      "optionA": "17th",
+      "optionB": "18th",
+      "optionC": "19th",
+      "optionD": "20th",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "Rank from bottom = 25 - 7 + 1 = 19."
+    },
+    {
+      "id": "content-q-logic-old-01",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-002",
+      "questionText": "If each letter is shifted forward by one place, how is CAT coded?",
+      "optionA": "DBU",
+      "optionB": "DBT",
+      "optionC": "CBU",
+      "optionD": "EBU",
+      "correctAnswer": "A",
+      "difficulty": "EASY",
+      "explanation": "C→D, A→B, and T→U, so CAT becomes DBU."
+    },
+    {
+      "id": "content-q-logic-old-02",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-003",
+      "questionText": "Statements: All roses are flowers. No flower is metal. Which conclusion follows?",
+      "optionA": "Some roses are metal",
+      "optionB": "No rose is metal",
+      "optionC": "All metals are roses",
+      "optionD": "Some flowers are roses",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "Roses are a subset of flowers and no flower is metal; therefore no rose is metal."
+    },
+    {
+      "id": "content-q-verbal-para-01",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-004",
+      "questionText": "Which sentence is the best opener for a paragraph about urban gardens?",
+      "optionA": "These benefits are now visible in many neighbourhoods.",
+      "optionB": "Urban gardens can improve access to fresh food in cities.",
+      "optionC": "However, space remains a challenge.",
+      "optionD": "For example, residents grow tomatoes on rooftops.",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "B introduces the topic independently; the other options rely on prior context or provide a supporting example."
+    },
+    {
+      "id": "content-q-verbal-para-02",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-004",
+      "questionText": "Choose the most coherent order: P. Finally, the results were published. Q. Researchers first collected the data. R. They then checked it for errors.",
+      "optionA": "P-Q-R",
+      "optionB": "Q-R-P",
+      "optionC": "R-P-Q",
+      "optionD": "Q-P-R",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "The process proceeds from collecting data, to checking it, to publishing the results."
+    },
+    {
+      "id": "content-q-verbal-para-03",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-004",
+      "questionText": "Which sentence should most naturally follow: 'The city introduced dedicated bus lanes last year.'?",
+      "optionA": "These lanes reduced delays on several busy routes.",
+      "optionB": "Before that, the city was founded centuries ago.",
+      "optionC": "Although, the traffic.",
+      "optionD": "The colour blue is often associated with calm.",
+      "correctAnswer": "A",
+      "difficulty": "EASY",
+      "explanation": "A uses the introduced bus lanes as a clear antecedent and continues the topic with a result."
+    },
+    {
+      "id": "content-q-verbal-cloze-01",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-005",
+      "questionText": "___ the weather was poor, the match continued as scheduled.",
+      "optionA": "Because",
+      "optionB": "Although",
+      "optionC": "Therefore",
+      "optionD": "Moreover",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "The clauses contrast: despite poor weather, the match continued. 'Although' expresses that contrast."
+    },
+    {
+      "id": "content-q-verbal-cloze-02",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-005",
+      "questionText": "The evidence was ___, so the committee postponed its decision.",
+      "optionA": "conclusive",
+      "optionB": "inconclusive",
+      "optionC": "certain",
+      "optionD": "final",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "If the committee postponed a decision, the evidence was likely inconclusive or insufficient."
+    },
+    {
+      "id": "content-q-verbal-cloze-03",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-005",
+      "questionText": "Neither of the proposed answers ___ correct.",
+      "optionA": "are",
+      "optionB": "were",
+      "optionC": "is",
+      "optionD": "have",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "In standard test grammar, 'neither' is singular and takes 'is'."
+    },
+    {
+      "id": "content-q-verbal-critical-01",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-006",
+      "questionText": "Claim: A tutoring programme improved scores. Which evidence most strengthens the claim?",
+      "optionA": "Students who joined already had higher scores.",
+      "optionB": "A comparable group without tutoring improved less over the same period.",
+      "optionC": "The tutoring room was painted recently.",
+      "optionD": "The programme was announced in a newsletter.",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "A comparable control group improving less supports the claim that tutoring contributed to the score increase."
+    },
+    {
+      "id": "content-q-verbal-critical-02",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-006",
+      "questionText": "A school says a new bus route will reduce lateness because it is faster. Which assumption is required?",
+      "optionA": "All students prefer buses.",
+      "optionB": "Students who are often late can use the route.",
+      "optionC": "The route has the most colourful buses.",
+      "optionD": "Every student lives near the school.",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "The speed of the route can reduce lateness only if the affected students can use it."
+    },
+    {
+      "id": "content-q-verbal-critical-03",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-006",
+      "questionText": "A survey of 50 volunteers at a fitness club finds that most residents exercise daily. What most weakens this conclusion?",
+      "optionA": "The survey was conducted on a weekday.",
+      "optionB": "Fitness-club volunteers are more likely to exercise than residents generally.",
+      "optionC": "Some respondents prefer walking.",
+      "optionD": "The survey used printed forms.",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "The sample is biased toward people already interested in fitness and may not represent all residents."
+    },
+    {
+      "id": "content-q-verbal-old-01",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-002",
+      "questionText": "A passage says a new library opened in June and visitor numbers rose in July. What can be concluded from those facts alone?",
+      "optionA": "The library caused the increase.",
+      "optionB": "Visitor numbers rose after the library opened.",
+      "optionC": "Every resident visited the library.",
+      "optionD": "The increase will continue all year.",
+      "correctAnswer": "B",
+      "difficulty": "MEDIUM",
+      "explanation": "The facts establish sequence, not causation or a universal claim."
+    },
+    {
+      "id": "content-q-verbal-old-02",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-003",
+      "questionText": "Choose the grammatically correct sentence.",
+      "optionA": "Each of the players have a uniform.",
+      "optionB": "Each of the players has a uniform.",
+      "optionC": "Each of the player have a uniform.",
+      "optionD": "Each players has a uniform.",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "'Each' is singular, so it takes 'has'; 'players' remains plural after 'of the'."
+    },
+    {
+      "id": "content-q-logic-series-01",
+      "subjectId": "logic-001",
+      "chapterId": "logic-ch-001",
+      "questionText": "Complete the series: 3, 8, 15, 24, ?",
+      "optionA": "32",
+      "optionB": "33",
+      "optionC": "35",
+      "optionD": "36",
+      "correctAnswer": "C",
+      "difficulty": "MEDIUM",
+      "explanation": "The differences are +5, +7, and +9; the next difference is +11, giving 24 + 11 = 35."
+    },
+    {
+      "id": "content-q-verbal-vocab-01",
+      "subjectId": "verbal-001",
+      "chapterId": "verbal-ch-001",
+      "questionText": "Choose the closest synonym of 'diligent'.",
+      "optionA": "Careless",
+      "optionB": "Industrious",
+      "optionC": "Hesitant",
+      "optionD": "Ordinary",
+      "correctAnswer": "B",
+      "difficulty": "EASY",
+      "explanation": "Diligent means careful and persistent in one's work; industrious is the closest option."
+    }
+  ],
+  "badges": [
+    {
+      "id": "badge-first-test",
+      "name": "First Steps",
+      "description": "Complete your first test",
+      "icon": "🎯",
+      "criteriaType": "FIRST_TEST"
+    },
+    {
+      "id": "badge-perfect",
+      "name": "Perfect Score",
+      "description": "Score 100% on any test",
+      "icon": "💯",
+      "criteriaType": "PERFECT_SCORE"
+    },
+    {
+      "id": "badge-streak-7",
+      "name": "Week Warrior",
+      "description": "Maintain a 7-day activity streak",
+      "icon": "🔥",
+      "criteriaType": "STREAK_7"
+    },
+    {
+      "id": "badge-streak-30",
+      "name": "Monthly Master",
+      "description": "Maintain a 30-day activity streak",
+      "icon": "🌟",
+      "criteriaType": "STREAK_30"
+    },
+    {
+      "id": "badge-tests-10",
+      "name": "Test Taker",
+      "description": "Complete 10 tests",
+      "icon": "📝",
+      "criteriaType": "TESTS_10"
+    },
+    {
+      "id": "badge-tests-50",
+      "name": "Test Champion",
+      "description": "Complete 50 tests",
+      "icon": "🏆",
+      "criteriaType": "TESTS_50"
+    },
+    {
+      "id": "badge-high-scorer",
+      "name": "High Achiever",
+      "description": "Score 90% or above on any test",
+      "icon": "⭐",
+      "criteriaType": "HIGH_SCORER"
+    },
+    {
+      "id": "badge-subject-mastery",
+      "name": "Subject Master",
+      "description": "Complete all lessons in a subject",
+      "icon": "📐",
+      "criteriaType": "SUBJECT_MASTERY"
+    },
+    {
+      "id": "badge-fast-learner",
+      "name": "Fast Learner",
+      "description": "Complete 10 lessons",
+      "icon": "⚡",
+      "criteriaType": "FAST_LEARNER"
+    }
+  ]
+}

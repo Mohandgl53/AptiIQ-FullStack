@@ -13,7 +13,7 @@
     "prisma:studio": "prisma studio",
     "prisma:seed": "tsx prisma/seed.ts",
     "prisma:seed-lessons": "tsx prisma/seedLessons.ts",
-    "prisma:seed-curriculum-supplement": "tsx prisma/seedCurriculumSupplement.ts"
+    "prisma:seed-content": "tsx prisma/seedContent.ts"
   },
   "keywords": [
     "aptitude",
