@@ -76,16 +76,6 @@ export const LoginPage = () => {
             <p className="text-gray-600">Sign in to continue your learning journey</p>
           </div>
 
-          {/* Test Credentials Info */}
-          <div className="mb-6 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-            <p className="text-xs font-medium text-gray-600 mb-2">Test Credentials:</p>
-            <div className="space-y-1 text-xs text-gray-700">
-              <p>Admin: <span className="font-mono">admin@aptiq.com</span> / <span className="font-mono">Admin@123</span></p>
-              <p>Teacher: <span className="font-mono">teacher@aptiq.com</span> / <span className="font-mono">Teacher@123</span></p>
-              <p>Student: <span className="font-mono">student@test.com</span> / <span className="font-mono">Student@123</span></p>
-            </div>
-          </div>
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
               label="Email"
