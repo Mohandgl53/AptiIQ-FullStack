@@ -55,7 +55,8 @@ function parseBlocks(content: string, title?: string): ContentBlock[] {
     if (heading) {
       flushParagraph();
       flushList();
-      blocks.push({ type: 'heading', level: heading[1].length <= 2 ? 2 : 3, text: heading[2] });
+      const startsPage = heading[1].length <= 2 && !/^(study check|further reading)$/i.test(heading[2]);
+      blocks.push({ type: 'heading', level: startsPage ? 2 : 3, text: heading[2] });
       continue;
     }
 
