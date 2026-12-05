@@ -1,8 +1,9 @@
+# Demo hosting only: free web storage is ephemeral and the free database expires after 30 days.
 services:
   - type: web
     name: aptiiq-api
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     rootDir: backend
     dockerfilePath: ./Dockerfile
@@ -10,10 +11,6 @@ services:
     dockerCommand: "sh -c 'npx prisma migrate deploy && npm start'"
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: uploads
-      mountPath: /var/data/uploads
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
@@ -26,7 +23,7 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: UPLOADS_DIR
-        value: /var/data/uploads
+        value: /tmp/aptiq-uploads
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: CORS_ORIGIN
@@ -34,7 +31,7 @@ services:
 
 databases:
   - name: aptiiq-postgres
-    plan: 0.1c-256mb
+    plan: free
     region: singapore
     databaseName: aptiq
     user: aptiq
