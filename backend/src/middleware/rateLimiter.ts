@@ -2,7 +2,9 @@ import rateLimit from 'express-rate-limit';
 
 export const generalLimiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000'), // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100'),
+  // The frontend loads several independent data queries per screen; leave
+  // room for normal SPA navigation while keeping an IP-based abuse ceiling.
+  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '1000'),
   message: 'Too many requests from this IP, please try again later',
   standardHeaders: true,
   legacyHeaders: false,

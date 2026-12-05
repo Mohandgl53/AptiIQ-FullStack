@@ -1,179 +1,185 @@
-﻿import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../features/auth/store/authStore';
-import { Button } from './Button';
 import { NotificationBell } from './NotificationBell';
+import { AppIcon } from './AppIcon';
+import { Button } from './Button';
+
+type NavItem = { label: string; to: string; icon: string };
 
 export const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, user, logout } = useAuthStore();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
-  const initials = user?.name?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) || '?';
-  const username = user?.name?.toLowerCase().replace(/\s+/g, '_') || '';
+  const initials = user?.name?.trim().split(/\s+/).map((part: string) => part[0]).join('').toUpperCase().slice(0, 2) || '?';
+  const role = user?.role;
+  const isTeacher = role === 'teacher';
+  const navItems: NavItem[] = isTeacher
+    ? [
+        { label: 'Dashboard', to: '/teacher/dashboard', icon: 'dashboard' },
+        { label: 'My Classes', to: '/teacher/classes', icon: 'school' },
+        { label: 'Create Test', to: '/teacher/create-test', icon: 'clipboard' },
+        { label: 'Students', to: '/teacher/students', icon: 'users' },
+        { label: 'Test Results', to: '/teacher/test-results', icon: 'chart-bars' },
+        { label: 'Notes', to: '/teacher/notes', icon: 'notes' },
+        { label: 'Analytics', to: '/teacher/analytics', icon: 'chart-combined' },
+      ]
+    : [
+        { label: 'Dashboard', to: '/dashboard', icon: 'dashboard' },
+        { label: 'My Classes', to: '/my-classes', icon: 'school' },
+        { label: 'Learn', to: '/subjects', icon: 'book' },
+        { label: 'Tests', to: '/test', icon: 'clipboard' },
+        { label: 'Progress', to: '/progress', icon: 'trending-up' },
+        { label: 'Leaderboard', to: '/leaderboard', icon: 'trophy' },
+        ...(role === 'admin' ? [{ label: 'Admin', to: '/admin', icon: 'shield' }] : []),
+      ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const closeMenus = () => {
+    setAccountOpen(false);
+    setMobileMenuOpen(false);
+  };
 
-  const navLinkClass = (path: string) => `
-    text-primary hover:text-secondary transition-smooth relative pb-1
-    ${isActive(path) ? 'font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-secondary' : ''}
-  `;
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false);
+        accountRef.current?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')?.focus();
+        return;
+      }
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        const items = Array.from(accountRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+        if (!items.length) return;
+        const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+        const nextIndex = event.key === 'Home' ? 0
+          : event.key === 'End' ? items.length - 1
+          : currentIndex < 0 ? (event.key === 'ArrowDown' ? 0 : items.length - 1)
+          : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        event.preventDefault();
+        items[nextIndex].focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [accountOpen]);
 
-  const mobileNavLinkClass = (path: string) => `
-    block px-4 py-3 text-primary hover:bg-gray-100 transition-smooth rounded-lg
-    ${isActive(path) ? 'font-bold bg-secondary/10' : ''}
-  `;
+  const signOut = () => {
+    logout();
+    closeMenus();
+    navigate('/login');
+  };
+
+  const linkClass = (to: string) => `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${location.pathname === to ? 'bg-amber-50 text-amber-900' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'}`;
 
   return (
-    <nav className="bg-[#FEFDFB] shadow-sm sticky top-0 z-30 border-b border-[#E5DDD0]">
-      <div className="container mx-auto px-3 sm:px-4 lg:px-6">
-        <div className="flex items-center justify-between h-12 sm:h-14 lg:h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 hover:opacity-80 transition-smooth">
-            <img src="/logo.svg" alt="AptIQ Logo" className="h-8 sm:h-9 lg:h-11" />
+    <nav aria-label="Main navigation" className="sticky top-0 z-30 border-b border-[#E5DDD0] bg-[#FEFDFB]/95 shadow-sm backdrop-blur-sm">
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-5 lg:px-7">
+        <div className="flex min-h-16 items-center justify-between gap-3 sm:min-h-[72px]">
+          <Link to="/" onClick={closeMenus} aria-label="AptIQ home" className="flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+            <img src="/logo.svg" alt="AptIQ" className="h-9 w-auto sm:h-10 lg:h-11" />
           </Link>
 
-          {/* Desktop Navigation */}
           {isAuthenticated && (
-            <div className="hidden lg:flex items-center space-x-6 text-base">
-              {user?.role === 'teacher' ? (
-                <>
-                  <Link to="/teacher/dashboard" className={navLinkClass('/teacher/dashboard')}>Dashboard</Link>
-                  <Link to="/teacher/classes" className={navLinkClass('/teacher/classes')}>My Classes</Link>
-                  <Link to="/teacher/create-test" className={navLinkClass('/teacher/create-test')}>Create Test</Link>
-                  <Link to="/teacher/students" className={navLinkClass('/teacher/students')}>Students</Link>
-                </>
-              ) : (
-                <>
-                  <Link to="/dashboard" className={navLinkClass('/dashboard')}>Dashboard</Link>
-                  <Link to="/my-classes" className={navLinkClass('/my-classes')}>My Classes</Link>
-                  <Link to="/subjects" className={navLinkClass('/subjects')}>Learn</Link>
-                  <Link to="/test" className={navLinkClass('/test')}>Tests</Link>
-                  <Link to="/progress" className={navLinkClass('/progress')}>Progress</Link>
-                  <Link to="/leaderboard" className={navLinkClass('/leaderboard')}>Leaderboard</Link>
-                  {user?.role === 'admin' && (
-                    <Link to="/admin" className={navLinkClass('/admin')}>Admin</Link>
-                  )}
-                </>
-              )}
+            <div className="hidden items-center gap-1 xl:flex">
+              {navItems.map((item) => (
+                <Link key={item.to} to={item.to} onClick={closeMenus} className={linkClass(item.to)}>{item.label}</Link>
+              ))}
             </div>
           )}
 
-          {/* Right side */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {isAuthenticated ? (
               <>
                 <NotificationBell />
-
-                {/* Avatar + username + dropdown */}
-                <div className="hidden md:flex items-center gap-2 relative">
-                  <Link to="/profile" className="flex items-center gap-2 group">
-                    <div className="w-8 h-8 rounded-full bg-[#1a1a1a] flex items-center justify-center font-mono font-bold text-sm text-amber-400 flex-shrink-0 ring-2 ring-transparent group-hover:ring-secondary/40 transition-all">
-                      {user?.profilePicture
-                        ? <img src={user.profilePicture} alt="" className="w-full h-full rounded-full object-cover" />
-                        : initials}
-                    </div>
-                    <span className="text-sm text-primary group-hover:text-secondary transition-smooth max-w-[120px] truncate font-medium">
-                      {username}
-                    </span>
-                  </Link>
+                <div ref={accountRef} className="relative hidden md:block">
                   <button
-                    onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="text-primary hover:text-secondary transition-smooth"
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={accountOpen}
+                    aria-controls="account-menu"
+                    aria-label={`Account menu for ${user?.name || 'your account'}`}
+                    onClick={() => setAccountOpen((open) => !open)}
+                    className="flex min-h-[48px] items-center gap-2.5 rounded-xl px-2.5 text-left transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:gap-3 sm:px-3"
                   >
-                    <svg className={`w-4 h-4 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-base font-bold text-amber-300 ring-2 ring-amber-200 sm:h-11 sm:w-11">
+                      {user?.profilePicture ? <img src={user.profilePicture} alt="" className="h-full w-full object-cover" /> : initials}
+                    </span>
+                    <span className="hidden max-w-40 sm:block">
+                      <span className="block truncate text-[15px] font-semibold leading-5 text-slate-900">{user?.name || 'Account'}</span>
+                      <span className="block text-xs capitalize leading-4 text-slate-500">{role || 'member'}</span>
+                    </span>
+                    <svg aria-hidden="true" className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${accountOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
-
-                  {dropdownOpen && (
-                    <>
-                      <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
-                      <div className="absolute right-0 top-10 w-40 bg-white rounded-lg shadow-lg py-1 z-20 border border-gray-100">
-                        <Link to="/profile" className="block px-4 py-2 text-sm text-primary hover:bg-gray-100 transition-smooth" onClick={() => setDropdownOpen(false)}>
-                          Profile
-                        </Link>
-                        <div className="border-t border-gray-100 my-1" />
-                        <button
-                          onClick={() => { logout(); setDropdownOpen(false); navigate('/login'); }}
-                          className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-100 transition-smooth"
-                        >
-                          Logout
-                        </button>
+                  {accountOpen && (
+                    <div id="account-menu" role="menu" aria-label="Account" className="absolute right-0 top-full mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                      <div className="mb-1 border-b border-slate-100 px-3 py-3">
+                        <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">{user?.email}</p>
                       </div>
-                    </>
+                      <Link role="menuitem" to="/profile" onClick={closeMenus} className="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                        <AppIcon glyph="user" size={18} /> My profile
+                      </Link>
+                      <button role="menuitem" type="button" onClick={signOut} className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                        <AppIcon glyph="logout" size={18} /> Log out
+                      </button>
+                    </div>
                   )}
                 </div>
-
-                {/* Mobile menu button */}
                 <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="lg:hidden p-2 text-primary hover:text-secondary transition-smooth"
+                  type="button"
+                  aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  aria-expanded={mobileMenuOpen}
+                  onClick={() => setMobileMenuOpen((open) => !open)}
+                  className="flex h-[44px] w-[44px] items-center justify-center rounded-xl text-slate-800 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 xl:hidden"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    {mobileMenuOpen
-                      ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />}
-                  </svg>
+                  {mobileMenuOpen ? <AppIcon glyph="circle-x" size={23} /> : <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>}
                 </button>
               </>
             ) : (
-              <div className="flex items-center space-x-3">
-                <Link to="/login"><Button variant="outline" size="sm">Login</Button></Link>
-                <Link to="/register" className="hidden sm:block"><Button variant="primary" size="sm">Sign Up</Button></Link>
+              <div className="flex items-center gap-2 sm:gap-3">
+                <Link to="/login"><Button variant="outline" size="sm">Log in</Button></Link>
+                <Link to="/register" className="hidden sm:block"><Button variant="primary" size="sm">Sign up</Button></Link>
               </div>
             )}
           </div>
         </div>
 
-        {/* Mobile Menu */}
         {isAuthenticated && mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-gray-200">
-            <div className="space-y-2">
-              {user?.role === 'teacher' ? (
-                <>
-                  <Link to="/teacher/dashboard" className={mobileNavLinkClass('/teacher/dashboard')} onClick={() => setMobileMenuOpen(false)}>📊 Dashboard</Link>
-                  <Link to="/teacher/classes" className={mobileNavLinkClass('/teacher/classes')} onClick={() => setMobileMenuOpen(false)}>📚 My Classes</Link>
-                  <Link to="/teacher/create-test" className={mobileNavLinkClass('/teacher/create-test')} onClick={() => setMobileMenuOpen(false)}>✏️ Create Test</Link>
-                  <Link to="/teacher/students" className={mobileNavLinkClass('/teacher/students')} onClick={() => setMobileMenuOpen(false)}>👥 Students</Link>
-                  <div className="pt-2 mt-2 border-t border-gray-200">
-                    <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">More</div>
-                    <Link to="/teacher/test-results" className={mobileNavLinkClass('/teacher/test-results')} onClick={() => setMobileMenuOpen(false)}>📋 Test Results</Link>
-                    <Link to="/teacher/notes" className={mobileNavLinkClass('/teacher/notes')} onClick={() => setMobileMenuOpen(false)}>📝 Notes</Link>
-                    <Link to="/teacher/analytics" className={mobileNavLinkClass('/teacher/analytics')} onClick={() => setMobileMenuOpen(false)}>📈 Analytics</Link>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Link to="/dashboard" className={mobileNavLinkClass('/dashboard')} onClick={() => setMobileMenuOpen(false)}>📊 Dashboard</Link>
-                  <Link to="/my-classes" className={mobileNavLinkClass('/my-classes')} onClick={() => setMobileMenuOpen(false)}>📚 My Classes</Link>
-                  <Link to="/subjects" className={mobileNavLinkClass('/subjects')} onClick={() => setMobileMenuOpen(false)}>📖 Learn</Link>
-                  <Link to="/test" className={mobileNavLinkClass('/test')} onClick={() => setMobileMenuOpen(false)}>📝 Tests</Link>
-                  <Link to="/progress" className={mobileNavLinkClass('/progress')} onClick={() => setMobileMenuOpen(false)}>📈 Progress</Link>
-                  <Link to="/leaderboard" className={mobileNavLinkClass('/leaderboard')} onClick={() => setMobileMenuOpen(false)}>👑 Leaderboard</Link>
-                  {user?.role === 'admin' && (
-                    <Link to="/admin" className={mobileNavLinkClass('/admin')} onClick={() => setMobileMenuOpen(false)}>🛡️ Admin</Link>
-                  )}
-                  <div className="pt-2 mt-2 border-t border-gray-200">
-                    <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">More</div>
-                    <Link to="/analytics" className={mobileNavLinkClass('/analytics')} onClick={() => setMobileMenuOpen(false)}>📈 Analytics</Link>
-                    <Link to="/badges" className={mobileNavLinkClass('/badges')} onClick={() => setMobileMenuOpen(false)}>🏅 Badges</Link>
-                    <Link to="/tournaments" className={mobileNavLinkClass('/tournaments')} onClick={() => setMobileMenuOpen(false)}>🏆 Tournaments</Link>
-                  </div>
-                </>
-              )}
-              <div className="pt-4 mt-4 border-t border-gray-200">
-                <div className="flex items-center gap-3 px-4 py-2">
-                  <div className="w-8 h-8 rounded-full bg-[#1a1a1a] flex items-center justify-center font-mono font-bold text-sm text-amber-400">
-                    {initials}
-                  </div>
-                  <span className="text-sm text-gray-600">{user?.name}</span>
-                </div>
-                <Link to="/profile" className="block px-4 py-3 text-primary hover:bg-gray-100 transition-smooth rounded-lg" onClick={() => setMobileMenuOpen(false)}>👤 Profile</Link>
-                <button onClick={() => { logout(); setMobileMenuOpen(false); navigate('/login'); }} className="w-full text-left px-4 py-3 text-red-500 hover:bg-gray-100 transition-smooth rounded-lg">🚪 Logout</button>
+          <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#E5DDD0] py-3 xl:hidden">
+            <div className="grid gap-1 sm:grid-cols-2">
+              {navItems.map((item) => (
+                <Link key={item.to} to={item.to} onClick={closeMenus} className={linkClass(item.to)}>
+                  <AppIcon glyph={item.icon} size={19} />{item.label}
+                </Link>
+              ))}
+              {!isTeacher && <>
+                <Link to="/analytics" onClick={closeMenus} className={linkClass('/analytics')}><AppIcon glyph="chart-pie" size={19} />Analytics</Link>
+                <Link to="/badges" onClick={closeMenus} className={linkClass('/badges')}><AppIcon glyph="award" size={19} />Badges</Link>
+                <Link to="/tournaments" onClick={closeMenus} className={linkClass('/tournaments')}><AppIcon glyph="trophy" size={19} />Tournaments</Link>
+              </>}
+            </div>
+            <div className="mt-3 border-t border-[#E5DDD0] pt-3 md:hidden">
+              <div className="flex items-center gap-3 px-3 py-2">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-base font-bold text-amber-300 ring-2 ring-amber-200">
+                  {user?.profilePicture ? <img src={user.profilePicture} alt="" className="h-full w-full object-cover" /> : initials}
+                </span>
+                <span className="min-w-0"><span className="block truncate text-sm font-semibold text-slate-900">{user?.name}</span><span className="block text-xs capitalize text-slate-500">{role}</span></span>
               </div>
+              <Link to="/profile" onClick={closeMenus} className={linkClass('/profile')}><AppIcon glyph="user" size={19} />My profile</Link>
+              <button type="button" onClick={signOut} className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-[15px] font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"><AppIcon glyph="logout" size={19} />Log out</button>
             </div>
           </div>
         )}

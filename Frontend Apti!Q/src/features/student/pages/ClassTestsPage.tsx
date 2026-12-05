@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -63,15 +64,15 @@ export const ClassTestsPage = () => {
   const className = (classData as any)?.name || 'Class';
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'tests', label: `🧪 Tests (${tests.length})` },
-    { key: 'materials', label: `📚 Materials (${materials.length})` },
-    { key: 'announcements', label: `📢 Announcements (${announcements.length})` },
+    { key: 'tests', label: `Tests (${tests.length})` },
+    { key: 'materials', label: `Materials (${materials.length})` },
+    { key: 'announcements', label: `Announcements (${announcements.length})` },
   ];
 
   if (isLoading) return (
     <div className="space-y-6">
       <div className="h-10 w-64 bg-gray-200 rounded animate-pulse" />
-      <div className="grid md:grid-cols-2 gap-6">{[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}</div>
     </div>
   );
 
@@ -81,7 +82,7 @@ export const ClassTestsPage = () => {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">📚 {className}</h1>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📚" />} {className}</h1>
             <p className="text-sm text-gray-600">Class materials, tests, and announcements</p>
           </div>
           <Button variant="outline" size="sm" onClick={() => navigate('/my-classes')}>← Back to Classes</Button>
@@ -103,13 +104,13 @@ export const ClassTestsPage = () => {
         <>
           {tests.length === 0 ? (
             <Card className="text-center py-12">
-              <p className="text-4xl mb-4">📋</p>
+              <p className="text-4xl mb-4">{<AppIcon glyph="📋" />}</p>
               <h3 className="text-lg font-bold text-primary mb-2">No Tests Yet</h3>
               <p className="text-sm text-gray-600 mb-4">Your teacher hasn't assigned any tests yet</p>
               <Button variant="outline" size="sm" onClick={() => navigate('/my-classes')}>Back to Classes</Button>
             </Card>
           ) : (
-            <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {tests.map((test, index) => (
                 <motion.div key={test.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
                   <Card className={`${!test.isAvailable && !test.submission ? 'opacity-60' : 'hover:shadow-lg'} transition-all`}>
@@ -120,7 +121,7 @@ export const ClassTestsPage = () => {
                       </div>
                       <div className="shrink-0">
                         {test.submission ? (
-                          <Badge variant="success">✅ Submitted</Badge>
+                          <Badge variant="success">{<AppIcon glyph="✅" />} Submitted</Badge>
                         ) : test.isScheduled ? (
                           <Badge variant={test.isAvailable ? 'success' : 'warning'}>
                             {test.isAvailable ? 'Available' : 'Scheduled'}
@@ -148,7 +149,7 @@ export const ClassTestsPage = () => {
 
                     {test.isScheduled && test.startDate && test.endDate && (
                       <div className="mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200 text-xs">
-                        <p className="text-gray-600">📅 {new Date(test.startDate).toLocaleString()} — {new Date(test.endDate).toLocaleString()}</p>
+                        <p className="text-gray-600">{<AppIcon glyph="📅" />} {new Date(test.startDate).toLocaleString()} — {new Date(test.endDate).toLocaleString()}</p>
                       </div>
                     )}
 
@@ -183,7 +184,7 @@ export const ClassTestsPage = () => {
             <div className="space-y-3">{[...Array(3)].map((_, i) => <SkeletonCard key={i} />)}</div>
           ) : materials.length === 0 ? (
             <Card className="text-center py-12">
-              <p className="text-4xl mb-4">📚</p>
+              <p className="text-4xl mb-4">{<AppIcon glyph="📚" />}</p>
               <h3 className="text-lg font-bold text-primary mb-2">No Materials Yet</h3>
               <p className="text-sm text-gray-600">Your teacher hasn't shared any study materials yet</p>
             </Card>
@@ -193,7 +194,7 @@ export const ClassTestsPage = () => {
                 <motion.div key={material.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.06 }}>
                   <Card className="hover:shadow-md transition-all">
                     <div className="flex items-start gap-3">
-                      <span className="text-2xl flex-shrink-0">{TYPE_ICONS[material.type] || '📝'}</span>
+                      <span className="text-2xl flex-shrink-0"><AppIcon glyph={TYPE_ICONS[material.type] || '📝'} /></span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2 mb-1">
                           <h3 className="font-bold text-primary">{material.title}</h3>
@@ -211,11 +212,11 @@ export const ClassTestsPage = () => {
                               onClick={() => handleDownload(material.fileUrl!, material.fileName)}
                               className="inline-flex items-center gap-2 px-3 py-1.5 bg-secondary/10 text-secondary rounded-lg text-sm font-medium hover:bg-secondary/20 transition-colors"
                             >
-                              ⬇️ {material.fileName ? `Download ${material.fileName}` : 'Download File'}
+                              {<AppIcon glyph="⬇️" />} {material.fileName ? `Download ${material.fileName}` : 'Download File'}
                             </button>
                             <a href={material.fileUrl} target="_blank" rel="noopener noreferrer"
                               className="text-xs text-gray-500 hover:text-secondary hover:underline">
-                              Open in browser ↗
+                              Open in browser {<AppIcon glyph="↗" />}
                             </a>
                           </div>
                         )}
@@ -239,7 +240,7 @@ export const ClassTestsPage = () => {
             <div className="space-y-3">{[...Array(2)].map((_, i) => <SkeletonCard key={i} />)}</div>
           ) : announcements.length === 0 ? (
             <Card className="text-center py-12">
-              <p className="text-4xl mb-4">📢</p>
+              <p className="text-4xl mb-4">{<AppIcon glyph="📢" />}</p>
               <h3 className="text-lg font-bold text-primary mb-2">No Announcements</h3>
               <p className="text-sm text-gray-600">Your teacher hasn't posted any announcements yet</p>
             </Card>
@@ -249,7 +250,7 @@ export const ClassTestsPage = () => {
                 <motion.div key={ann.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.06 }}>
                   <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-orange-400">
                     <div className="flex items-start gap-3">
-                      <span className="text-2xl flex-shrink-0">📢</span>
+                      <span className="text-2xl flex-shrink-0">{<AppIcon glyph="📢" />}</span>
                       <div className="flex-1">
                         <h3 className="font-bold text-primary mb-1">{ann.title}</h3>
                         <p className="text-sm text-gray-800">{ann.content}</p>

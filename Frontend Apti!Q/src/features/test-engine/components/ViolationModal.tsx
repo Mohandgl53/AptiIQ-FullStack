@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
@@ -99,7 +100,7 @@ export const ViolationModal = ({
                     transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                     className="text-7xl mb-4"
                   >
-                    {message.icon}
+                    <AppIcon glyph={message.icon} />
                   </motion.div>
 
                   {/* Title */}
@@ -128,7 +129,7 @@ export const ViolationModal = ({
                       </p>
                     ) : (
                       <p className="text-sm font-bold text-red-600">
-                        ⚠️ This was your final violation. Test will be submitted.
+                        {<AppIcon glyph="⚠️" />} This was your final violation. Test will be submitted.
                       </p>
                     )}
                   </div>
@@ -142,7 +143,7 @@ export const ViolationModal = ({
                       className="bg-red-50 border-2 border-red-200 rounded-lg p-3 mb-6"
                     >
                       <p className="text-sm font-bold text-red-600">
-                        ⚠️ Final Warning: One more violation will auto-submit your test!
+                        {<AppIcon glyph="⚠️" />} Final Warning: One more violation will auto-submit your test!
                       </p>
                     </motion.div>
                   )}

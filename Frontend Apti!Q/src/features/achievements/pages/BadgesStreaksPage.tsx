@@ -1,7 +1,7 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Card } from '../../../shared/ui/Card';
-import { Badge } from '../../../shared/ui/Badge';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { DashboardNav } from '../../dashboard/components/DashboardNav';
 import { useState } from 'react';
@@ -55,8 +55,9 @@ const BadgesStreaksPage = () => {
     queryFn: api.analytics.get,
   });
 
-  const earnedBadges = profile?.badges || [];
+  const earnedBadges = Array.from(new Map((profile?.badges || []).map(b => [b.id, b])).values());
   const earnedNames = new Set(earnedBadges.map(b => b.name));
+  const lockedBadges = ALL_BADGES.filter(b => !earnedNames.has(b.name));
 
   // Build activity set from performanceOverTime dates
   const activeDates = new Set(analytics?.performanceOverTime.map(p => p.date) || []);
@@ -83,20 +84,20 @@ const BadgesStreaksPage = () => {
       <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
 
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1">🏆 Badges & Streaks</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1">{<AppIcon glyph="🏆" />} Badges & Streaks</h1>
           <p className="text-xs sm:text-sm text-gray-600">Earn badges by completing tests, lessons, and maintaining streaks</p>
         </motion.div>
 
         {/* Quick stats */}
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label: 'Badges Earned', value: earnedBadges.length, total: ALL_BADGES.length, color: 'text-yellow-600' },
+            { label: 'Badges Earned', value: earnedBadges.length, color: 'text-yellow-700' },
             { label: 'Current Streak', value: currentStreak, suffix: 'days', color: 'text-orange-600' },
             { label: 'Longest Streak', value: longestStreak, suffix: 'days', color: 'text-purple-600' },
           ].map(s => (
             <Card key={s.label} className="text-center">
               <p className={`text-2xl sm:text-3xl font-black ${s.color}`}>
-                {s.value}{s.total ? `/${s.total}` : ''}
+                {s.value}
               </p>
               {s.suffix && <p className="text-xs text-gray-400">{s.suffix}</p>}
               <p className="text-xs text-gray-500 mt-1">{s.label}</p>
@@ -108,11 +109,11 @@ const BadgesStreaksPage = () => {
         <div className="flex gap-1 border-b border-gray-200">
           <button onClick={() => setActiveTab('badges')}
             className={`pb-3 px-4 text-sm font-medium transition-all ${activeTab === 'badges' ? 'text-secondary border-b-2 border-secondary' : 'text-gray-600 hover:text-primary'}`}>
-            🎖️ Badges ({earnedBadges.length}/{ALL_BADGES.length})
+            {<AppIcon glyph="🎖️" />} Badges · {earnedBadges.length} earned
           </button>
           <button onClick={() => setActiveTab('streaks')}
             className={`pb-3 px-4 text-sm font-medium transition-all ${activeTab === 'streaks' ? 'text-secondary border-b-2 border-secondary' : 'text-gray-600 hover:text-primary'}`}>
-            🔥 Streaks & Activity
+            {<AppIcon glyph="🔥" />} Streaks & Activity
           </button>
         </div>
 
@@ -122,20 +123,20 @@ const BadgesStreaksPage = () => {
             {/* Earned */}
             {earnedBadges.length > 0 && (
               <Card>
-                <h2 className="text-base font-bold text-primary mb-4">✨ Earned ({earnedBadges.length})</h2>
+                <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="✨" />} Earned ({earnedBadges.length})</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                  {ALL_BADGES.filter(b => earnedNames.has(b.name)).map((def, i) => {
-                    const earned = earnedBadges.find(b => b.name === def.name)!;
-                    const style = RARITY_STYLES[def.rarity];
+                  {earnedBadges.map((earned, i) => {
+                    const def = ALL_BADGES.find(b => b.name === earned.name);
+                    const style = RARITY_STYLES[def?.rarity ?? 'common'];
                     return (
-                      <motion.div key={def.criteriaType}
+                      <motion.div key={earned.id}
                         initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.05 }}
                         className={`p-4 rounded-xl border-2 ${style.border} ${style.bg} text-center hover:shadow-md transition-all`}>
-                        <div className="text-4xl mb-2">{def.icon}</div>
-                        <p className="text-xs font-bold text-primary mb-1">{def.name}</p>
-                        <p className="text-xs text-gray-500 mb-2 leading-tight">{def.description}</p>
+                        <div className="text-4xl mb-2"><AppIcon glyph={def?.icon || earned.icon || '🏅'} /></div>
+                        <p className="text-xs font-bold text-primary mb-1">{earned.name}</p>
+                        <p className="text-xs text-gray-500 mb-2 leading-tight">{earned.description || def?.description}</p>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${style.label}`}>
-                          {def.rarity.toUpperCase()}
+                          {(def?.rarity ?? 'common').toUpperCase()}
                         </span>
                         <p className="text-xs text-gray-400 mt-2">{new Date(earned.earnedAt).toLocaleDateString()}</p>
                       </motion.div>
@@ -147,15 +148,15 @@ const BadgesStreaksPage = () => {
 
             {/* Locked */}
             <Card className="bg-gray-50/50">
-              <h2 className="text-base font-bold text-primary mb-4">🔒 Locked ({ALL_BADGES.length - earnedBadges.length})</h2>
+              <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="🔒" />} Still to unlock ({lockedBadges.length})</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                {ALL_BADGES.filter(b => !earnedNames.has(b.name)).map((def, i) => {
+                {lockedBadges.map((def, i) => {
                   const style = RARITY_STYLES[def.rarity];
                   return (
                     <motion.div key={def.criteriaType}
                       initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }}
                       className={`p-4 rounded-xl border-2 ${style.border} bg-white opacity-55 hover:opacity-75 transition-all text-center`}>
-                      <div className="text-4xl mb-2 grayscale">{def.icon}</div>
+                      <div className="text-4xl mb-2 grayscale"><AppIcon glyph={def.icon} /></div>
                       <p className="text-xs font-bold text-gray-600 mb-1">{def.name}</p>
                       <p className="text-xs text-gray-400 mb-2 leading-tight">{def.description}</p>
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${style.label}`}>
@@ -174,16 +175,16 @@ const BadgesStreaksPage = () => {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
 
             {/* Streak cards */}
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Card className="bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-200">
                 <div className="flex items-center gap-4">
-                  <span className="text-5xl">🔥</span>
+                  <span className="text-5xl">{<AppIcon glyph="🔥" />}</span>
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Current Streak</p>
                     <p className="text-4xl font-black text-orange-600">{currentStreak}</p>
                     <p className="text-xs text-gray-600">consecutive days</p>
                     {currentStreak > 0 && (
-                      <p className="text-xs text-orange-600 font-medium mt-1">Keep it alive today! 💪</p>
+                      <p className="text-xs text-orange-600 font-medium mt-1">Keep it alive today! {<AppIcon glyph="💪" />}</p>
                     )}
                     {currentStreak === 0 && (
                       <p className="text-xs text-gray-500 mt-1">Complete a test or lesson to start</p>
@@ -194,13 +195,13 @@ const BadgesStreaksPage = () => {
 
               <Card className="bg-gradient-to-br from-purple-50 to-blue-50 border-2 border-purple-200">
                 <div className="flex items-center gap-4">
-                  <span className="text-5xl">🌟</span>
+                  <span className="text-5xl">{<AppIcon glyph="🌟" />}</span>
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Longest Streak</p>
                     <p className="text-4xl font-black text-purple-600">{longestStreak}</p>
                     <p className="text-xs text-gray-600">consecutive days</p>
-                    {longestStreak >= 7 && <p className="text-xs text-purple-600 font-medium mt-1">Week Warrior badge earned! 🔥</p>}
-                    {longestStreak >= 30 && <p className="text-xs text-yellow-600 font-medium">Monthly Master badge earned! 🌟</p>}
+                    {longestStreak >= 7 && <p className="text-xs text-purple-600 font-medium mt-1">Week Warrior badge earned! {<AppIcon glyph="🔥" />}</p>}
+                    {longestStreak >= 30 && <p className="text-xs text-yellow-600 font-medium">Monthly Master badge earned! {<AppIcon glyph="🌟" />}</p>}
                   </div>
                 </div>
               </Card>
@@ -208,7 +209,7 @@ const BadgesStreaksPage = () => {
 
             {/* Activity calendar — last 30 days */}
             <Card>
-              <h2 className="text-base font-bold text-primary mb-1">📅 Activity — Last 30 Days</h2>
+              <h2 className="text-base font-bold text-primary mb-1">{<AppIcon glyph="📅" />} Activity — Last 30 Days</h2>
               <p className="text-xs text-gray-500 mb-4">Green = test completed that day</p>
               <div className="grid grid-cols-10 gap-1.5">
                 {last30.map(date => {
@@ -233,7 +234,7 @@ const BadgesStreaksPage = () => {
 
             {/* Activity stats */}
             <Card>
-              <h2 className="text-base font-bold text-primary mb-4">📊 Activity Summary</h2>
+              <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="📊" />} Activity Summary</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { label: 'Tests Taken', value: profile?.stats?.totalTests || 0, icon: '📝', color: 'text-blue-600' },
@@ -242,7 +243,7 @@ const BadgesStreaksPage = () => {
                   { label: 'Badges', value: earnedBadges.length, icon: '🏅', color: 'text-yellow-600' },
                 ].map(s => (
                   <div key={s.label} className="text-center bg-gray-50 rounded-xl p-3">
-                    <p className="text-xl mb-1">{s.icon}</p>
+                    <p className="text-xl mb-1"><AppIcon glyph={s.icon} /></p>
                     <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
                     <p className="text-xs text-gray-500 mt-1">{s.label}</p>
                   </div>
@@ -252,14 +253,14 @@ const BadgesStreaksPage = () => {
 
             {/* How streaks work */}
             <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200">
-              <h3 className="text-sm font-bold text-primary mb-3">💡 How Streaks Work</h3>
+              <h3 className="text-sm font-bold text-primary mb-3">{<AppIcon glyph="💡" />} How Streaks Work</h3>
               <ul className="space-y-2 text-xs text-gray-700">
                 {[
                   'Complete at least one test or lesson each day to maintain your streak',
                   'Streaks are tracked in UTC — activity resets at midnight UTC',
                   'Missing a day resets your streak back to 1',
-                  '7-day streak → Week Warrior badge 🔥',
-                  '30-day streak → Monthly Master badge 🌟',
+                  '7-day streak → Week Warrior badge',
+                  '30-day streak → Monthly Master badge',
                 ].map((tip, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="text-secondary mt-0.5 flex-shrink-0">•</span>

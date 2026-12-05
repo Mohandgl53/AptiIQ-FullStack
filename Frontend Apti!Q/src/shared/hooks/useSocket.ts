@@ -1,48 +1,49 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
-import { useAuthStore } from '@/features/auth/store/authStore';
+import { useAuthStore } from '../../features/auth/store/authStore';
 
 const SOCKET_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3000';
 
 export const useSocket = () => {
-  const socketRef = useRef<Socket | null>(null);
   const { user } = useAuthStore();
+  const [connectedSocket, setConnectedSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
     if (!user) return;
 
     // Create socket connection
-    socketRef.current = io(SOCKET_URL, {
+    const socket = io(SOCKET_URL, {
       transports: ['websocket', 'polling'],
+      auth: (callback) => callback({ token: localStorage.getItem('accessToken') }),
+      autoConnect: false,
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionAttempts: 5,
     });
 
-    const socket = socketRef.current;
-
     socket.on('connect', () => {
       console.log('✅ Socket connected:', socket.id);
-      // Join user-specific room
-      socket.emit('join', user.id);
+      setConnectedSocket(socket);
     });
 
     socket.on('disconnect', () => {
       console.log('❌ Socket disconnected');
+      setConnectedSocket(null);
     });
 
     socket.on('connect_error', (error) => {
       console.error('Socket connection error:', error);
     });
 
+    socket.connect();
+
     // Cleanup on unmount
     return () => {
       socket.disconnect();
-      socketRef.current = null;
     };
-  }, [user]);
+  }, [user?.id]);
 
-  return socketRef.current;
+  return user ? connectedSocket : null;
 };
 
 /**

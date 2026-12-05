@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import {
   Chart as ChartJS,
@@ -37,7 +38,7 @@ const AnalyticsPage = () => {
 
   if (isLoading) {
     return (
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
       </div>
     );
@@ -104,7 +105,7 @@ const AnalyticsPage = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary">📊 Analytics</h1>
+      <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary"><AppIcon glyph="chart-combined" /> Analytics</h1>
 
       {/* Key Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
@@ -115,10 +116,10 @@ const AnalyticsPage = () => {
       </div>
 
       {/* Charts */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Subject performance */}
         <Card>
-          <h2 className="text-base font-bold text-primary mb-4">📚 Subject Performance</h2>
+          <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="📚" />} Subject Performance</h2>
           {(analytics?.subjectPerformance.length || 0) > 0 ? (
             <div className="h-64">
               <Bar data={subjectBarData} options={chartOptions} />
@@ -132,7 +133,7 @@ const AnalyticsPage = () => {
 
         {/* Performance over time */}
         <Card>
-          <h2 className="text-base font-bold text-primary mb-4">📈 Performance Over Time</h2>
+          <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="📈" />} Performance Over Time</h2>
           {(analytics?.performanceOverTime.length || 0) > 0 ? (
             <div className="h-64">
               <Line data={perfLineData} options={chartOptions} />
@@ -146,7 +147,7 @@ const AnalyticsPage = () => {
 
         {/* Difficulty accuracy */}
         <Card>
-          <h2 className="text-base font-bold text-primary mb-4">🎯 Accuracy by Difficulty</h2>
+          <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="🎯" />} Accuracy by Difficulty</h2>
           {(diff?.EASY || 0) + (diff?.MEDIUM || 0) + (diff?.HARD || 0) > 0 ? (
             <div className="h-64 flex items-center justify-center">
               <Doughnut data={diffDoughnutData} options={chartOptions} />
@@ -160,7 +161,7 @@ const AnalyticsPage = () => {
 
         {/* Summary stats */}
         <Card>
-          <h2 className="text-base font-bold text-primary mb-4">📋 Summary</h2>
+          <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="📋" />} Summary</h2>
           <div className="space-y-3">
             {[
               { label: 'Average Score', value: `${analytics?.averageScore || 0}%`, color: 'text-secondary' },

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { Input } from '../../../shared/ui/Input';
 import { Badge } from '../../../shared/ui/Badge';
 import { useToast } from '../../../shared/hooks/useToast';
 import { Modal } from '../../../shared/ui/Modal';
+import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
 import { api } from '../../../services/api';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 
@@ -17,6 +19,7 @@ export const MyClassesPage = () => {
   const queryClient = useQueryClient();
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [classCode, setClassCode] = useState('');
+  const [classToLeave, setClassToLeave] = useState<{ id: string; name: string } | null>(null);
 
   const { data: classes = [], isLoading } = useQuery({
     queryKey: ['student-classes'],
@@ -31,8 +34,9 @@ export const MyClassesPage = () => {
       setClassCode('');
       toast.success('Successfully joined class!');
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.error || 'Failed to join class. Check the code and try again.');
+    onError: (error: unknown) => {
+      const message = (error as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      toast.error(message || 'Failed to join class. Check the code and try again.');
     },
   });
 
@@ -40,6 +44,7 @@ export const MyClassesPage = () => {
     mutationFn: (classId: string) => api.student.leaveClass(classId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student-classes'] });
+      setClassToLeave(null);
       toast.success('Left class successfully');
     },
     onError: () => {
@@ -56,9 +61,7 @@ export const MyClassesPage = () => {
   };
 
   const handleLeaveClass = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to leave "${name}"? You will lose access to all tests in this class.`)) {
-      leaveMutation.mutate(id);
-    }
+    setClassToLeave({ id, name });
   };
 
   if (isLoading) {
@@ -78,7 +81,7 @@ export const MyClassesPage = () => {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-primary mb-2">📚 My Classes</h1>
+            <h1 className="text-4xl font-bold text-primary mb-2">{<AppIcon glyph="📚" />} My Classes</h1>
             <p className="text-gray-600">Classes you've joined and their tests</p>
           </div>
           <div className="flex gap-3">
@@ -91,7 +94,7 @@ export const MyClassesPage = () => {
       {/* Info Card */}
       <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200">
         <div className="flex items-start gap-4">
-          <span className="text-4xl">💡</span>
+          <span className="text-4xl">{<AppIcon glyph="💡" />}</span>
           <div>
             <h3 className="font-bold text-primary mb-2">About Classes</h3>
             <ul className="text-sm text-gray-700 space-y-1">
@@ -107,7 +110,7 @@ export const MyClassesPage = () => {
       {/* Classes Grid */}
       {classes.length === 0 ? (
         <Card className="text-center py-12">
-          <div className="text-6xl mb-4">🎓</div>
+          <div className="text-6xl mb-4">{<AppIcon glyph="🎓" />}</div>
           <h3 className="text-xl font-bold text-primary mb-2">No Classes Yet</h3>
           <p className="text-gray-600 mb-6">Join your first class using the code from your teacher</p>
           <Button variant="primary" onClick={() => setShowJoinModal(true)}>+ Join a Class</Button>
@@ -126,7 +129,7 @@ export const MyClassesPage = () => {
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-primary mb-1">{classItem.name}</h3>
                     <p className="text-sm text-gray-600">{classItem.subject || 'General'}</p>
-                    <p className="text-xs text-gray-500 mt-1">👨‍🏫 {classItem.teacherName}</p>
+                    <p className="text-xs text-gray-500 mt-1">{<AppIcon glyph="👨‍🏫" />} {classItem.teacherName}</p>
                   </div>
                   <div className="flex flex-col gap-1">
                     <Badge variant="success">{classItem.testsAvailable} tests</Badge>
@@ -182,7 +185,7 @@ export const MyClassesPage = () => {
             value={classCode}
             onChange={(e) => setClassCode(e.target.value.toUpperCase())}
           />
-          <p className="text-xs text-gray-500">💡 Class codes are provided by your teacher/professor</p>
+          <p className="text-xs text-gray-500">{<AppIcon glyph="💡" />} Class codes are provided by your teacher/professor</p>
           <div className="flex gap-3 justify-end pt-4">
             <Button variant="outline" onClick={() => setShowJoinModal(false)}>Cancel</Button>
             <Button
@@ -195,6 +198,15 @@ export const MyClassesPage = () => {
           </div>
         </div>
       </Modal>
+      <ConfirmDialog
+        isOpen={!!classToLeave}
+        title="Leave this class?"
+        description={classToLeave ? `You’ll lose access to assigned tests and materials in “${classToLeave.name}”. You can rejoin later with the class code.` : ''}
+        confirmLabel="Leave class"
+        isLoading={leaveMutation.isPending}
+        onCancel={() => setClassToLeave(null)}
+        onConfirm={() => classToLeave && leaveMutation.mutate(classToLeave.id)}
+      />
     </div>
   );
 };

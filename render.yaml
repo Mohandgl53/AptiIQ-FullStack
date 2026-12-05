@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: aptiiq-api
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: "sh -c 'npx prisma migrate deploy && npm start'"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: uploads
+      mountPath: /var/data/uploads
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aptiiq-postgres
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: CORS_ORIGIN
+        sync: false
+
+databases:
+  - name: aptiiq-postgres
+    plan: 0.1c-256mb
+    region: singapore
+    databaseName: aptiq
+    user: aptiq

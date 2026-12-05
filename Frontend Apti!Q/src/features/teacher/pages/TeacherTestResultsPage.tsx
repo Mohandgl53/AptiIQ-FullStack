@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
@@ -103,7 +104,7 @@ export const TeacherTestResultsPage = () => {
       <TeacherNav />
       <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">📋 Test Results</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="📋" />} Test Results</h1>
           <p className="text-xs sm:text-sm text-gray-600">View and analyze test results from all your classes</p>
         </motion.div>
 
@@ -172,7 +173,7 @@ export const TeacherTestResultsPage = () => {
 
         {filteredResults.length === 0 && (
           <Card className="text-center py-12">
-            <p className="text-4xl mb-4">📋</p>
+            <p className="text-4xl mb-4">{<AppIcon glyph="📋" />}</p>
             <p className="text-lg text-gray-600 mb-2">No test results found</p>
             <p className="text-sm text-gray-500">Try adjusting your search or filters</p>
           </Card>

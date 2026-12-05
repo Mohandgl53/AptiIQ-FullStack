@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Card } from '../../../shared/ui/Card';
@@ -70,7 +71,7 @@ const StudentAnalyticsPage = () => {
       <DashboardNav />
       <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1 sm:mb-2">📊 Test Analytics</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1 sm:mb-2"><AppIcon glyph="chart-pie" /> Test Analytics</h1>
           <p className="text-xs sm:text-sm text-gray-600">Detailed analysis of all your completed tests</p>
         </motion.div>
 
@@ -100,7 +101,7 @@ const StudentAnalyticsPage = () => {
         {subjectPerformance.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card>
-              <h2 className="text-base sm:text-lg font-bold text-primary mb-3 sm:mb-4">📚 Subject-wise Performance</h2>
+              <h2 className="text-base sm:text-lg font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="📚" />} Subject-wise Performance</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                 {subjectPerformance.map((subject, index) => (
                   <div key={index} className="p-3 bg-gray-50 rounded-lg">
@@ -131,7 +132,7 @@ const StudentAnalyticsPage = () => {
         {analytics?.difficultyBreakdown && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
             <Card>
-              <h2 className="text-base sm:text-lg font-bold text-primary mb-3 sm:mb-4">🎯 Accuracy by Difficulty</h2>
+              <h2 className="text-base sm:text-lg font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="🎯" />} Accuracy by Difficulty</h2>
               <div className="grid grid-cols-3 gap-3">
                 {Object.entries(analytics.difficultyBreakdown).map(([level, accuracy]) => (
                   <div key={level} className="text-center p-3 bg-gray-50 rounded-lg">
@@ -151,13 +152,13 @@ const StudentAnalyticsPage = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <Card>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base sm:text-lg font-bold text-primary">📝 Recent Tests ({recentTests.length})</h2>
+              <h2 className="text-base sm:text-lg font-bold text-primary">{<AppIcon glyph="📝" />} Recent Tests ({recentTests.length})</h2>
               <Button variant="outline" size="sm" onClick={() => navigate('/test')}>Take New Test</Button>
             </div>
 
             {recentTests.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-4xl mb-3">📝</p>
+                <p className="text-4xl mb-3">{<AppIcon glyph="📝" />}</p>
                 <p className="text-gray-600 mb-4">No tests completed yet</p>
                 <Button variant="primary" onClick={() => navigate('/test')}>Take Your First Test</Button>
               </div>
@@ -167,7 +168,7 @@ const StudentAnalyticsPage = () => {
                   <motion.div key={test.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + index * 0.05 }} className="border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md transition-all">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                       <div className="flex items-start gap-2 sm:gap-3">
-                        <span className="text-2xl">{getTestTypeIcon(test.testType)}</span>
+                        <span className="text-2xl"><AppIcon glyph={getTestTypeIcon(test.testType)} /></span>
                         <div>
                           <h3 className="text-sm sm:text-base font-bold text-primary">
                             {test.subject || test.testType} {test.chapter ? `— ${test.chapter}` : ''}

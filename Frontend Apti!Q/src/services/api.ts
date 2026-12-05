@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../shared/constants';
+import type { Chapter, Lesson, Subject } from '../shared/types';
 
 // Create axios instance
 export const apiClient = axios.create({
@@ -236,23 +237,23 @@ export const api = {
   
   subjects: {
     getAll: async () => {
-      return apiGet<unknown[]>('/learning/subjects');
+      return apiGet<Subject[]>('/learning/subjects');
     },
   },
   
   chapters: {
     getBySubject: async (subjectId: string) => {
-      return apiGet<unknown[]>(`/learning/subjects/${subjectId}/chapters`);
+      return apiGet<Chapter[]>(`/learning/subjects/${subjectId}/chapters`);
     },
   },
   
   lessons: {
     getByChapter: async (chapterId: string) => {
-      return apiGet<unknown[]>(`/learning/chapters/${chapterId}/lessons`);
+      return apiGet<Lesson[]>(`/learning/chapters/${chapterId}/lessons`);
     },
     
     getById: async (lessonId: string) => {
-      return apiGet<unknown>(`/learning/lessons/${lessonId}`);
+      return apiGet<Lesson>(`/learning/lessons/${lessonId}`);
     },
     
     markComplete: async (lessonId: string) => {
@@ -596,6 +597,8 @@ export const api = {
         totalStudents: number;
         totalTeachers: number;
         totalTests: number;
+        completedPracticeTests: number;
+        teacherTests: number;
         totalQuestions: number;
         totalSubjects: number;
         activeToday: number;

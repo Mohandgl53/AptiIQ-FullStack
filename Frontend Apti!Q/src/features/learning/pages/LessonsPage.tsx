@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -20,9 +21,10 @@ const LessonsPage = () => {
 
   // Fetch the chapter to get its subjectId dynamically
   // Get subjectId from the first lesson's chapter data if available
-  const subjectId = (lessons as any)?.[0]?.chapter?.subjectId || (lessons as any)?.[0]?.chapterId;
-  const currentChapterName = (lessons as any)?.[0]?.chapter?.name || 'Lessons';
-  const currentChapterDesc = (lessons as any)?.[0]?.chapter?.description || '';
+  const firstLesson = lessons?.[0];
+  const subjectId = firstLesson?.chapter?.subjectId || firstLesson?.chapterId;
+  const currentChapterName = firstLesson?.chapter?.name || 'Lessons';
+  const currentChapterDesc = firstLesson?.chapter?.description || '';
 
   const completedLessons = lessons?.filter(l => l.completed).length || 0;
   const totalLessons = lessons?.length || 0;
@@ -71,7 +73,7 @@ const LessonsPage = () => {
             </div>
             {allLessonsComplete && (
               <Badge variant="success" className="text-base lg:text-lg px-3 lg:px-4 py-1 lg:py-2">
-                Chapter Complete! 🎉
+                Chapter Complete! {<AppIcon glyph="🎉" />}
               </Badge>
             )}
           </div>
@@ -94,7 +96,7 @@ const LessonsPage = () => {
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 lg:gap-4 flex-1">
                         <div className="text-3xl lg:text-4xl">
-                          {lesson.completed ? '✅' : isInProgress ? '📖' : '📄'}
+                          <AppIcon glyph={lesson.completed ? '✅' : isInProgress ? '📖' : '📄'} />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 lg:gap-3 mb-2">
@@ -107,7 +109,7 @@ const LessonsPage = () => {
                           </div>
                           <h2 className="text-lg lg:text-xl font-bold text-primary mb-1 truncate">{lesson.name}</h2>
                           <p className="text-xs lg:text-sm text-gray-600">
-                            ⏱️ {lesson.duration} minutes
+                            {<AppIcon glyph="⏱️" />} {lesson.duration} minutes
                           </p>
                         </div>
                       </div>
@@ -132,7 +134,7 @@ const LessonsPage = () => {
             <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-3 lg:gap-4">
-                  <div className="text-4xl lg:text-5xl">🎯</div>
+                  <div className="text-4xl lg:text-5xl">{<AppIcon glyph="🎯" />}</div>
                   <div>
                     <h3 className="text-xl lg:text-2xl font-bold text-primary mb-1">Chapter Test Unlocked!</h3>
                     <p className="text-sm lg:text-base text-gray-600">

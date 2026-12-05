@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -20,10 +21,10 @@ function scoreBg(pct: number) {
   return 'from-red-50 to-rose-50 border-red-200';
 }
 function scoreLabel(pct: number) {
-  if (pct >= 90) return { text: 'Excellent! 🏆', color: 'text-emerald-600' };
-  if (pct >= 75) return { text: 'Good Job! 👍', color: 'text-emerald-600' };
-  if (pct >= 60) return { text: 'Keep Practicing 📚', color: 'text-amber-600' };
-  return { text: 'Needs Improvement 💪', color: 'text-red-600' };
+  if (pct >= 90) return { text: 'Excellent', color: 'text-emerald-600' };
+  if (pct >= 75) return { text: 'Good job', color: 'text-emerald-600' };
+  if (pct >= 60) return { text: 'Keep practicing', color: 'text-amber-600' };
+  return { text: 'Needs improvement', color: 'text-red-600' };
 }
 
 const StudentTeacherTestResultPage = () => {
@@ -130,7 +131,7 @@ const StudentTeacherTestResultPage = () => {
       {/* Question review */}
       <Card>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-primary">📝 Question Review</h2>
+          <h2 className="text-base font-bold text-primary">{<AppIcon glyph="📝" />} Question Review</h2>
           <div className="flex items-center gap-2">
             <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
               {(['all', 'correct', 'wrong'] as const).map(f => (

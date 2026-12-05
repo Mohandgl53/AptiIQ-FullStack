@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -20,7 +21,7 @@ const ActivityIcon = ({ type }: { type: string }) => {
     lesson: '📖',
     achievement: '🏆',
   };
-  return <span className="text-2xl">{icons[type as keyof typeof icons] || '📌'}</span>;
+  return <span className="text-2xl"><AppIcon glyph={icons[type as keyof typeof icons] || '📌'} /></span>;
 };
 
 const getRelativeTime = (timestamp: string) => {
@@ -123,10 +124,10 @@ export const DashboardPage = () => {
       <div className="space-y-8">
         <div className="h-10 w-48 bg-gray-200 rounded animate-pulse" />
         <SkeletonCard />
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <SkeletonCard />
           <SkeletonCard />
         </div>
@@ -177,7 +178,7 @@ export const DashboardPage = () => {
           'border-green-500 bg-green-50/30'
         }`}>
           <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
-            <div className="text-3xl sm:text-4xl lg:text-5xl flex-shrink-0">{recommendation.icon}</div>
+            <div className="text-3xl sm:text-4xl lg:text-5xl flex-shrink-0"><AppIcon glyph={recommendation.icon} /></div>
             <div className="flex-1">
               <div className="flex items-start justify-between mb-2">
                 <div>
@@ -216,7 +217,7 @@ export const DashboardPage = () => {
               transition={{ delay: 0.3 }}
               className="text-xs sm:text-sm text-secondary font-medium"
             >
-              ⭐ Top {userPercentile}% this week
+              {<AppIcon glyph="⭐" />} Top {userPercentile}% this week
             </motion.p>
           )}
         </div>
@@ -244,11 +245,11 @@ export const DashboardPage = () => {
                     </motion.p>
                     {(stats?.currentStreak || 0) > 0 && (
                       <p className="text-xs text-orange-600 font-medium">
-                        🔥 Keep it alive today
+                        {<AppIcon glyph="🔥" />} Keep it alive today
                       </p>
                     )}
                   </div>
-                  <span className="text-2xl sm:text-3xl lg:text-4xl">🔥</span>
+                  <span className="text-2xl sm:text-3xl lg:text-4xl">{<AppIcon glyph="🔥" />}</span>
                 </div>
               </Card>
               <div className="absolute inset-0 bg-gradient-to-br from-orange-100 to-transparent rounded-lg -z-10 opacity-40" />
@@ -319,7 +320,7 @@ export const DashboardPage = () => {
                     );
                   })()}
                 </div>
-                <span className="text-xl sm:text-2xl lg:text-3xl">📚</span>
+                <span className="text-xl sm:text-2xl lg:text-3xl">{<AppIcon glyph="📚" />}</span>
               </div>
             </Card>
           </motion.div>
@@ -332,12 +333,12 @@ export const DashboardPage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
       >
-        <h2 className="text-base sm:text-lg lg:text-xl font-semibold text-primary mb-2 sm:mb-3">📊 Areas to Improve</h2>
+        <h2 className="text-base sm:text-lg lg:text-xl font-semibold text-primary mb-2 sm:mb-3">{<AppIcon glyph="📊" />} Areas to Improve</h2>
         <p className="text-xs sm:text-sm text-gray-600 mb-4">Based on your recent test performance</p>
 
         {!analytics || analytics.subjectPerformance.length === 0 ? (
           <Card className="text-center py-8">
-            <p className="text-3xl mb-3">📊</p>
+            <p className="text-3xl mb-3">{<AppIcon glyph="📊" />}</p>
             <p className="text-sm text-gray-600 mb-2">No test data yet</p>
             <p className="text-xs text-gray-500 mb-4">Complete some tests to see your subject-wise performance here</p>
             <Button variant="primary" size="sm" onClick={() => navigate('/test')}>Take a Test</Button>
@@ -356,7 +357,7 @@ export const DashboardPage = () => {
                     className={`border-l-4 ${isWeak ? 'border-red-400' : isMedium ? 'border-orange-400' : 'border-green-400'}`}
                   >
                     <div className="flex flex-col sm:flex-row items-start gap-3">
-                      <div className="text-2xl sm:text-3xl">{isWeak ? '⚠️' : isMedium ? '📉' : '✅'}</div>
+                      <div className="text-2xl sm:text-3xl"><AppIcon glyph={isWeak ? '⚠️' : isMedium ? '📉' : '✅'} /></div>
                       <div className="flex-1 w-full">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                           <h3 className="text-sm sm:text-base lg:text-lg font-bold text-primary">{subj.subject}</h3>
@@ -402,7 +403,7 @@ export const DashboardPage = () => {
             {/* Study Plan — always shown */}
             <Card className="border-l-4 border-blue-400 bg-blue-50/30">
               <div className="flex flex-col sm:flex-row items-start gap-3">
-                <div className="text-2xl sm:text-3xl">📝</div>
+                <div className="text-2xl sm:text-3xl">{<AppIcon glyph="📝" />}</div>
                 <div className="flex-1 w-full">
                   <h3 className="text-sm sm:text-base lg:text-lg font-bold text-primary mb-2">Recommended Study Plan</h3>
                   <p className="text-xs sm:text-sm text-gray-700 mb-3">
@@ -471,7 +472,7 @@ export const DashboardPage = () => {
             </div>
           ) : (
             <div className="text-center py-8 sm:py-12">
-              <p className="text-3xl sm:text-4xl mb-4">📝</p>
+              <p className="text-3xl sm:text-4xl mb-4">{<AppIcon glyph="📝" />}</p>
               <p className="text-sm sm:text-base text-gray-700 font-medium mb-2">No activity yet</p>
               <p className="text-xs sm:text-sm text-gray-600 mb-6">
                 Your learning journey starts here

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -27,10 +28,10 @@ function scoreBg(pct: number) {
 }
 
 function scoreLabel(pct: number) {
-  if (pct >= 90) return { text: 'Excellent! 🏆', color: 'text-emerald-600' };
-  if (pct >= 75) return { text: 'Good Job! 👍', color: 'text-emerald-600' };
-  if (pct >= 60) return { text: 'Keep Practicing 📚', color: 'text-amber-600' };
-  return { text: 'Needs Improvement 💪', color: 'text-red-600' };
+  if (pct >= 90) return { text: 'Excellent', color: 'text-emerald-600' };
+  if (pct >= 75) return { text: 'Good job', color: 'text-emerald-600' };
+  if (pct >= 60) return { text: 'Keep practicing', color: 'text-amber-600' };
+  return { text: 'Needs improvement', color: 'text-red-600' };
 }
 
 const TestResultsPage = () => {
@@ -60,7 +61,7 @@ const TestResultsPage = () => {
   if (!result) {
     return (
       <div className="max-w-2xl mx-auto py-12 text-center">
-        <p className="text-4xl mb-4">😕</p>
+        <p className="text-4xl mb-4">{<AppIcon glyph="😕" />}</p>
         <p className="text-xl text-gray-600 mb-2">Results not found</p>
         {error && <p className="text-sm text-red-500 mb-4">{(error as any)?.response?.data?.error || 'Could not load test results'}</p>}
         <div className="flex gap-3 justify-center">
@@ -133,7 +134,7 @@ const TestResultsPage = () => {
       {Object.keys(subjectMap).length > 1 && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <Card>
-            <h2 className="text-base font-bold text-primary mb-4">📊 Subject Breakdown</h2>
+            <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="📊" />} Subject Breakdown</h2>
             <div className="space-y-3">
               {Object.entries(subjectMap).map(([subj, data]) => {
                 const subjPct = Math.round((data.correct / data.total) * 100);
@@ -165,7 +166,7 @@ const TestResultsPage = () => {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <Card>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-primary">📝 Question Review</h2>
+            <h2 className="text-base font-bold text-primary">{<AppIcon glyph="📝" />} Question Review</h2>
             <div className="flex items-center gap-2">
               <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
                 {(['all', 'correct', 'wrong'] as const).map(f => (
@@ -245,7 +246,7 @@ const TestResultsPage = () => {
 
                     {q.explanation && (
                       <div className="mt-2 p-3 bg-white rounded-lg border border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 mb-1">💡 Explanation</p>
+                        <p className="text-xs font-semibold text-gray-500 mb-1">{<AppIcon glyph="💡" />} Explanation</p>
                         <p className="text-sm text-gray-700">{q.explanation}</p>
                       </div>
                     )}

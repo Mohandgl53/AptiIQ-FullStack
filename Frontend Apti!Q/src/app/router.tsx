@@ -41,7 +41,7 @@ const ResetPasswordPage = lazy(() => import('../features/auth/pages/ResetPasswor
 const StudentTeacherTestResultPage = lazy(() => import('../features/student/pages/StudentTeacherTestResultPage'));
 
 const LoadingFallback = () => (
-  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
   </div>
 );

@@ -1,9 +1,11 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Card } from '../../../shared/ui/Card';
 import { Badge } from '../../../shared/ui/Badge';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
+import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
 import { api } from '../../../services/api';
 import { useAuthStore } from '../../auth/store/authStore';
 import { useNavigate } from 'react-router-dom';
@@ -45,6 +47,12 @@ export const AdminPage = () => {
   const [editingQId, setEditingQId] = useState<string | null>(null);
   const [qForm, setQForm] = useState<QuestionForm>(emptyForm());
   const [topicSubject, setTopicSubject] = useState('');
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   // ─── Queries ────────────────────────────────────────────────────────────────
   const { data: stats, isLoading: statsLoading } = useQuery({
@@ -88,7 +96,7 @@ export const AdminPage = () => {
 
   const deleteUser = useMutation({
     mutationFn: (id: string) => api.admin.deleteUser(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-users'] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); setPendingConfirm(null); },
   });
 
   const changeRole = useMutation({
@@ -108,7 +116,7 @@ export const AdminPage = () => {
 
   const deleteQuestion = useMutation({
     mutationFn: (id: string) => api.admin.deleteQuestion(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-questions'] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-questions'] }); setPendingConfirm(null); },
   });
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -160,7 +168,7 @@ export const AdminPage = () => {
       {/* Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 p-6 gap-2 fixed h-full z-10">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-primary">⚡ AptIQ</h1>
+          <h1 className="text-2xl font-bold text-primary">{<AppIcon glyph="⚡" />} AptIQ</h1>
           <p className="text-xs text-gray-500 mt-1">Admin Panel</p>
         </div>
         {navItems.map(item => (
@@ -173,7 +181,7 @@ export const AdminPage = () => {
                 : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
-            <span>{item.icon}</span>
+            <span><AppIcon glyph={item.icon} /></span>
             {item.label}
           </button>
         ))}
@@ -182,7 +190,7 @@ export const AdminPage = () => {
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all"
           >
-            <span>🚪</span> Logout
+            <span>{<AppIcon glyph="🚪" />}</span> Logout
           </button>
         </div>
       </aside>
@@ -197,7 +205,7 @@ export const AdminPage = () => {
               section === item.id ? 'text-primary' : 'text-gray-500'
             }`}
           >
-            <span className="text-lg">{item.icon}</span>
+            <span className="text-lg"><AppIcon glyph={item.icon} /></span>
             {item.label}
           </button>
         ))}
@@ -211,7 +219,7 @@ export const AdminPage = () => {
           {section === 'overview' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-primary">📊 Platform Overview</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📊" />} Platform Overview</h2>
                 <p className="text-sm text-gray-500 mt-1">Real-time platform statistics</p>
               </div>
               {statsLoading ? (
@@ -225,14 +233,21 @@ export const AdminPage = () => {
                     { label: 'Students', value: stats?.totalStudents ?? 0, color: 'text-blue-600', icon: '🎓' },
                     { label: 'Teachers', value: stats?.totalTeachers ?? 0, color: 'text-purple-600', icon: '👨‍🏫' },
                     { label: 'Active Today', value: stats?.activeToday ?? 0, color: 'text-green-600', icon: '🟢' },
-                    { label: 'Total Tests', value: stats?.totalTests ?? 0, color: 'text-orange-600', icon: '📝' },
+                    {
+                      label: 'Total Tests',
+                      value: stats?.totalTests ?? 0,
+                      detail: `${stats?.teacherTests ?? 0} teacher · ${stats?.completedPracticeTests ?? 0} practice attempts`,
+                      color: 'text-orange-600',
+                      icon: '📝',
+                    },
                     { label: 'Questions', value: stats?.totalQuestions ?? 0, color: 'text-red-600', icon: '❓' },
                     { label: 'Subjects', value: stats?.totalSubjects ?? 0, color: 'text-teal-600', icon: '📚' },
                   ].map(s => (
                     <Card key={s.label}>
-                      <p className="text-2xl mb-1">{s.icon}</p>
+                      <p className="text-2xl mb-1"><AppIcon glyph={s.icon} /></p>
                       <p className={`text-2xl lg:text-3xl font-bold ${s.color}`}>{s.value}</p>
                       <p className="text-xs text-gray-500 mt-1">{s.label}</p>
+                      {'detail' in s && <p className="text-[11px] text-gray-400 mt-1">{s.detail}</p>}
                     </Card>
                   ))}
                 </div>
@@ -244,7 +259,7 @@ export const AdminPage = () => {
           {section === 'users' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-primary">👥 User Management</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="👥" />} User Management</h2>
                 <p className="text-sm text-gray-500 mt-1">Search, block, delete, and manage roles</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -287,7 +302,7 @@ export const AdminPage = () => {
                             <td className="py-3 pr-4">
                               <p className="font-medium text-gray-800">{u.name}</p>
                               <p className="text-xs text-gray-400 sm:hidden">{u.email}</p>
-                              {isBlocked(u) && <span className="text-xs text-red-500">🔒 Blocked</span>}
+                              {isBlocked(u) && <span className="text-xs text-red-500">{<AppIcon glyph="🔒" />} Blocked</span>}
                             </td>
                             <td className="py-3 pr-4 text-gray-600 hidden sm:table-cell">{u.email}</td>
                             <td className="py-3 pr-4">
@@ -316,7 +331,12 @@ export const AdminPage = () => {
                                   >Block</button>
                                 )}
                                 <button
-                                  onClick={() => { if (confirm(`Delete ${u.name}?`)) deleteUser.mutate(u.id); }}
+                                  onClick={() => setPendingConfirm({
+                                    title: `Delete ${u.name}?`,
+                                    description: 'This removes the user account and its access to AptiIQ. This action cannot be undone.',
+                                    confirmLabel: 'Delete user',
+                                    onConfirm: () => deleteUser.mutate(u.id),
+                                  })}
                                   className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-lg hover:bg-red-200 transition-colors"
                                 >Delete</button>
                               </div>
@@ -339,7 +359,7 @@ export const AdminPage = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl lg:text-3xl font-bold text-primary">❓ Question Bank</h2>
+                  <h2 className="text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="❓" />} Question Bank</h2>
                   <p className="text-sm text-gray-500 mt-1">Create, edit, and delete questions</p>
                 </div>
                 <button
@@ -481,7 +501,12 @@ export const AdminPage = () => {
                         <div className="flex gap-2 shrink-0">
                           <button onClick={() => openEditQuestion(q)}
                             className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-lg hover:bg-blue-200 transition-colors">Edit</button>
-                          <button onClick={() => { if (confirm('Delete this question?')) deleteQuestion.mutate(q.id); }}
+                          <button onClick={() => setPendingConfirm({
+                            title: 'Delete this question?',
+                            description: 'This question will be removed from the question bank and any future test creation. This action cannot be undone.',
+                            confirmLabel: 'Delete question',
+                            onConfirm: () => deleteQuestion.mutate(q.id),
+                          })}
                             className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-lg hover:bg-red-200 transition-colors">Delete</button>
                         </div>
                       </div>
@@ -499,7 +524,7 @@ export const AdminPage = () => {
           {section === 'topics' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-primary">📚 Topics</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📚" />} Topics</h2>
                 <p className="text-sm text-gray-500 mt-1">Subjects and their chapters</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -507,7 +532,7 @@ export const AdminPage = () => {
                   <Card key={s.id}>
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="font-bold text-gray-800">{s.icon && <span className="mr-1">{s.icon}</span>}{s.name}</p>
+                        <p className="font-bold text-gray-800">{s.icon && <span className="mr-1"><AppIcon glyph={s.icon} /></span>}{s.name}</p>
                         <p className="text-xs text-gray-500 mt-0.5">{s._count.chapters} chapters · {s._count.questions} questions</p>
                       </div>
                     </div>
@@ -538,6 +563,15 @@ export const AdminPage = () => {
 
         </motion.div>
       </main>
+      <ConfirmDialog
+        isOpen={!!pendingConfirm}
+        title={pendingConfirm?.title ?? ''}
+        description={pendingConfirm?.description ?? ''}
+        confirmLabel={pendingConfirm?.confirmLabel}
+        isLoading={deleteUser.isPending || deleteQuestion.isPending}
+        onCancel={() => setPendingConfirm(null)}
+        onConfirm={() => pendingConfirm?.onConfirm()}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -37,7 +38,7 @@ const ChaptersPage = () => {
     return (
       <div className="space-y-6">
         <SkeletonCard />
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
       </div>
@@ -101,7 +102,7 @@ const ChaptersPage = () => {
                       </div>
                       <h2 className="text-xl lg:text-2xl font-bold text-primary">{chapter.name}</h2>
                     </div>
-                    {chapter.progress === 100 && <span className="text-2xl lg:text-3xl">✅</span>}
+                    {chapter.progress === 100 && <span className="text-2xl lg:text-3xl">{<AppIcon glyph="✅" />}</span>}
                   </div>
                   
                   <p className="text-sm lg:text-base text-gray-600 mb-4">{chapter.description}</p>

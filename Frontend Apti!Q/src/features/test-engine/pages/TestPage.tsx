@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -393,7 +394,7 @@ const TestPage = () => {
             <div className="flex items-center gap-3">
               {session.violations > 0 && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-100 text-orange-700 rounded-lg text-xs font-semibold">
-                  ⚠️ {session.violations}/{MAX_VIOLATIONS}
+                  {<AppIcon glyph="⚠️" />} {session.violations}/{MAX_VIOLATIONS}
                 </div>
               )}
               <Button variant="primary" size="sm" onClick={() => handleSubmit(false)}>
@@ -444,7 +445,7 @@ const TestPage = () => {
                     </div>
                     {session.markedForReview.has(q.id) && (
                       <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 rounded-lg font-medium flex-shrink-0">
-                        🚩 Marked
+                        {<AppIcon glyph="🚩" />} Marked
                       </span>
                     )}
                   </div>
@@ -491,7 +492,7 @@ const TestPage = () => {
                             ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}>
-                        🚩 {session.markedForReview.has(q.id) ? 'Unmark' : 'Mark for Review'}
+                        {<AppIcon glyph="🚩" />} {session.markedForReview.has(q.id) ? 'Unmark' : 'Mark for Review'}
                       </button>
                       {selectedLetter && (
                         <button onClick={() => handleClearAnswer(q.id)}

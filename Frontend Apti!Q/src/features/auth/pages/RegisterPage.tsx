@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,7 +12,7 @@ import { useToast } from '../../../shared/hooks/useToast';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
 import { Card } from '../../../shared/ui/Card';
-import { AuthBackground } from '../../../shared/ui/AuthBackground';
+import { AuthBackgroundLoader } from '../../../shared/ui/AuthBackgroundLoader';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -78,7 +79,7 @@ export const RegisterPage = () => {
   return (
     <>
       <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-        <AuthBackground />
+        <AuthBackgroundLoader />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -133,7 +134,7 @@ export const RegisterPage = () => {
                     }`}
                   >
                     <div className="text-center">
-                      <div className="text-4xl mb-2">🎓</div>
+                      <div className="text-4xl mb-2">{<AppIcon glyph="🎓" />}</div>
                       <p className="font-bold text-primary">Student</p>
                       <p className="text-xs text-gray-600 mt-1">Learn & compete</p>
                     </div>
@@ -154,7 +155,7 @@ export const RegisterPage = () => {
                     }`}
                   >
                     <div className="text-center">
-                      <div className="text-4xl mb-2">👨‍🏫</div>
+                      <div className="text-4xl mb-2">{<AppIcon glyph="👨‍🏫" />}</div>
                       <p className="font-bold text-primary">Teacher</p>
                       <p className="text-xs text-gray-600 mt-1">Create & manage</p>
                     </div>

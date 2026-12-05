@@ -5,12 +5,13 @@ import { logger } from '../config/logger.js';
 export class AdminService {
   // ── Platform Stats ──────────────────────────────────────────────────────────
   async getPlatformStats() {
-    const [totalUsers, totalStudents, totalTeachers, totalTests, totalQuestions, totalSubjects, recentUsers] =
+    const [totalUsers, totalStudents, totalTeachers, completedPracticeTests, teacherTests, totalQuestions, totalSubjects, recentUsers] =
       await Promise.all([
         prisma.user.count(),
         prisma.user.count({ where: { role: 'STUDENT' } }),
         prisma.user.count({ where: { role: 'TEACHER' } }),
         prisma.test.count({ where: { status: 'COMPLETED' } }),
+        prisma.teacherTest.count(),
         prisma.question.count(),
         prisma.subject.count(),
         prisma.user.count({
@@ -18,7 +19,18 @@ export class AdminService {
         }),
       ]);
 
-    return { totalUsers, totalStudents, totalTeachers, totalTests, totalQuestions, totalSubjects, activeToday: recentUsers };
+    const totalTests = completedPracticeTests + teacherTests;
+    return {
+      totalUsers,
+      totalStudents,
+      totalTeachers,
+      totalTests,
+      completedPracticeTests,
+      teacherTests,
+      totalQuestions,
+      totalSubjects,
+      activeToday: recentUsers,
+    };
   }
 
   // ── Users ────────────────────────────────────────────────────────────────────

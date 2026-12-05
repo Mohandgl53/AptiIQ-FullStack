@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -5,7 +6,7 @@ import { api } from '../../../services/api';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
-import { AuthBackground } from '../../../shared/ui/AuthBackground';
+import { AuthBackgroundLoader } from '../../../shared/ui/AuthBackgroundLoader';
 
 export const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -29,11 +30,11 @@ export const ForgotPasswordPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-      <AuthBackground />
+      <AuthBackgroundLoader />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <Card>
           <div className="text-center mb-8">
-            <div className="text-5xl mb-4">🔑</div>
+            <div className="text-5xl mb-4">{<AppIcon glyph="🔑" />}</div>
             <h1 className="text-2xl font-bold text-primary mb-2">Forgot Password?</h1>
             <p className="text-gray-600 text-sm">Enter your email and we'll send you a reset link</p>
           </div>
@@ -41,7 +42,7 @@ export const ForgotPasswordPage = () => {
           {sent ? (
             <div className="text-center space-y-4">
               <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
-                <p className="text-green-700 font-medium">✅ Reset link sent!</p>
+                <p className="text-green-700 font-medium">{<AppIcon glyph="✅" />} Reset link sent!</p>
                 <p className="text-green-600 text-sm mt-1">
                   Check your email (or the backend console in dev mode) for the reset link.
                 </p>

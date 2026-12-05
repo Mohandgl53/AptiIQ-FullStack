@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -69,14 +70,14 @@ export const TeacherDashboard = () => {
       id: `test-${t.id}`,
       action: `Created "${t.title}"`,
       type: 'test_created',
-      time: new Date(t.createdAt ?? Date.now()).toLocaleDateString(),
+      time: t.createdAt ? new Date(t.createdAt).toLocaleDateString() : 'Date unavailable',
       details: `${t._count?.questions || 0} questions, ${t.duration} min`,
     })),
     ...classes.slice(0, 2).map(c => ({
       id: `class-${c.id}`,
       action: `Created class "${c.name}"`,
       type: 'class_created',
-      time: new Date(c.createdAt ?? Date.now()).toLocaleDateString(),
+      time: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : 'Date unavailable',
       details: `${c._count?.students || 0} students enrolled`,
     })),
   ].slice(0, 5);
@@ -112,7 +113,7 @@ export const TeacherDashboard = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
           </div>
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <SkeletonCard />
             <SkeletonCard />
           </div>
@@ -128,7 +129,7 @@ export const TeacherDashboard = () => {
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">👨‍🏫 Teacher Dashboard</h1>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="👨‍🏫" />} Teacher Dashboard</h1>
               <p className="text-sm sm:text-base text-gray-600">Welcome back, {user?.name}!</p>
             </div>
             <div className="flex gap-2 sm:gap-3">
@@ -159,7 +160,7 @@ export const TeacherDashboard = () => {
               <Card className="bg-gradient-to-r from-green-50 to-teal-50 border-2 border-green-200">
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
                   <div>
-                    <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">🧪 Your Created Tests</h2>
+                    <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">{<AppIcon glyph="🧪" />} Your Created Tests</h2>
                     <p className="text-xs sm:text-sm text-gray-600 mt-1">Share these codes with your students</p>
                   </div>
                   <Badge variant="success">{recentTests.length} Recent</Badge>
@@ -179,16 +180,16 @@ export const TeacherDashboard = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-4 text-sm text-gray-600 mt-3">
-                        <span>⏱️ {test.duration} min</span>
-                        <span>📊 {test.totalMarks} marks</span>
-                        <span>👥 {test._count?.submissions || 0} submissions</span>
+                        <span>{<AppIcon glyph="⏱️" />} {test.duration} min</span>
+                        <span>{<AppIcon glyph="📊" />} {test.totalMarks} marks</span>
+                        <span>{<AppIcon glyph="👥" />} {test._count?.submissions || 0} submissions</span>
                       </div>
                       <div className="mt-3 p-2 bg-gray-50 rounded border border-dashed border-gray-300 flex items-center justify-between">
                         <div>
                           <p className="text-xs text-gray-500 mb-1">Test Code:</p>
                           <p className="font-mono font-bold text-primary">{test.code}</p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => copyTestCode(test.code)}>📋 Copy</Button>
+                        <Button variant="outline" size="sm" onClick={() => copyTestCode(test.code)}>{<AppIcon glyph="📋" />} Copy</Button>
                       </div>
                     </div>
                   ))}
@@ -201,12 +202,12 @@ export const TeacherDashboard = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: recentTests.length > 0 ? 0.7 : 0.6 }}>
             <Card>
               <div className="flex items-center justify-between mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">📋 My Recent Activity</h2>
+                <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">{<AppIcon glyph="📋" />} My Recent Activity</h2>
               </div>
               <div className="space-y-3">
                 {recentActivity.length > 0 ? recentActivity.map((activity) => (
                   <div key={activity.id} className={`flex items-start gap-3 p-3 sm:p-4 rounded-lg border transition-smooth hover:shadow-md ${getActivityColor(activity.type)}`}>
-                    <span className="text-2xl flex-shrink-0">{getActivityIcon(activity.type)}</span>
+                    <span className="text-2xl flex-shrink-0"><AppIcon glyph={getActivityIcon(activity.type)} /></span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm sm:text-base font-medium text-primary">{activity.action}</p>
                       <p className="text-xs sm:text-sm text-gray-600 mt-1">{activity.details}</p>
@@ -215,7 +216,7 @@ export const TeacherDashboard = () => {
                   </div>
                 )) : (
                   <div className="text-center py-8">
-                    <p className="text-3xl mb-2">📋</p>
+                    <p className="text-3xl mb-2">{<AppIcon glyph="📋" />}</p>
                     <p className="text-sm text-gray-500">No activity yet. Create a test or class to get started.</p>
                   </div>
                 )}

@@ -1,4 +1,5 @@
-﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { AppIcon } from '../../../shared/ui/AppIcon';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
@@ -136,7 +137,7 @@ const ProfilePage = () => {
       
       // Update auth store
       if (currentUser) {
-        setUser({ ...currentUser, profilePictureUrl: uploadResult.fileUrl });
+        setUser({ ...currentUser, profilePicture: uploadResult.fileUrl });
       }
       
       toast.success('Profile picture updated!');
@@ -153,7 +154,7 @@ const ProfilePage = () => {
 
   if (isLoading) return (
     <div className="min-h-screen bg-[#f5f0e8] flex items-center justify-center" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, #e8e0d0 27px, #e8e0d0 28px)' }}>
-      <div className="max-w-5xl w-full mx-auto px-4 py-8 space-y-4">
+      <div className="max-w-6xl w-full mx-auto px-4 py-8 space-y-4">
         {[...Array(3)].map((_, i) => <div key={i} className="h-32 bg-white/60 rounded-xl animate-pulse" />)}
       </div>
     </div>
@@ -183,14 +184,14 @@ const ProfilePage = () => {
 
   return (
     <div className="min-h-screen bg-[#f5f0e8]" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, #e8e0d0 27px, #e8e0d0 28px)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-4">
+      <div className="max-w-6xl mx-auto px-3 py-5 sm:px-5 sm:py-8 lg:px-7 space-y-4 sm:space-y-5">
 
         {/* ── HEADER CARD ── */}
-        <div className="bg-white border border-gray-200 rounded-xl p-6">
-          <div className="flex items-start gap-5">
+        <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 lg:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
             {/* Avatar with upload */}
-            <div className="relative group flex-shrink-0">
-              <div className="w-20 h-20 rounded-full bg-[#1a1a1a] flex items-center justify-center font-mono font-bold text-2xl text-amber-400">
+            <div className="relative group h-24 w-24 flex-shrink-0 self-start sm:h-28 sm:w-28 lg:h-32 lg:w-32">
+              <div className="h-full w-full rounded-full bg-[#1a1a1a] flex items-center justify-center font-mono font-bold text-3xl text-amber-400 ring-4 ring-amber-100 sm:text-4xl">
                 {profile?.profilePictureUrl
                   ? <img src={profile.profilePictureUrl} alt="" className="w-full h-full rounded-full object-cover" />
                   : initials}
@@ -199,7 +200,8 @@ const ProfilePage = () => {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingImage}
-                className="absolute inset-0 rounded-full bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer disabled:cursor-not-allowed"
+                aria-label="Change profile picture"
+                className="absolute bottom-0 right-0 flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-white bg-slate-900 shadow-md transition-opacity cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 sm:inset-0 sm:h-auto sm:w-auto sm:rounded-full sm:border-0 sm:bg-black/60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                 title="Change profile picture"
               >
                 {uploadingImage ? (
@@ -224,37 +226,37 @@ const ProfilePage = () => {
             </div>
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-bold text-gray-900 mb-0.5">{profile?.name}</h1>
-              <p className="font-mono text-sm text-gray-500 mb-2">{profile?.email}</p>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-1">{profile?.name}</h1>
+              <p className="font-mono text-sm sm:text-base text-gray-500 mb-3 break-all">{profile?.email}</p>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="inline-flex items-center gap-1 bg-[#1a1a1a] text-amber-400 font-mono text-xs px-2.5 py-1 rounded">
-                  ★ {role}
+                <span className="inline-flex min-h-9 items-center gap-1 bg-[#1a1a1a] text-amber-400 font-mono text-sm px-3 py-1 rounded">
+                  {<AppIcon glyph="★" />} {role}
                 </span>
-                <span className="inline-flex items-center gap-1 border border-gray-300 text-gray-500 font-mono text-xs px-2.5 py-1 rounded">
-                  ★ rank —
+                <span className="inline-flex min-h-9 items-center gap-1 border border-gray-300 text-gray-600 font-mono text-sm px-3 py-1 rounded">
+                  {<AppIcon glyph="★" />} rank —
                 </span>
                 {profile?.college && (
-                  <span className="font-mono text-xs text-gray-400 border border-gray-200 px-2.5 py-1 rounded">{profile.college}</span>
+                  <span className="inline-flex min-h-9 items-center font-mono text-sm text-gray-600 border border-gray-200 px-3 py-1 rounded">{profile.college}</span>
                 )}
               </div>
-              <p className="font-mono text-xs text-gray-400">
+              <p className="font-mono text-sm text-gray-500">
                 joined {joinedStr} · member for {memberDays}d
               </p>
               {profile?.linkedinUrl && (
                 <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer"
-                  className="font-mono text-xs text-blue-500 hover:underline mt-1 inline-block">
-                  linkedin ↗
+                  className="font-mono text-sm text-blue-600 hover:underline mt-2 inline-flex min-h-10 items-center">
+                  linkedin {<AppIcon glyph="↗" />}
                 </a>
               )}
             </div>
             {/* Edit button */}
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex w-full gap-2 sm:ml-auto sm:w-auto sm:flex-shrink-0">
               <button onClick={() => { setShowEdit(!showEdit); setShowSecurity(false); }}
-                className="font-mono text-xs border border-gray-300 text-gray-600 hover:border-gray-500 hover:text-gray-900 px-3 py-1.5 rounded transition-colors">
+                className="min-h-[44px] flex-1 font-mono text-sm border border-gray-300 text-gray-700 hover:border-gray-500 hover:text-gray-900 px-4 py-2 rounded-lg transition-colors sm:flex-none">
                 {showEdit ? 'cancel' : 'edit profile'}
               </button>
               <button onClick={() => { setShowSecurity(!showSecurity); setShowEdit(false); }}
-                className="font-mono text-xs border border-gray-300 text-gray-600 hover:border-gray-500 hover:text-gray-900 px-3 py-1.5 rounded transition-colors">
+                className="min-h-[44px] flex-1 font-mono text-sm border border-gray-300 text-gray-700 hover:border-gray-500 hover:text-gray-900 px-4 py-2 rounded-lg transition-colors sm:flex-none">
                 {showSecurity ? 'cancel' : 'security'}
               </button>
             </div>
@@ -299,7 +301,7 @@ const ProfilePage = () => {
         </div>
 
         {/* ── MAIN GRID ── */}
-        <div className="grid lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
           {/* ── LEFT COLUMN ── */}
           <div className="space-y-4">
@@ -408,10 +410,10 @@ const ProfilePage = () => {
             {/* Tabbed content */}
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               {/* Tab bar */}
-              <div className="flex border-b border-gray-100">
+              <div className="flex overflow-x-auto border-b border-gray-100">
                 {contentTabs.map(t => (
                   <button key={t} onClick={() => setContentTab(t)}
-                    className={`px-4 py-3 font-mono text-sm transition-colors ${contentTab === t ? 'text-gray-900 font-bold border-b-2 border-gray-900' : 'text-gray-400 hover:text-gray-600'}`}>
+                    className={`min-h-[44px] shrink-0 px-3 sm:px-4 py-3 font-mono text-sm transition-colors ${contentTab === t ? 'text-gray-900 font-bold border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
                     {t}
                   </button>
                 ))}
@@ -458,11 +460,11 @@ const ProfilePage = () => {
 
                 {contentTab === 'achievements' && (
                   profile?.badges && profile.badges.length > 0 ? (
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
                       {profile.badges.map((b: any) => (
                         <div key={b.id} title={`${b.name}: ${b.description}`}
                           className="aspect-square flex flex-col items-center justify-center gap-1 bg-gray-50 rounded-lg hover:bg-amber-50 transition-colors cursor-default p-2">
-                          <span className="text-2xl">{b.icon}</span>
+                          <span className="text-2xl"><AppIcon glyph={b.icon} /></span>
                           <span className="font-mono text-xs text-gray-500 text-center leading-tight truncate w-full text-center">{b.name}</span>
                         </div>
                       ))}

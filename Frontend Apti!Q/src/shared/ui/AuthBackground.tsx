@@ -2,31 +2,37 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useRef, useMemo } from 'react';
 import * as THREE from 'three';
 
+const symbols = ['+', '−', '×', '÷', '∑', '√', 'π', '∠'] as const;
+const stableRandom = (seed: number) => {
+  const value = Math.sin(seed * 12.9898 + 78.233) * 43_758.5453;
+  return value - Math.floor(value);
+};
+
 // Education-themed Particles Background
 function EducationParticles() {
   const particlesRef = useRef<THREE.Group>(null);
   const particleCount = 50;
 
-  // Education-themed symbols
-  const symbols = ['📚', '📖', '✏️', '📝', '🎓', '🏆', '⭐', '💡', '🧮', '📊', '✓', '🎯', '💯', '🔢', '➕', '➖', '✖️', '➗'];
-
   const particles = useMemo(() => {
-    return Array.from({ length: particleCount }, () => ({
+    return Array.from({ length: particleCount }, (_, index) => {
+      const random = (offset: number) => stableRandom(index * 11 + offset);
+      return {
       position: [
-        (Math.random() - 0.5) * 20,
-        (Math.random() - 0.5) * 20,
-        (Math.random() - 0.5) * 10,
+        (random(1) - 0.5) * 20,
+        (random(2) - 0.5) * 20,
+        (random(3) - 0.5) * 10,
       ] as [number, number, number],
       velocity: [
-        (Math.random() - 0.5) * 0.02,
-        (Math.random() - 0.5) * 0.02,
-        (Math.random() - 0.5) * 0.01,
+        (random(4) - 0.5) * 0.02,
+        (random(5) - 0.5) * 0.02,
+        (random(6) - 0.5) * 0.01,
       ] as [number, number, number],
-      symbol: symbols[Math.floor(Math.random() * symbols.length)],
-      rotation: Math.random() * Math.PI * 2,
-      rotationSpeed: (Math.random() - 0.5) * 0.02,
-      scale: 0.3 + Math.random() * 0.4,
-    }));
+      symbol: symbols[Math.floor(random(7) * symbols.length)],
+      rotation: random(8) * Math.PI * 2,
+      rotationSpeed: (random(9) - 0.5) * 0.02,
+      scale: 0.3 + random(10) * 0.4,
+    };
+    });
   }, []);
 
   useFrame(() => {
@@ -64,7 +70,7 @@ function EducationParticles() {
   );
 }
 
-// Sprite component for rendering emoji/symbols
+// Sprite component for rendering mathematical notation
 function Sprite({ position, scale, symbol }: { position: [number, number, number]; scale: number; symbol: string }) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -76,7 +82,7 @@ function Sprite({ position, scale, symbol }: { position: [number, number, number
       // Clear canvas
       ctx.clearRect(0, 0, 128, 128);
       
-      // Draw emoji/symbol
+      // Draw a mathematical symbol
       ctx.font = 'bold 80px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

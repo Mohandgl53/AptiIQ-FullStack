@@ -7,8 +7,11 @@ import { Card } from '../../../shared/ui/Card';
 import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
+import { AppIcon } from '../../../shared/ui/AppIcon';
+import { subjectIconName } from '../../../shared/ui/subjectIconName';
 
 const SubjectsPage = () => {
+  const subjectCardTones = ['bg-sky-50/75 border-sky-100', 'bg-violet-50/75 border-violet-100', 'bg-emerald-50/75 border-emerald-100', 'bg-amber-50/75 border-amber-100'];
   const { data: subjects, isLoading } = useQuery({
     queryKey: [QUERY_KEYS.SUBJECTS],
     queryFn: api.subjects.getAll,
@@ -27,7 +30,7 @@ const SubjectsPage = () => {
     return (
       <div className="space-y-6">
         <SkeletonCard />
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
       </div>
@@ -52,7 +55,7 @@ const SubjectsPage = () => {
           <Card className="bg-gradient-to-r from-secondary/10 to-primary/10 border-2 border-secondary/20">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center gap-3 lg:gap-4 flex-1">
-                <div className="text-4xl lg:text-5xl">{inProgressSubject.icon}</div>
+                <div className="text-4xl lg:text-5xl"><AppIcon glyph={subjectIconName(inProgressSubject.name)} /></div>
                 <div className="flex-1">
                   <p className="text-xs lg:text-sm text-gray-600 mb-1">Continue Learning</p>
                   <h3 className="text-xl lg:text-2xl font-bold text-primary mb-2">
@@ -83,9 +86,9 @@ const SubjectsPage = () => {
             transition={{ delay: i * 0.1 }}
           >
             <Link to={`/subjects/${subject.id}/chapters`}>
-              <Card hover className="h-full">
+              <Card hover className={`h-full border ${subjectCardTones[i % subjectCardTones.length]}`}>
                 <div className="flex items-start justify-between mb-4">
-                  <div className="text-4xl lg:text-5xl">{subject.icon}</div>
+                  <div className="text-4xl lg:text-5xl"><AppIcon glyph={subjectIconName(subject.name)} /></div>
                   {getStatusBadge(subject.progress)}
                 </div>
                 <h2 className="text-xl lg:text-2xl font-bold text-primary mb-2">{subject.name}</h2>

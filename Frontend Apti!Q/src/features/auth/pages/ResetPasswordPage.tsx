@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -5,7 +6,7 @@ import { api } from '../../../services/api';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
-import { AuthBackground } from '../../../shared/ui/AuthBackground';
+import { AuthBackgroundLoader } from '../../../shared/ui/AuthBackgroundLoader';
 
 export const ResetPasswordPage = () => {
   const navigate = useNavigate();
@@ -56,18 +57,18 @@ export const ResetPasswordPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-      <AuthBackground />
+      <AuthBackgroundLoader />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <Card>
           <div className="text-center mb-8">
-            <div className="text-5xl mb-4">🔐</div>
+            <div className="text-5xl mb-4">{<AppIcon glyph="🔐" />}</div>
             <h1 className="text-2xl font-bold text-primary mb-2">Reset Password</h1>
           </div>
 
           {!tokenValid ? (
             <div className="text-center space-y-4">
               <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
-                <p className="text-red-700 font-medium">❌ Invalid or expired link</p>
+                <p className="text-red-700 font-medium">{<AppIcon glyph="❌" />} Invalid or expired link</p>
                 <p className="text-red-600 text-sm mt-1">This reset link is no longer valid.</p>
               </div>
               <Link to="/forgot-password" className="block text-secondary hover:underline text-sm">
@@ -77,7 +78,7 @@ export const ResetPasswordPage = () => {
           ) : success ? (
             <div className="text-center space-y-4">
               <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
-                <p className="text-green-700 font-medium">✅ Password reset successfully!</p>
+                <p className="text-green-700 font-medium">{<AppIcon glyph="✅" />} Password reset successfully!</p>
                 <p className="text-green-600 text-sm mt-1">Redirecting to login...</p>
               </div>
             </div>

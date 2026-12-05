@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { Link, useLocation } from 'react-router-dom';
 import { Card } from '../../../shared/ui/Card';
 
@@ -5,11 +6,11 @@ export const DashboardNav = () => {
   const location = useLocation();
 
   const navItems = [
-    { path: '/dashboard', label: 'Overview', icon: '📊' },
-    { path: '/progress', label: 'Progress', icon: '📈' },
-    { path: '/analytics', label: 'Analytics', icon: '📊' },
-    { path: '/badges', label: 'Badges & Streaks', icon: '🏅' },
-    { path: '/tournaments', label: 'Tournaments', icon: '🏆' },
+    { path: '/dashboard', label: 'Overview', icon: 'dashboard' },
+    { path: '/progress', label: 'Progress', icon: 'chart-spline' },
+    { path: '/analytics', label: 'Analytics', icon: 'chart-pie' },
+    { path: '/badges', label: 'Badges & Streaks', icon: 'award' },
+    { path: '/tournaments', label: 'Tournaments', icon: 'trophy' },
   ];
 
   const isActive = (path: string) => location.pathname === path;
@@ -33,7 +34,7 @@ export const DashboardNav = () => {
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
-                <span className="text-xl">{item.icon}</span>
+                <span className="text-xl"><AppIcon glyph={item.icon} /></span>
                 <span>{item.label}</span>
               </Link>
             ))}
@@ -42,7 +43,7 @@ export const DashboardNav = () => {
           {/* Tips */}
           <div className="mt-6 p-3 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg border border-blue-200">
             <p className="text-sm text-gray-700">
-              💡 <span className="font-medium">Tip:</span> Maintain your daily streak by practicing regularly!
+              {<AppIcon glyph="💡" />} <span className="font-medium">Tip:</span> Maintain your daily streak by practicing regularly!
             </p>
           </div>
         </Card>

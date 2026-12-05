@@ -39,7 +39,7 @@ export interface Subject {
   id: string;
   name: string;
   icon: string;
-  description: string;
+  description?: string | null;
   chaptersCount: number;
   progress: number;
 }
@@ -48,7 +48,7 @@ export interface Chapter {
   id: string;
   subjectId: string;
   name: string;
-  description: string;
+  description?: string | null;
   lessonsCount: number;
   progress: number;
   order: number;
@@ -64,6 +64,12 @@ export interface Lesson {
   order: number;
   videoUrl?: string;
   quiz?: Quiz;
+  chapter?: {
+    name?: string;
+    description?: string | null;
+    subjectId: string;
+    subject?: { id: string };
+  } | null;
 }
 
 export interface Quiz {

@@ -1,6 +1,11 @@
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/utils/bcrypt.js';
 import { seedLessons } from './seedLessons.js';
+
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('Refusing to seed demo accounts in production. Provision production users through a secure admin workflow.');
+}
 
 const prisma = new PrismaClient();
 
@@ -115,10 +120,10 @@ async function main() {
 
   // Lessons are seeded by seedLessons() below
 
-  // Create sample questions
-  const questions = await Promise.all([
-    prisma.question.create({
-      data: {
+  // Create or update sample questions without adding another copy on each seed run.
+  const sampleQuestions: Prisma.QuestionUncheckedCreateInput[] = [
+      {
+        id: 'seed-question-math-percent-of-number',
         subjectId: 'math-001',
         chapterId: 'math-ch-001',
         questionText: 'What is 15% of 200?',
@@ -130,9 +135,8 @@ async function main() {
         difficulty: 'EASY',
         explanation: '15% of 200 = (15/100) × 200 = 30',
       },
-    }),
-    prisma.question.create({
-      data: {
+      {
+        id: 'seed-question-math-train-speed',
         subjectId: 'math-001',
         chapterId: 'math-ch-001',
         questionText: 'If a train travels 120 km in 2 hours, what is its speed?',
@@ -144,9 +148,8 @@ async function main() {
         difficulty: 'EASY',
         explanation: 'Speed = Distance/Time = 120/2 = 60 km/h',
       },
-    }),
-    prisma.question.create({
-      data: {
+      {
+        id: 'seed-question-logic-number-series',
         subjectId: 'logic-001',
         questionText: 'Complete the series: 2, 6, 12, 20, ?',
         optionA: '28',
@@ -157,9 +160,8 @@ async function main() {
         difficulty: 'MEDIUM',
         explanation: 'Pattern: +4, +6, +8, +10. Next is 20 + 10 = 30',
       },
-    }),
-    prisma.question.create({
-      data: {
+      {
+        id: 'seed-question-verbal-synonym-abundant',
         subjectId: 'verbal-001',
         questionText: 'Choose the synonym of "Abundant":',
         optionA: 'Scarce',
@@ -170,9 +172,8 @@ async function main() {
         difficulty: 'EASY',
         explanation: 'Abundant means plentiful or in large quantities',
       },
-    }),
-    prisma.question.create({
-      data: {
+      {
+        id: 'seed-question-math-profit-discount',
         subjectId: 'math-001',
         questionText: 'A shopkeeper marks up goods by 40% and gives a discount of 20%. What is the net profit percentage?',
         optionA: '10%',
@@ -183,8 +184,28 @@ async function main() {
         difficulty: 'HARD',
         explanation: 'Let CP = 100. MP = 140. SP = 140 × 0.8 = 112. Profit = 12%',
       },
-    }),
-  ]);
+  ];
+
+  for (const { id, ...questionData } of sampleQuestions) {
+    // Adopt an existing seeded or manually-created equivalent instead of creating a duplicate.
+    const existing = await prisma.question.findFirst({
+      where: {
+        subjectId: questionData.subjectId,
+        questionText: questionData.questionText,
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      await prisma.question.update({ where: { id: existing.id }, data: questionData });
+    } else {
+      await prisma.question.upsert({
+        where: { id },
+        update: questionData,
+        create: { id, ...questionData },
+      });
+    }
+  }
   console.log('✅ Sample questions created');
 
   // Create badges

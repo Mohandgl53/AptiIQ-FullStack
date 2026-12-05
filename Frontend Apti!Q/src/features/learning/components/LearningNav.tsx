@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../../services/api';
 import { QUERY_KEYS } from '../../../shared/constants';
 import { Card } from '../../../shared/ui/Card';
+import { AppIcon } from '../../../shared/ui/AppIcon';
+import { subjectIconName } from '../../../shared/ui/subjectIconName';
 
 interface LearningNavProps {
   currentSubjectId?: string;
@@ -44,7 +46,7 @@ export const LearningNav = ({ currentSubjectId, currentChapterId, currentLessonI
       {/* Subjects Navigation */}
       <Card className="p-4">
         <h3 className="font-bold text-primary mb-3 text-sm uppercase tracking-wide flex items-center gap-2">
-          <span>📚</span>
+          <span>{<AppIcon glyph="📚" />}</span>
           <span>Subjects</span>
         </h3>
         <div className="space-y-1">
@@ -59,7 +61,7 @@ export const LearningNav = ({ currentSubjectId, currentChapterId, currentLessonI
               }`}
             >
               <div className="flex items-center gap-2">
-                <span>{subject.icon}</span>
+                <span><AppIcon glyph={subjectIconName(subject.name)} /></span>
                 <span className="flex-1 truncate">{subject.name}</span>
                 {subject.progress === 100 && <span className="text-xs">✓</span>}
               </div>
@@ -72,7 +74,7 @@ export const LearningNav = ({ currentSubjectId, currentChapterId, currentLessonI
       {currentSubjectId && chapters && (
         <Card className="p-4">
           <h3 className="font-bold text-primary mb-3 text-sm uppercase tracking-wide flex items-center gap-2">
-            <span>📖</span>
+            <span>{<AppIcon glyph="📖" />}</span>
             <span>Chapters</span>
           </h3>
           <div className="space-y-1">
@@ -103,7 +105,7 @@ export const LearningNav = ({ currentSubjectId, currentChapterId, currentLessonI
       {currentChapterId && lessons && (
         <Card className="p-4">
           <h3 className="font-bold text-primary mb-3 text-sm uppercase tracking-wide flex items-center gap-2">
-            <span>📝</span>
+            <span>{<AppIcon glyph="📝" />}</span>
             <span>Lessons</span>
           </h3>
           <div className="space-y-1 max-h-96 overflow-y-auto">

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -79,7 +80,7 @@ const TournamentsPage = () => {
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 px-3 sm:px-4 lg:px-0">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-2">🏆 Tournaments</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-2">{<AppIcon glyph="🏆" />} Tournaments</h1>
         <p className="text-sm text-gray-600">Compete globally, earn prizes, and showcase your skills</p>
       </motion.div>
 
@@ -125,7 +126,7 @@ const TournamentsPage = () => {
                 ].map(f => (
                   <Button key={f.value} variant={levelFilter === f.value ? 'primary' : 'outline'} size="sm"
                     onClick={() => setLevelFilter(f.value as TournamentFilter)}>
-                    {f.icon} {f.label}
+                    <AppIcon glyph={f.icon} /> {f.label}
                   </Button>
                 ))}
               </div>
@@ -151,7 +152,7 @@ const TournamentsPage = () => {
       </motion.div>
 
       {/* Tournaments Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <AnimatePresence mode="popLayout">
           {isLoading ? (
             Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
@@ -163,7 +164,7 @@ const TournamentsPage = () => {
                 <Card hover className="h-full flex flex-col">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <span className="text-3xl">{getOrganizerIcon(tournament.organizerType)}</span>
+                      <span className="text-3xl"><AppIcon glyph={getOrganizerIcon(tournament.organizerType)} /></span>
                       <div>
                         <p className="text-xs text-gray-500 uppercase tracking-wide">{tournament.organizerType}</p>
                         <p className="text-sm font-medium text-gray-700">{tournament.organizer}</p>
@@ -188,30 +189,30 @@ const TournamentsPage = () => {
 
                   <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
                     <div className="flex items-center gap-2">
-                      <span>💰</span><span className="text-gray-700 font-medium">{tournament.prizePool}</span>
+                      <span>{<AppIcon glyph="💰" />}</span><span className="text-gray-700 font-medium">{tournament.prizePool}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span>👥</span>
+                      <span>{<AppIcon glyph="👥" />}</span>
                       <span className="text-gray-700">
                         {tournament.participants}{tournament.maxParticipants ? `/${tournament.maxParticipants}` : ''}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span>⏱️</span><span className="text-gray-700">{tournament.duration} min</span>
+                      <span>{<AppIcon glyph="⏱️" />}</span><span className="text-gray-700">{tournament.duration} min</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span>❓</span><span className="text-gray-700">{tournament.questionsCount} Qs</span>
+                      <span>{<AppIcon glyph="❓" />}</span><span className="text-gray-700">{tournament.questionsCount} Qs</span>
                     </div>
                   </div>
 
                   <div className="text-xs text-gray-600 mb-4 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span>📅</span>
+                      <span>{<AppIcon glyph="📅" />}</span>
                       <span>{new Date(tournament.startDate).toLocaleDateString()} — {new Date(tournament.endDate).toLocaleDateString()}</span>
                     </div>
                     {tournament.status === 'upcoming' && (
                       <div className="flex items-center gap-2">
-                        <span>⏰</span>
+                        <span>{<AppIcon glyph="⏰" />}</span>
                         <span>Register by: {new Date(tournament.registrationDeadline).toLocaleDateString()}</span>
                       </div>
                     )}
@@ -219,7 +220,7 @@ const TournamentsPage = () => {
 
                   <div className="mt-auto">
                     {tournament.isRegistered ? (
-                      <Button variant="secondary" className="w-full" disabled>✅ Registered</Button>
+                      <Button variant="secondary" className="w-full" disabled>{<AppIcon glyph="✅" />} Registered</Button>
                     ) : tournament.status === 'completed' ? (
                       <Button variant="outline" className="w-full" disabled>View Results</Button>
                     ) : (
@@ -236,7 +237,7 @@ const TournamentsPage = () => {
           ) : (
             <div className="col-span-full">
               <Card className="text-center py-12">
-                <p className="text-4xl mb-4">🏆</p>
+                <p className="text-4xl mb-4">{<AppIcon glyph="🏆" />}</p>
                 <p className="text-xl text-gray-600 mb-2">No tournaments yet</p>
                 <p className="text-sm text-gray-500">Check back soon for upcoming competitions!</p>
               </Card>
@@ -247,15 +248,15 @@ const TournamentsPage = () => {
 
       {/* Featured Prizes */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-        <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">🎁 Featured Prizes</h2>
-        <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">{<AppIcon glyph="🎁" />} Featured Prizes</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           {[
             { icon: '🥇', title: 'Cash Prizes', desc: 'Win cash rewards in top tournaments' },
             { icon: '🏆', title: 'Exclusive Badges', desc: 'Earn rare badges for your profile' },
             { icon: '💼', title: 'Job Opportunities', desc: 'Get noticed by top companies' },
           ].map((item, i) => (
             <Card key={i} hover className="text-center">
-              <div className="text-4xl sm:text-5xl mb-3">{item.icon}</div>
+              <div className="text-4xl sm:text-5xl mb-3"><AppIcon glyph={item.icon} /></div>
               <h3 className="text-base sm:text-lg font-bold text-primary mb-2">{item.title}</h3>
               <p className="text-sm text-gray-600">{item.desc}</p>
             </Card>

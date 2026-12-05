@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -5,9 +6,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
-import { Badge } from '../../../shared/ui/Badge';
 import { useToast } from '../../../shared/hooks/useToast';
 import { Modal } from '../../../shared/ui/Modal';
+import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
 import { TeacherNav } from '../components/TeacherNav';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { FileDropZone } from '../../../shared/ui/FileDropZone';
@@ -47,6 +48,7 @@ export const ClassDetailPage = () => {
   const [activeTab, setActiveTab] = useState<Tab>('notes');
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
+  const [materialToDelete, setMaterialToDelete] = useState<{ id: string; type: 'note' | 'announcement' } | null>(null);
   const [noteForm, setNoteForm] = useState({
     title: '', content: '', fileUrl: '', fileName: '',
     type: 'NOTE' as 'NOTE' | 'DOCUMENT' | 'LINK' | 'VIDEO',
@@ -106,6 +108,7 @@ export const ClassDetailPage = () => {
     mutationFn: (id: string) => api.teacher.deleteMaterial(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['teacher-materials', classId] });
+      setMaterialToDelete(null);
       toast.success('Deleted');
     },
     onError: () => toast.error('Failed to delete'),
@@ -141,9 +144,9 @@ export const ClassDetailPage = () => {
   );
 
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'notes', label: `📚 Notes (${notes.length})` },
-    { key: 'announcements', label: `📢 Announcements (${announcements.length})` },
-    { key: 'tests', label: '🧪 Tests' },
+    { key: 'notes', label: `Notes (${notes.length})` },
+    { key: 'announcements', label: `Announcements (${announcements.length})` },
+    { key: 'tests', label: 'Tests' },
   ];
 
   return (
@@ -169,7 +172,7 @@ export const ClassDetailPage = () => {
               <p className="text-xs text-gray-500 mb-1">Class Code</p>
               <div className="flex items-center gap-2">
                 <p className="text-xl font-mono font-bold text-primary">{classData.code}</p>
-                <button onClick={copyCode} className="text-secondary hover:text-primary text-lg">📋</button>
+                <button onClick={copyCode} className="text-secondary hover:text-primary text-lg">{<AppIcon glyph="📋" />}</button>
               </div>
             </div>
             <div className="h-10 w-px bg-gray-300 hidden sm:block" />
@@ -203,7 +206,7 @@ export const ClassDetailPage = () => {
               <div className="space-y-3">{[...Array(2)].map((_, i) => <SkeletonCard key={i} />)}</div>
             ) : notes.length === 0 ? (
               <Card className="text-center py-10">
-                <p className="text-4xl mb-3">📚</p>
+                <p className="text-4xl mb-3">{<AppIcon glyph="📚" />}</p>
                 <p className="text-sm text-gray-600 mb-4">No notes yet. Share study materials with your students.</p>
                 <Button variant="primary" size="sm" onClick={() => setShowNoteModal(true)}>+ Add First Note</Button>
               </Card>
@@ -213,7 +216,7 @@ export const ClassDetailPage = () => {
                   <motion.div key={note.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                     <Card>
                       <div className="flex items-start gap-3">
-                        <span className="text-2xl flex-shrink-0">{TYPE_ICONS[note.type] || '📝'}</span>
+                        <span className="text-2xl flex-shrink-0"><AppIcon glyph={TYPE_ICONS[note.type] || '📝'} /></span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2 mb-1">
                             <h3 className="font-bold text-primary text-sm sm:text-base">{note.title}</h3>
@@ -221,7 +224,7 @@ export const ClassDetailPage = () => {
                               <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${TYPE_COLORS[note.type] || 'bg-gray-100 text-gray-600'}`}>
                                 {note.type}
                               </span>
-                              <button onClick={() => { if (confirm('Delete this note?')) deleteMutation.mutate(note.id); }}
+                              <button onClick={() => setMaterialToDelete({ id: note.id, type: 'note' })}
                                 className="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 transition-colors">
                                 Delete
                               </button>
@@ -232,11 +235,11 @@ export const ClassDetailPage = () => {
                             <div className="flex items-center gap-3 mt-2">
                               <a href={`${BACKEND_ORIGIN}${note.fileUrl}`} download={note.fileName}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary/10 text-secondary rounded-lg text-xs font-medium hover:bg-secondary/20 transition-colors">
-                                ⬇️ {note.fileName || 'Download File'}
+                                {<AppIcon glyph="⬇️" />} {note.fileName || 'Download File'}
                               </a>
                               <a href={`${BACKEND_ORIGIN}${note.fileUrl}`} target="_blank" rel="noopener noreferrer"
                                 className="text-xs text-gray-400 hover:text-secondary hover:underline">
-                                Open ↗
+                                Open {<AppIcon glyph="↗" />}
                               </a>
                             </div>
                           )}
@@ -262,7 +265,7 @@ export const ClassDetailPage = () => {
               <div className="space-y-3">{[...Array(2)].map((_, i) => <SkeletonCard key={i} />)}</div>
             ) : announcements.length === 0 ? (
               <Card className="text-center py-10">
-                <p className="text-4xl mb-3">📢</p>
+                <p className="text-4xl mb-3">{<AppIcon glyph="📢" />}</p>
                 <p className="text-sm text-gray-600 mb-4">No announcements yet.</p>
                 <Button variant="primary" size="sm" onClick={() => setShowAnnouncementModal(true)}>+ Post First Announcement</Button>
               </Card>
@@ -273,11 +276,11 @@ export const ClassDetailPage = () => {
                     <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-orange-400">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
-                          <p className="font-bold text-primary mb-1 text-sm sm:text-base">📢 {ann.title}</p>
+                          <p className="font-bold text-primary mb-1 text-sm sm:text-base">{<AppIcon glyph="📢" />} {ann.title}</p>
                           <p className="text-sm text-gray-800">{ann.content}</p>
                           <p className="text-xs text-gray-500 mt-2">{new Date(ann.createdAt).toLocaleString()}</p>
                         </div>
-                        <button onClick={() => { if (confirm('Delete this announcement?')) deleteMutation.mutate(ann.id); }}
+                        <button onClick={() => setMaterialToDelete({ id: ann.id, type: 'announcement' })}
                           className="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 transition-colors shrink-0">
                           Delete
                         </button>
@@ -298,7 +301,7 @@ export const ClassDetailPage = () => {
               <Button variant="primary" size="sm" onClick={() => navigate('/teacher/create-test')}>+ Create Test</Button>
             </div>
             <Card className="text-center py-10">
-              <p className="text-4xl mb-3">🧪</p>
+              <p className="text-4xl mb-3">{<AppIcon glyph="🧪" />}</p>
               <p className="text-sm text-gray-600 mb-4">Create tests and assign them to this class from the Create Test page.</p>
               <Button variant="primary" size="sm" onClick={() => navigate('/teacher/create-test')}>Create Test</Button>
             </Card>
@@ -395,6 +398,16 @@ export const ClassDetailPage = () => {
             </div>
           </div>
         </Modal>
+
+        <ConfirmDialog
+          isOpen={!!materialToDelete}
+          title={`Delete this ${materialToDelete?.type ?? 'item'}?`}
+          description={`This ${materialToDelete?.type ?? 'item'} will be removed for everyone in this class. This action cannot be undone.`}
+          confirmLabel={`Delete ${materialToDelete?.type ?? 'item'}`}
+          isLoading={deleteMutation.isPending}
+          onCancel={() => setMaterialToDelete(null)}
+          onConfirm={() => materialToDelete && deleteMutation.mutate(materialToDelete.id)}
+        />
 
       </div>
     </div>

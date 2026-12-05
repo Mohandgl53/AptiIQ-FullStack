@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -56,7 +57,7 @@ export const CreateLessonPage = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-6 px-3 sm:px-4 lg:px-0">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-2">📝 Create New Lesson</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-2">{<AppIcon glyph="📝" />} Create New Lesson</h1>
         <p className="text-sm text-gray-600">Add a lesson to an existing chapter</p>
       </motion.div>
 
@@ -65,7 +66,7 @@ export const CreateLessonPage = () => {
           {/* Subject + Chapter */}
           <div>
             <h2 className="text-lg font-bold text-primary mb-4">Select Location</h2>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
                 <select
@@ -76,7 +77,7 @@ export const CreateLessonPage = () => {
                 >
                   <option value="">Select a subject</option>
                   {subjects.map(s => (
-                    <option key={s.id} value={s.id}>{s.icon} {s.name}</option>
+                    <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
               </div>

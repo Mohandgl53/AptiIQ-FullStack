@@ -83,8 +83,11 @@ REDIS_HOST="localhost"
 REDIS_PORT="6379"
 PORT="3000"
 NODE_ENV="development"
-CORS_ORIGIN="http://localhost:5173"
+CORS_ORIGIN="http://localhost:5173,http://127.0.0.1:5173"
+UPLOADS_DIR="./uploads"
 ```
+
+`CORS_ORIGIN` accepts a comma-separated list of exact frontend origins. In production, set it to the deployed frontend origin(s). Configure `UPLOADS_DIR` to a persistent mounted volume; uploaded files are stored on disk and are not durable on hosts with ephemeral filesystems.
 
 Generate secure secrets:
 ```bash

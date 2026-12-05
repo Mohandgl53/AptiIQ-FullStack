@@ -1,4 +1,6 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '../../../shared/ui/Card';
@@ -17,13 +19,15 @@ interface BackendClass {
   _count?: { students: number };
 }
 
-interface BackendStudent {
+interface ClassStudentMembership {
   id: string;
-  name: string;
-  email: string;
-  college?: string;
-  currentStreak?: number;
-  createdAt: string;
+  joinedAt?: string | null;
+  student: {
+    id: string;
+    name: string;
+    email: string;
+    college?: string | null;
+  };
 }
 
 function ClassStudents({
@@ -37,16 +41,16 @@ function ClassStudents({
   expandedStudent: string | null;
   setExpandedStudent: (id: string | null) => void;
 }) {
+  const navigate = useNavigate();
   const { data: students = [], isLoading } = useQuery({
     queryKey: ['teacher-class-students', classItem.id],
-    queryFn: () => api.teacher.getClassStudents(classItem.id) as Promise<BackendStudent[]>,
+    queryFn: () => api.teacher.getClassStudents(classItem.id) as Promise<ClassStudentMembership[]>,
   });
 
-  const filtered = students.filter(
-    (s) =>
-      searchQuery === '' ||
-      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.email.toLowerCase().includes(searchQuery.toLowerCase())
+  const filtered = students.filter(({ student }) =>
+    searchQuery === '' ||
+    student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    student.email.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -55,12 +59,12 @@ function ClassStudents({
         <div>
           <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">{classItem.name}</h2>
           <div className="flex flex-wrap items-center gap-2 mt-1">
-            <Badge variant="secondary" size="sm">📚 {classItem.subject}</Badge>
+            <Badge variant="secondary" size="sm">{<AppIcon glyph="📚" />} {classItem.subject}</Badge>
             <Badge variant="primary" size="sm">Code: {classItem.code}</Badge>
             <span className="text-xs sm:text-sm text-gray-600">{classItem._count?.students || 0} students</span>
           </div>
         </div>
-        <Button variant="outline" size="sm">View Class Details</Button>
+        <Button variant="outline" size="sm" onClick={() => navigate(`/teacher/classes/${classItem.id}`)}>View Class</Button>
       </div>
 
       {isLoading ? (
@@ -73,45 +77,43 @@ function ClassStudents({
         </p>
       ) : (
         <div className="space-y-3">
-          {filtered.map((student, studentIndex) => (
-            <motion.div key={student.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: studentIndex * 0.05 }} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all">
-              <div className="p-3 sm:p-4 bg-gray-50">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
-                      <h3 className="text-sm sm:text-base font-bold text-primary">{student.name}</h3>
-                      <Badge variant="success" size="sm">active</Badge>
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-xs sm:text-sm text-gray-600">
-                      <span>📧 {student.email}</span>
-                      {student.college && (<><span>•</span><span>🎓 {student.college}</span></>)}
-                      <span>•</span>
-                      <span>🔥 {student.currentStreak || 0} day streak</span>
-                    </div>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => setExpandedStudent(expandedStudent === student.id ? null : student.id)}>
-                    {expandedStudent === student.id ? '▲ Hide' : '▼ Details'}
-                  </Button>
-                </div>
-              </div>
+          {filtered.map((membership, studentIndex) => {
+            const student = membership.student;
+            const joinedAt = membership.joinedAt ? new Date(membership.joinedAt) : null;
+            const joinedLabel = joinedAt && !Number.isNaN(joinedAt.getTime())
+              ? joinedAt.toLocaleDateString()
+              : 'Date unavailable';
 
-              {expandedStudent === student.id && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="p-3 sm:p-4 bg-white border-t border-gray-200">
-                  <h4 className="text-sm font-bold text-primary mb-3">📋 Student Info</h4>
-                  <div className="space-y-2 text-sm text-gray-700">
-                    <p>📧 Email: {student.email}</p>
-                    {student.college && <p>🎓 College: {student.college}</p>}
-                    <p>📅 Joined: {new Date(student.createdAt).toLocaleDateString()}</p>
-                    <p>🔥 Current Streak: {student.currentStreak || 0} days</p>
+            return (
+              <motion.div key={membership.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: studentIndex * 0.05 }} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all">
+                <div className="p-3 sm:p-4 bg-gray-50">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex-1">
+                      <h3 className="text-sm sm:text-base font-bold text-primary mb-2">{student.name}</h3>
+                      <div className="flex flex-wrap gap-2 text-xs sm:text-sm text-gray-600">
+                        <span>{<AppIcon glyph="📧" />} {student.email}</span>
+                        {student.college && (<><span>•</span><span>{<AppIcon glyph="🎓" />} {student.college}</span></>)}
+                      </div>
+                    </div>
+                    <Button variant="outline" size="sm" aria-expanded={expandedStudent === student.id} onClick={() => setExpandedStudent(expandedStudent === student.id ? null : student.id)}>
+                      {expandedStudent === student.id ? 'Hide details' : 'View details'}
+                    </Button>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-gray-200 flex gap-2">
-                    <Button variant="outline" size="sm" className="flex-1">View Full History</Button>
-                    <Button variant="primary" size="sm" className="flex-1">Send Message</Button>
-                  </div>
-                </motion.div>
-              )}
-            </motion.div>
-          ))}
+                </div>
+
+                {expandedStudent === student.id && (
+                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="p-3 sm:p-4 bg-white border-t border-gray-200">
+                    <h4 className="text-sm font-bold text-primary mb-3">Student details</h4>
+                    <div className="space-y-2 text-sm text-gray-700">
+                      <p>Email: {student.email}</p>
+                      {student.college && <p>College: {student.college}</p>}
+                      <p>Joined this class: {joinedLabel}</p>
+                    </div>
+                  </motion.div>
+                )}
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </Card>
@@ -128,8 +130,8 @@ export const StudentsPage = () => {
     queryFn: () => api.teacher.getClasses() as Promise<BackendClass[]>,
   });
 
-  const totalStudents = classes.reduce((acc, cls) => acc + (cls._count?.students || 0), 0);
   const filteredClasses = selectedClass === 'all' ? classes : classes.filter((cls) => cls.id === selectedClass);
+  const totalStudents = filteredClasses.reduce((acc, cls) => acc + (cls._count?.students || 0), 0);
 
   if (classesLoading) {
     return (
@@ -148,7 +150,7 @@ export const StudentsPage = () => {
       <TeacherNav />
       <div className="flex-1 space-y-6">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-2">👥 My Students</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-2">{<AppIcon glyph="👥" />} My Students</h1>
           <p className="text-sm sm:text-base text-gray-600">Manage students by class and track their activities</p>
         </motion.div>
 
@@ -166,17 +168,15 @@ export const StudentsPage = () => {
           </div>
         </Card>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <Card><p className="text-xs sm:text-sm text-gray-600 mb-1">Total Students</p><p className="text-2xl sm:text-3xl font-bold text-primary">{totalStudents}</p></Card>
-          <Card><p className="text-xs sm:text-sm text-gray-600 mb-1">Total Classes</p><p className="text-2xl sm:text-3xl font-bold text-green-600">{classes.length}</p></Card>
-          <Card><p className="text-xs sm:text-sm text-gray-600 mb-1">Avg Score</p><p className="text-2xl sm:text-3xl font-bold text-secondary">N/A</p></Card>
-          <Card><p className="text-xs sm:text-sm text-gray-600 mb-1">Total Tests</p><p className="text-2xl sm:text-3xl font-bold text-primary">—</p></Card>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 max-w-xl">
+          <Card><p className="text-xs sm:text-sm text-gray-600 mb-1">Student enrollments</p><p className="text-2xl sm:text-3xl font-bold text-primary">{totalStudents}</p></Card>
+          <Card><p className="text-xs sm:text-sm text-gray-600 mb-1">Classes shown</p><p className="text-2xl sm:text-3xl font-bold text-green-700">{filteredClasses.length}</p></Card>
         </div>
 
         <div className="space-y-4 sm:space-y-6">
           {filteredClasses.length === 0 ? (
             <Card className="text-center py-12">
-              <p className="text-4xl mb-4">📚</p>
+              <p className="text-4xl mb-4">{<AppIcon glyph="📚" />}</p>
               <p className="text-lg text-gray-600">No classes found</p>
             </Card>
           ) : (

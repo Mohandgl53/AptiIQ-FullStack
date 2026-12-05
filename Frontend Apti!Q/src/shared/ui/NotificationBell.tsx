@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +14,14 @@ interface Notification {
   read: boolean;
   createdAt: string;
 }
+
+const getTimeAgo = (dateStr: string) => {
+  const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+  if (seconds < 60) return 'Just now';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return `${Math.floor(seconds / 86400)}d ago`;
+};
 
 export const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -69,14 +78,6 @@ export const NotificationBell = () => {
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
-  const getTimeAgo = (dateStr: string) => {
-    const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-    if (seconds < 60) return 'Just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return `${Math.floor(seconds / 86400)}d ago`;
-  };
-
   const getTypeBg = (type: string, read: boolean) => {
     if (read) return '';
     switch (type) {
@@ -131,7 +132,7 @@ export const NotificationBell = () => {
             <div className="overflow-y-auto flex-1">
               {notifications.length === 0 ? (
                 <div className="p-8 text-center text-gray-500">
-                  <div className="text-4xl mb-2">🔔</div>
+                  <div className="text-4xl mb-2">{<AppIcon glyph="🔔" />}</div>
                   <p>No notifications yet</p>
                 </div>
               ) : (
@@ -145,7 +146,7 @@ export const NotificationBell = () => {
                       onClick={() => !notification.read && markReadMutation.mutate(notification.id)}
                     >
                       <div className="flex gap-3">
-                        <div className="text-2xl flex-shrink-0">{notification.icon}</div>
+                        <div className="text-2xl flex-shrink-0"><AppIcon glyph={notification.icon} /></div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2 mb-1">
                             <h4 className="font-semibold text-primary text-sm">{notification.title}</h4>

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -11,6 +12,31 @@ import { Badge } from '../../../shared/ui/Badge';
 import { useToast } from '../../../shared/hooks/useToast';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { LearningNav } from '../components/LearningNav';
+import { LessonContent } from '../components/LessonContent';
+
+interface LessonDetails {
+  id: string;
+  name: string;
+  content: string;
+  order: number;
+  duration?: number;
+  completed: boolean;
+  chapterId?: string;
+  videoUrl?: string | null;
+  chapter?: {
+    id?: string;
+    subjectId?: string;
+    subject?: { id: string };
+  };
+  quiz?: {
+    questions: Array<{
+      id: string;
+      text: string;
+      options: string[];
+      correctAnswer: number;
+    }>;
+  } | null;
+}
 
 const LessonDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,12 +48,12 @@ const LessonDetailPage = () => {
   
   const { data: lesson, isLoading } = useQuery({
     queryKey: [QUERY_KEYS.LESSONS, id],
-    queryFn: () => api.lessons.getById(id!),
+    queryFn: () => api.lessons.getById(id!) as Promise<LessonDetails>,
   });
 
   // Get chapter/subject from the lesson's embedded chapter data
-  const chapterId = (lesson as any)?.chapterId || (lesson as any)?.chapter?.id;
-  const subjectId = (lesson as any)?.chapter?.subjectId || (lesson as any)?.chapter?.subject?.id;
+  const chapterId = lesson?.chapterId || lesson?.chapter?.id;
+  const subjectId = lesson?.chapter?.subjectId || lesson?.chapter?.subject?.id;
 
   const markCompleteMutation = useMutation({
     mutationFn: () => api.lessons.markComplete(id!),
@@ -78,7 +104,7 @@ const LessonDetailPage = () => {
           </Button>
           {lesson?.completed && (
             <Badge variant="success">
-              ✅ Completed
+              {<AppIcon glyph="✅" />} Completed
             </Badge>
           )}
         </div>
@@ -92,7 +118,7 @@ const LessonDetailPage = () => {
             <Card className="mb-4 lg:mb-6 overflow-hidden bg-gradient-to-br from-purple-50 to-blue-50">
               <div className="mb-4">
                 <h2 className="text-xl lg:text-2xl font-bold text-primary mb-2 flex items-center gap-2">
-                  <span className="text-2xl lg:text-3xl">📺</span> Video Lesson
+                  <span className="text-2xl lg:text-3xl">{<AppIcon glyph="📺" />}</span> Video Lesson
                 </h2>
                 <p className="text-xs lg:text-sm text-gray-600">Watch this video to understand the concept better</p>
               </div>
@@ -114,7 +140,7 @@ const LessonDetailPage = () => {
               <div className="flex flex-wrap items-center gap-2 lg:gap-3 mb-3">
                 <Badge variant="default">Lesson {lesson?.order}</Badge>
                 <span className="text-xs lg:text-sm text-gray-600 flex items-center gap-1">
-                  <span>⏱️</span> {lesson?.duration} minutes
+                  <span>{<AppIcon glyph="⏱️" />}</span> {lesson?.duration} minutes
                 </span>
               </div>
               <h1 className="text-2xl lg:text-4xl font-bold text-primary font-handwriting mb-2">{lesson?.name}</h1>
@@ -122,7 +148,11 @@ const LessonDetailPage = () => {
             </div>
             
             <div className="prose prose-sm lg:prose-lg max-w-none text-gray-800">
-              <div dangerouslySetInnerHTML={{ __html: lesson?.content || '' }} />
+              {lesson?.content?.trim() ? (
+                <LessonContent content={lesson.content} title={lesson.name} />
+              ) : (
+                <p className="py-6 text-center text-sm text-slate-500">Lesson content hasn’t been added yet.</p>
+              )}
             </div>
           </NotebookPage>
         </motion.div>
@@ -219,7 +249,7 @@ const LessonDetailPage = () => {
         {lesson?.completed && (
           <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200">
             <div className="text-center py-4 lg:py-6">
-              <div className="text-4xl lg:text-6xl mb-4">🎉</div>
+              <div className="text-4xl lg:text-6xl mb-4">{<AppIcon glyph="🎉" />}</div>
               <h3 className="text-xl lg:text-2xl font-bold text-primary mb-2">Lesson Completed!</h3>
               <p className="text-sm lg:text-base text-gray-600 mb-4 lg:mb-6">Great job! Ready for the next lesson?</p>
               <Button variant="primary" size="lg" onClick={() => navigate(-1)} className="w-full sm:w-auto">

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../shared/ui/AppIcon';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '../../shared/ui/Button';
@@ -201,7 +202,7 @@ export const LandingPage = () => {
                 whileTap={{ scale: 0.98 }}
               >
                 <Button variant="primary" size="lg" className="shadow-xl bg-[#2C3E50] hover:bg-[#34495E]">
-                  Start Learning 📚
+                  Start Learning {<AppIcon glyph="📚" />}
                 </Button>
               </motion.div>
             </Link>
@@ -248,7 +249,7 @@ export const LandingPage = () => {
                   <div className="absolute left-2 top-6 w-2 h-2 rounded-full bg-white border border-gray-300 shadow-inner" />
                   
                   <div className="ml-4">
-                    <div className="text-5xl mb-3">{item.icon}</div>
+                    <div className="text-5xl mb-3"><AppIcon glyph={item.icon} /></div>
                     <h3 className="text-xl font-bold text-[#2C3E50] mb-2">{item.title}</h3>
                     <p className="text-gray-700 text-sm">{item.desc}</p>
                   </div>
@@ -267,7 +268,7 @@ export const LandingPage = () => {
         <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
           A complete platform for students to learn and practice, and for teachers to conduct professional assessments
         </p>
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
             { icon: '📚', title: 'Comprehensive Learning', desc: 'Structured lessons covering all aptitude topics for self-paced learning' },
             { icon: '⚡', title: 'Real-Time Testing', desc: 'Practice with timed tests and instant feedback' },
@@ -284,7 +285,7 @@ export const LandingPage = () => {
               viewport={{ once: true }}
             >
               <Card hover>
-                <div className="text-5xl mb-4">{feature.icon}</div>
+                <div className="text-5xl mb-4"><AppIcon glyph={feature.icon} /></div>
                 <h3 className="text-xl font-bold text-primary mb-2">{feature.title}</h3>
                 <p className="text-gray-600">{feature.desc}</p>
               </Card>
@@ -295,7 +296,7 @@ export const LandingPage = () => {
 
       {/* For Students and Teachers */}
       <section className="container mx-auto px-4 py-16 bg-gradient-to-r from-blue-50 to-purple-50">
-        <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
           {/* For Students */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -303,7 +304,7 @@ export const LandingPage = () => {
             viewport={{ once: true }}
           >
             <Card className="h-full">
-              <div className="text-5xl mb-4">🎓</div>
+              <div className="text-5xl mb-4">{<AppIcon glyph="🎓" />}</div>
               <h3 className="text-3xl font-bold text-primary mb-4">For Students</h3>
               <ul className="space-y-3 text-gray-700">
                 <li className="flex items-start gap-2">
@@ -342,7 +343,7 @@ export const LandingPage = () => {
             viewport={{ once: true }}
           >
             <Card className="h-full bg-gradient-to-br from-purple-50 to-blue-50">
-              <div className="text-5xl mb-4">👨‍🏫</div>
+              <div className="text-5xl mb-4">{<AppIcon glyph="👨‍🏫" />}</div>
               <h3 className="text-3xl font-bold text-primary mb-4">For Teachers</h3>
               <ul className="space-y-3 text-gray-700">
                 <li className="flex items-start gap-2">
@@ -416,7 +417,7 @@ export const LandingPage = () => {
           className="text-center mb-12"
         >
           <h2 className="text-4xl font-bold text-primary mb-4">
-            Meet the Team 👨‍💼
+            Meet the Team {<AppIcon glyph="👨‍💼" />}
           </h2>
           <p className="text-xl text-gray-600">
             The amazing people building AptIQ for students across India.
@@ -433,10 +434,10 @@ export const LandingPage = () => {
             transition={{ delay: 0 }}
           >
             <Card className="h-full bg-gradient-to-br from-yellow-50 to-yellow-100 border-2 border-yellow-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">⭐</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="⭐" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Saktheesh K</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Founder & Team Lead</p>
-              <p className="text-xs text-gray-600">🎓 P.S.R Engineering College</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} P.S.R Engineering College</p>
             </Card>
           </motion.div>
 
@@ -448,10 +449,10 @@ export const LandingPage = () => {
             transition={{ delay: 0.1 }}
           >
             <Card className="h-full bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">💻</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="💻" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Narasimha</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Backend Developer</p>
-              <p className="text-xs text-gray-600">🎓 Sukkanth Institute of Engineering & Technology, Puttut</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} Sukkanth Institute of Engineering & Technology, Puttut</p>
             </Card>
           </motion.div>
 
@@ -462,10 +463,10 @@ export const LandingPage = () => {
             transition={{ delay: 0.2 }}
           >
             <Card className="h-full bg-gradient-to-br from-pink-50 to-pink-100 border-2 border-pink-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">🎨</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="🎨" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Mohamed Mubarak S A J</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Designer & Data Analyst</p>
-              <p className="text-xs text-gray-600">🎓 KLT College of Engineering, Villupuram, TN</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} KLT College of Engineering, Villupuram, TN</p>
             </Card>
           </motion.div>
 
@@ -476,10 +477,10 @@ export const LandingPage = () => {
             transition={{ delay: 0.3 }}
           >
             <Card className="h-full bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">💻</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="💻" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Mohan Kumar T</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Full Stack Developer</p>
-              <p className="text-xs text-gray-600">🎓 P.S.R.R Engineering College</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} P.S.R.R Engineering College</p>
             </Card>
           </motion.div>
 
@@ -491,10 +492,10 @@ export const LandingPage = () => {
             transition={{ delay: 0.4 }}
           >
             <Card className="h-full bg-gradient-to-br from-yellow-50 to-yellow-100 border-2 border-yellow-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">👨‍💻</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="👨‍💻" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Nalini Saravanan</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Software Developer</p>
-              <p className="text-xs text-gray-600">🎓 Good Arts & Science College, Thanjavur</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} Good Arts & Science College, Thanjavur</p>
             </Card>
           </motion.div>
 
@@ -505,10 +506,10 @@ export const LandingPage = () => {
             transition={{ delay: 0.5 }}
           >
             <Card className="h-full bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">🎨</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="🎨" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Mohamed Faaris K M</h3>
               <p className="text-sm font-semibold text-secondary mb-2">System Design Engineer</p>
-              <p className="text-xs text-gray-600">🎓 KRCET Trichy</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} KRCET Trichy</p>
             </Card>
           </motion.div>
 
@@ -519,10 +520,10 @@ export const LandingPage = () => {
             transition={{ delay: 0.6 }}
           >
             <Card className="h-full bg-gradient-to-br from-pink-50 to-pink-100 border-2 border-pink-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">💻</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="💻" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Sadhana Shree</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Frontend Developer</p>
-              <p className="text-xs text-gray-600">🎓 P.S.R.R College of Engineering</p>
+              <p className="text-xs text-gray-600">{<AppIcon glyph="🎓" />} P.S.R.R College of Engineering</p>
             </Card>
           </motion.div>
 
@@ -533,7 +534,7 @@ export const LandingPage = () => {
             transition={{ delay: 0.7 }}
           >
             <Card className="h-full bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 hover:shadow-xl transition-all">
-              <div className="text-5xl mb-3">📊</div>
+              <div className="text-5xl mb-3">{<AppIcon glyph="📊" />}</div>
               <h3 className="text-xl font-bold text-primary mb-2">Sweety</h3>
               <p className="text-sm font-semibold text-secondary mb-2">Marketing, Management & Operations Strategy</p>
               <p className="text-xs text-gray-600"></p>
@@ -564,7 +565,7 @@ export const LandingPage = () => {
       {/* Footer */}
       <footer className="bg-primary text-white py-8">
         <div className="container mx-auto px-4 text-center">
-          <p className="mb-2">© 2026 AptIQ. All rights reserved.</p>
+          <p className="mb-2">{<AppIcon glyph="©" />} 2026 AptIQ. All rights reserved.</p>
           <a
             href="https://github.com"
             target="_blank"

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Card } from '../../../shared/ui/Card';
@@ -84,7 +85,7 @@ export const TeacherAnalyticsPage = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
           </div>
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <SkeletonCard /><SkeletonCard />
           </div>
         </div>
@@ -97,7 +98,7 @@ export const TeacherAnalyticsPage = () => {
       <TeacherNav />
       <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">📈 Student Analytics</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="📈" />} Student Analytics</h1>
           <p className="text-xs sm:text-sm text-gray-600">Comprehensive insights into student performance</p>
         </motion.div>
 
@@ -124,19 +125,19 @@ export const TeacherAnalyticsPage = () => {
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <Card>
-            <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">📊 Weekly Avg Score</h2>
+            <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="📊" />} Weekly Avg Score</h2>
             <div className="h-64 sm:h-72 lg:h-80">
               <Bar data={subjectPerformanceData} options={chartOptions} />
             </div>
           </Card>
           <Card>
-            <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">👥 Score Distribution</h2>
+            <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="👥" />} Score Distribution</h2>
             <div className="h-64 sm:h-72 lg:h-80 flex items-center justify-center">
               {(analytics?.scoreDistribution.excellent || 0) + (analytics?.scoreDistribution.good || 0) + (analytics?.scoreDistribution.needHelp || 0) > 0 ? (
                 <Doughnut data={distributionData} options={chartOptions} />
               ) : (
                 <div className="text-center text-gray-500">
-                  <p className="text-4xl mb-2">📊</p>
+                  <p className="text-4xl mb-2">{<AppIcon glyph="📊" />}</p>
                   <p>No submissions yet</p>
                 </div>
               )}
@@ -145,7 +146,7 @@ export const TeacherAnalyticsPage = () => {
         </div>
 
         <Card>
-          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">📈 Weekly Submissions</h2>
+          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="📈" />} Weekly Submissions</h2>
           <div className="h-64 sm:h-72 lg:h-80">
             <Line data={progressData} options={chartOptions} />
           </div>
@@ -153,7 +154,7 @@ export const TeacherAnalyticsPage = () => {
 
         {/* Top Performers */}
         <Card>
-          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">🏆 Top Performers</h2>
+          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="🏆" />} Top Performers</h2>
           {(analytics?.topPerformers || []).length === 0 ? (
             <p className="text-gray-500 text-sm text-center py-6">No submissions yet to rank students</p>
           ) : (
@@ -176,10 +177,10 @@ export const TeacherAnalyticsPage = () => {
 
         {/* Students Needing Attention */}
         <Card>
-          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">⚠️ Students Needing Attention</h2>
+          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">{<AppIcon glyph="⚠️" />} Students Needing Attention</h2>
           {(analytics?.needingAttention || []).length === 0 ? (
             <div className="text-center py-6">
-              <p className="text-4xl mb-2">✅</p>
+              <p className="text-4xl mb-2">{<AppIcon glyph="✅" />}</p>
               <p className="text-gray-600">All students are performing well!</p>
             </div>
           ) : (

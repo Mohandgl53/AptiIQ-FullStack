@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -60,14 +61,15 @@ export const CreateTestPage = () => {
     onSuccess: (data: unknown) => {
       queryClient.invalidateQueries({ queryKey: ['teacher-tests'] });
       const code = (data as { code?: string })?.code || '';
-      toast.success(`Test created! Code: ${code}`);
-      setTimeout(() => {
-        const scheduleInfo = testInfo.isScheduled
-          ? `\n\n📅 Scheduled: ${testInfo.startDate} ${testInfo.startTime} to ${testInfo.endDate} ${testInfo.endTime}\n\n⏰ Students can only access this test during the scheduled time.`
-          : '';
-        alert(`✅ Test Created Successfully!\n\n📋 Test Code: ${code}${scheduleInfo}\n\n👥 Share this code with your students so they can join and take the test.\n\n💡 Students will enter this code on the test page to access your test.`);
-        navigate('/teacher/dashboard');
-      }, 500);
+      const scheduleInfo = testInfo.isScheduled
+        ? ` Scheduled ${testInfo.startDate} ${testInfo.startTime}–${testInfo.endDate} ${testInfo.endTime}.`
+        : '';
+      toast.success(
+        code
+          ? `Test created. Share code ${code} with your students.${scheduleInfo}`
+          : `Test created successfully.${scheduleInfo}`
+      );
+      navigate('/teacher/dashboard');
     },
     onError: (err: unknown) => {
       const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
@@ -217,7 +219,7 @@ export const CreateTestPage = () => {
       <TeacherNav />
       <div className="flex-1 max-w-4xl space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">🧪 Create Test for Students</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="🧪" />} Create Test for Students</h1>
           <p className="text-xs sm:text-sm text-gray-600">Design a test and get a shareable code for your students</p>
         </motion.div>
 
@@ -237,11 +239,11 @@ export const CreateTestPage = () => {
                     <option value="">Select a class...</option>
                     {classes.map((cls) => (<option key={cls.id} value={cls.id}>{cls.name} - {cls.subject} ({cls.code})</option>))}
                   </select>
-                  <p className="text-xs text-gray-600 mt-2">💡 Only students who have joined this class can access this test</p>
+                  <p className="text-xs text-gray-600 mt-2">{<AppIcon glyph="💡" />} Only students who have joined this class can access this test</p>
                 </>
               )}
             </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input label="Test Title" placeholder="e.g., Algebra Mid-term Test" value={testInfo.title} onChange={(e) => setTestInfo({ ...testInfo, title: e.target.value })} required />
               <Input label="Subject" placeholder="e.g., Mathematics" value={testInfo.subject} onChange={(e) => setTestInfo({ ...testInfo, subject: e.target.value })} required />
               <Input label="Duration (minutes)" type="number" placeholder="e.g., 60" value={testInfo.duration} onChange={(e) => setTestInfo({ ...testInfo, duration: e.target.value })} required />
@@ -252,12 +254,12 @@ export const CreateTestPage = () => {
           <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200">
             <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
               <input type="checkbox" id="schedule-test" checked={testInfo.isScheduled} onChange={(e) => setTestInfo({ ...testInfo, isScheduled: e.target.checked })} className="w-4 h-4 sm:w-5 sm:h-5 rounded border-gray-300" />
-              <label htmlFor="schedule-test" className="text-base sm:text-lg lg:text-xl font-bold text-primary cursor-pointer">📅 Schedule Test (Optional)</label>
+              <label htmlFor="schedule-test" className="text-base sm:text-lg lg:text-xl font-bold text-primary cursor-pointer">{<AppIcon glyph="📅" />} Schedule Test (Optional)</label>
             </div>
             {testInfo.isScheduled && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-3 sm:space-y-4">
                 <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">Set a time window when students can access this test.</p>
-                <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">Start Date <span className="text-red-500">*</span></label>
                     <input type="date" value={testInfo.startDate} onChange={(e) => setTestInfo({ ...testInfo, startDate: e.target.value })} className="w-full px-3 sm:px-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary" required={testInfo.isScheduled} />
@@ -284,17 +286,17 @@ export const CreateTestPage = () => {
               <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">Questions ({questions.length})</h2>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="secondary" size="sm" onClick={addQuestion}>+ Add One</Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => setShowBulkImport(!showBulkImport)}>📋 Bulk Import</Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => setShowBulkImport(!showBulkImport)}>{<AppIcon glyph="📋" />} Bulk Import</Button>
                 <label className="cursor-pointer">
                   <input type="file" accept=".json,.csv,.txt" onChange={handleFileUpload} className="hidden" />
-                  <span className="inline-flex items-center px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-smooth">📁 Upload File</span>
+                  <span className="inline-flex items-center px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-smooth">{<AppIcon glyph="📁" />} Upload File</span>
                 </label>
               </div>
             </div>
 
             {showBulkImport && (
               <Card className="bg-blue-50 border-2 border-blue-200">
-                <h3 className="font-bold text-primary mb-2">📋 Bulk Import Questions</h3>
+                <h3 className="font-bold text-primary mb-2">{<AppIcon glyph="📋" />} Bulk Import Questions</h3>
                 <pre className="bg-white p-2 rounded border border-gray-300 text-xs overflow-x-auto mb-3">{`Q1. Your question here?\nA. Option one\nB. Option two\nC. Option three\nD. Option four\nCorrect: A`}</pre>
                 <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder="Paste your questions here..." className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary text-sm font-mono" rows={10} />
                 <div className="flex gap-2 mt-3">
@@ -310,8 +312,8 @@ export const CreateTestPage = () => {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm sm:text-base font-bold text-primary">Question {qIndex + 1}</h3>
                     <div className="flex gap-2">
-                      <Button type="button" variant="outline" size="sm" onClick={() => duplicateQuestion(question.id)} title="Duplicate">📋</Button>
-                      {questions.length > 1 && (<Button type="button" variant="outline" size="sm" onClick={() => removeQuestion(question.id)}>🗑️</Button>)}
+                      <Button type="button" variant="outline" size="sm" onClick={() => duplicateQuestion(question.id)} title="Duplicate">{<AppIcon glyph="📋" />}</Button>
+                      {questions.length > 1 && (<Button type="button" variant="outline" size="sm" onClick={() => removeQuestion(question.id)}>{<AppIcon glyph="🗑️" />}</Button>)}
                     </div>
                   </div>
                   <textarea placeholder="Enter question text..." value={question.text} onChange={(e) => updateQuestion(question.id, 'text', e.target.value)} className="w-full px-3 sm:px-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary" rows={2} required />

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -112,7 +113,7 @@ export const GradeAssignmentsPage = () => {
       <TeacherNav />
       <div className="flex-1 space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-4xl font-bold text-primary mb-2">✅ Grade Assignments</h1>
+          <h1 className="text-4xl font-bold text-primary mb-2">{<AppIcon glyph="✅" />} Grade Assignments</h1>
           <p className="text-gray-600">Review and grade student submissions</p>
         </motion.div>
 
@@ -129,7 +130,7 @@ export const GradeAssignmentsPage = () => {
         </Card>
 
         {selectedTestId && (
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card><p className="text-sm text-gray-600 mb-1">Total Submissions</p><p className="text-3xl font-bold text-primary">{assignments.length}</p></Card>
             <Card><p className="text-sm text-gray-600 mb-1">Pending</p><p className="text-3xl font-bold text-orange-600">{pendingCount}</p></Card>
             <Card><p className="text-sm text-gray-600 mb-1">Graded</p><p className="text-3xl font-bold text-green-600">{assignments.length - pendingCount}</p></Card>
@@ -137,14 +138,14 @@ export const GradeAssignmentsPage = () => {
         )}
 
         {selectedTestId && (
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <h2 className="text-xl font-bold text-primary mb-4">Submissions</h2>
               {submissionsLoading ? (
                 <div className="space-y-3">{[...Array(3)].map((_, i) => (<div key={i} className="h-16 bg-gray-100 rounded-lg animate-pulse" />))}</div>
               ) : assignments.length === 0 ? (
                 <div className="text-center py-8">
-                  <p className="text-4xl mb-3">📭</p>
+                  <p className="text-4xl mb-3">{<AppIcon glyph="📭" />}</p>
                   <p className="text-gray-600">No submissions yet for this test</p>
                 </div>
               ) : (
@@ -194,7 +195,7 @@ export const GradeAssignmentsPage = () => {
                         <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary" rows={4} placeholder="Provide feedback to the student..." />
                       </div>
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <p className="text-sm text-blue-800">💡 Tip: Provide constructive feedback to help students improve</p>
+                        <p className="text-sm text-blue-800">{<AppIcon glyph="💡" />} Tip: Provide constructive feedback to help students improve</p>
                       </div>
                       <Button variant="primary" className="w-full" onClick={handleGrade} disabled={!gradeInput || gradeMutation.isPending}>
                         {gradeMutation.isPending ? 'Submitting...' : 'Submit Grade'}
@@ -204,7 +205,7 @@ export const GradeAssignmentsPage = () => {
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <p className="text-4xl mb-4">📝</p>
+                  <p className="text-4xl mb-4">{<AppIcon glyph="📝" />}</p>
                   <p className="text-gray-600">Select a submission to grade</p>
                 </div>
               )}
@@ -214,7 +215,7 @@ export const GradeAssignmentsPage = () => {
 
         {!selectedTestId && tests.length > 0 && (
           <Card className="text-center py-12">
-            <p className="text-4xl mb-4">📋</p>
+            <p className="text-4xl mb-4">{<AppIcon glyph="📋" />}</p>
             <p className="text-lg text-gray-600 mb-2">Select a test above to view submissions</p>
             <p className="text-sm text-gray-500">Choose from your {tests.length} created test{tests.length !== 1 ? 's' : ''}</p>
           </Card>

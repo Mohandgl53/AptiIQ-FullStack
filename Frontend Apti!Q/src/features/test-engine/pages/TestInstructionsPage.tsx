@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -117,7 +118,7 @@ const TestInstructionsPage = () => {
             <p className="text-sm text-gray-600">Please read all instructions carefully before starting</p>
             {testChapters && JSON.parse(testChapters).length > 0 && (
               <p className="text-xs text-secondary mt-1">
-                📚 {JSON.parse(testChapters).length} chapter(s) selected
+                {<AppIcon glyph="📚" />} {JSON.parse(testChapters).length} chapter(s) selected
               </p>
             )}
           </div>
@@ -129,14 +130,14 @@ const TestInstructionsPage = () => {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <Card>
           <div className="flex items-center gap-3 mb-5">
-            <span className="text-2xl">📋</span>
+            <span className="text-2xl">{<AppIcon glyph="📋" />}</span>
             <h2 className="text-xl font-bold text-primary">Test Rules</h2>
           </div>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {rules.map((rule, i) => (
               <motion.div key={i} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}
                 className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">
-                <span className="text-xl flex-shrink-0">{rule.icon}</span>
+                <span className="text-xl flex-shrink-0"><AppIcon glyph={rule.icon} /></span>
                 <div>
                   <p className="font-semibold text-primary text-sm">{rule.title}</p>
                   <p className="text-xs text-gray-600 mt-0.5">{rule.description}</p>
@@ -151,15 +152,15 @@ const TestInstructionsPage = () => {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
         <Card className="border-2 border-orange-200 bg-orange-50/30">
           <div className="flex items-center gap-3 mb-5">
-            <span className="text-2xl">⚠️</span>
+            <span className="text-2xl">{<AppIcon glyph="⚠️" />}</span>
             <h2 className="text-xl font-bold text-primary">Violation System</h2>
             <Badge variant="warning" className="ml-auto">Max {MAX_VIOLATIONS}</Badge>
           </div>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {violationRules.map((rule, i) => (
               <motion.div key={i} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.05 }}
                 className="flex items-start gap-3 p-3 bg-white rounded-xl">
-                <span className="text-xl flex-shrink-0">{rule.icon}</span>
+                <span className="text-xl flex-shrink-0"><AppIcon glyph={rule.icon} /></span>
                 <div>
                   <p className="font-semibold text-primary text-sm">{rule.title}</p>
                   <p className="text-xs text-gray-600 mt-0.5">{rule.description}</p>
@@ -174,7 +175,7 @@ const TestInstructionsPage = () => {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         <Card className="bg-blue-50/40 border-2 border-blue-200">
           <div className="flex items-start gap-3">
-            <span className="text-2xl">💡</span>
+            <span className="text-2xl">{<AppIcon glyph="💡" />}</span>
             <div>
               <p className="font-bold text-primary mb-2">Important Notes</p>
               <ul className="space-y-1.5 text-sm text-gray-700">

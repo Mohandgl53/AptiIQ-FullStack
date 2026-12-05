@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -75,7 +76,7 @@ const LeaderboardPage = () => {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold text-primary mb-2">🏆 Leaderboard</h1>
+            <h1 className="text-4xl font-bold text-primary mb-2">{<AppIcon glyph="🏆" />} Leaderboard</h1>
             <p className="text-gray-600">Compete with the best minds across the nation</p>
           </div>
           <div className="flex gap-3">
@@ -83,13 +84,13 @@ const LeaderboardPage = () => {
               variant={filter === 'national' ? 'primary' : 'outline'}
               onClick={() => setFilter('national')}
             >
-              🇮🇳 National
+              {<AppIcon glyph="🇮🇳" />} National
             </Button>
             <Button
               variant={filter === 'college' ? 'primary' : 'outline'}
               onClick={() => setFilter('college')}
             >
-              🎓 My College
+              {<AppIcon glyph="🎓" />} My College
             </Button>
           </div>
         </div>
@@ -130,12 +131,12 @@ const LeaderboardPage = () => {
       {/* Your Rank */}
       {myEntry && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <h2 className="text-2xl font-bold text-primary mb-4">📍 Your Rank</h2>
+          <h2 className="text-2xl font-bold text-primary mb-4">{<AppIcon glyph="📍" />} Your Rank</h2>
           <Card className="border-4 border-secondary bg-gradient-to-br from-purple-50 to-blue-50 shadow-xl">
             <div className="flex flex-col md:flex-row items-center gap-6">
               <div className="flex-shrink-0">
                 {getMedalIcon(myEntry.rank) ? (
-                  <div className="text-8xl">{getMedalIcon(myEntry.rank)}</div>
+                  <div className="text-8xl">{getMedalIcon(myEntry.rank) && <AppIcon glyph={getMedalIcon(myEntry.rank)!} />}</div>
                 ) : (
                   <div className={`w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold ${getRankBadgeColor(myEntry.rank)}`}>
                     #{myEntry.rank}
@@ -145,7 +146,7 @@ const LeaderboardPage = () => {
               <div className="flex-1 text-center md:text-left">
                 <h3 className="text-2xl font-bold text-primary mb-1">{myEntry.name}</h3>
                 {myEntry.college && (
-                  <p className="text-sm text-gray-600 mb-4">🎓 {myEntry.college}</p>
+                  <p className="text-sm text-gray-600 mb-4">{<AppIcon glyph="🎓" />} {myEntry.college}</p>
                 )}
                 <div className="grid grid-cols-3 gap-4">
                   <div className="bg-white rounded-lg p-3 text-center">
@@ -170,7 +171,7 @@ const LeaderboardPage = () => {
       {/* No data state */}
       {entries.length === 0 && (
         <Card className="text-center py-12">
-          <p className="text-5xl mb-4">🏆</p>
+          <p className="text-5xl mb-4">{<AppIcon glyph="🏆" />}</p>
           <h3 className="text-xl font-bold text-primary mb-2">No rankings yet</h3>
           <p className="text-gray-600 mb-6">
             {filter === 'college'
@@ -185,7 +186,7 @@ const LeaderboardPage = () => {
       {entries.length > 0 && (
         <Card>
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🔍</span>
+            <span className="text-2xl">{<AppIcon glyph="🔍" />}</span>
             <input
               type="text"
               placeholder="Search by name or college..."
@@ -205,7 +206,7 @@ const LeaderboardPage = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-primary">📊 Complete Rankings</h2>
+              <h2 className="text-xl font-bold text-primary">{<AppIcon glyph="📊" />} Complete Rankings</h2>
               <Badge variant="secondary">{filteredData.length} Results</Badge>
             </div>
             <div className="overflow-x-auto">
@@ -234,7 +235,7 @@ const LeaderboardPage = () => {
                       >
                         <td className="py-4 px-4">
                           {getMedalIcon(entry.rank) ? (
-                            <span className="text-3xl">{getMedalIcon(entry.rank)}</span>
+                            <span className="text-3xl">{getMedalIcon(entry.rank) && <AppIcon glyph={getMedalIcon(entry.rank)!} />}</span>
                           ) : (
                             <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold text-sm ${getRankBadgeColor(entry.rank)}`}>
                               {entry.rank}
@@ -249,7 +250,7 @@ const LeaderboardPage = () => {
                             <div>
                               <p className="font-bold text-primary">{entry.name}</p>
                               {entry.rank <= 10 && (
-                                <span className="text-xs text-purple-600 font-medium">⭐ Top Performer</span>
+                                <span className="text-xs text-purple-600 font-medium">{<AppIcon glyph="⭐" />} Top Performer</span>
                               )}
                             </div>
                           </div>
@@ -276,7 +277,7 @@ const LeaderboardPage = () => {
 
       {/* CTA */}
       <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200 text-center">
-        <p className="text-2xl mb-2">🎯</p>
+        <p className="text-2xl mb-2">{<AppIcon glyph="🎯" />}</p>
         <p className="text-lg font-bold text-primary mb-2">Want to climb the ranks?</p>
         <p className="text-gray-600 mb-4">Complete more tests and improve your accuracy to reach the top!</p>
         <Button variant="primary" onClick={() => navigate('/test')}>Take a Test Now →</Button>

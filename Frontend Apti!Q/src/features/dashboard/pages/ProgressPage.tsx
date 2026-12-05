@@ -1,3 +1,5 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
+import { subjectIconName } from '../../../shared/ui/subjectIconName';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Card } from '../../../shared/ui/Card';
@@ -47,13 +49,6 @@ interface ChapterProgress {
   progress: number;
 }
 
-const SUBJECT_ICONS: Record<string, string> = {
-  'Quantitative Aptitude': '🔢',
-  'Logical Reasoning': '🧩',
-  'Verbal Ability': '📖',
-  'Data Interpretation': '📊',
-};
-
 const ProgressPage = () => {
   const navigate = useNavigate();
 
@@ -66,7 +61,7 @@ const ProgressPage = () => {
   // Get all subjects to know total lessons
   const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
     queryKey: ['subjects'],
-    queryFn: () => api.subjects.getAll() as Promise<Array<{ id: string; name: string; icon: string | null; _count: { chapters: number } }>>,
+    queryFn: () => api.subjects.getAll(),
   });
 
   const isLoading = progressLoading || subjectsLoading;
@@ -83,7 +78,7 @@ const ProgressPage = () => {
       subjectProgressMap[subject.id] = {
         id: subject.id,
         name: subject.name,
-        icon: SUBJECT_ICONS[subject.name] || subject.icon || '📚',
+        icon: subjectIconName(subject.name) || subject.icon || 'book',
         completedLessons: 0,
         totalLessons: 0,
         progress: 0,
@@ -128,7 +123,7 @@ const ProgressPage = () => {
       <DashboardNav />
       <div className="flex-1 space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1 sm:mb-2">📚 Learning Progress</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1 sm:mb-2"><AppIcon glyph="book-check" /> Learning Progress</h1>
           <p className="text-xs sm:text-sm text-gray-600">Track your subject and lesson completion</p>
         </motion.div>
 
@@ -179,7 +174,7 @@ const ProgressPage = () => {
 
           {detailedProgress.length === 0 ? (
             <Card className="text-center py-12">
-              <p className="text-5xl mb-4">📚</p>
+              <p className="text-5xl mb-4">{<AppIcon glyph="📚" />}</p>
               <h3 className="text-xl font-bold text-primary mb-2">No lessons completed yet</h3>
               <p className="text-gray-600 mb-6">Start learning to track your progress here</p>
               <Button variant="primary" onClick={() => navigate('/subjects')}>Browse Subjects</Button>
@@ -190,7 +185,7 @@ const ProgressPage = () => {
                 <motion.div key={subject.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + index * 0.1 }}>
                   <Card hover className="cursor-pointer" onClick={() => navigate(`/subjects/${subject.id}/chapters`)}>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 mb-4">
-                      <div className="text-4xl sm:text-5xl flex-shrink-0">{subject.icon}</div>
+                      <div className="text-4xl sm:text-5xl flex-shrink-0"><AppIcon glyph={subjectIconName(subject.name)} /></div>
                       <div className="flex-1 w-full">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                           <div>

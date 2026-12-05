@@ -10,7 +10,7 @@ import { useToast } from '../../../shared/hooks/useToast';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
 import { Card } from '../../../shared/ui/Card';
-import { AuthBackground } from '../../../shared/ui/AuthBackground';
+import { AuthBackgroundLoader } from '../../../shared/ui/AuthBackgroundLoader';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -64,7 +64,7 @@ export const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-      <AuthBackground />
+      <AuthBackgroundLoader />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

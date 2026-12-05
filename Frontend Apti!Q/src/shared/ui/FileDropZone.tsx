@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import { useState, useRef, useCallback } from 'react';
 import { api } from '../../services/api';
 
@@ -105,7 +106,7 @@ export const FileDropZone = ({
     const icon = ICON_MAP[displayFile.mimeType] || '📎';
     return (
       <div className="flex items-center gap-3 p-3 bg-green-50 border-2 border-green-300 rounded-xl">
-        <span className="text-2xl">{icon}</span>
+        <span className="text-2xl"><AppIcon glyph={icon} /></span>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-gray-800 truncate">{displayFile.fileName}</p>
           {displayFile.size > 0 && (
@@ -153,7 +154,7 @@ export const FileDropZone = ({
         ) : (
           <div className="flex flex-col items-center gap-2">
             <div className={`text-4xl transition-transform ${isDragging ? 'scale-125' : ''}`}>
-              {isDragging ? '📂' : '📁'}
+              <AppIcon glyph={isDragging ? '📂' : '📁'} size="1.5em" />
             </div>
             <p className="text-sm font-medium text-gray-700">{label}</p>
             <p className="text-xs text-gray-400">
@@ -167,7 +168,7 @@ export const FileDropZone = ({
       </div>
       {error && (
         <p className="mt-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          ⚠️ {error}
+          {<AppIcon glyph="⚠️" />} {error}
         </p>
       )}
     </div>

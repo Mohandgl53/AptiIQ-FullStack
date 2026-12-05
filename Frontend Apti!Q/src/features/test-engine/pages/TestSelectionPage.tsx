@@ -1,3 +1,6 @@
+import { AppIcon } from '../../../shared/ui/AppIcon';
+import { subjectIconName } from '../../../shared/ui/subjectIconName';
+import { CompanyBrandMark } from '../../../shared/ui/CompanyBrandMark';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -56,18 +59,18 @@ const TestSelectionPage = () => {
   const loadCompanies = async () => {
     // Static company list — no backend endpoint yet
     const staticCompanies: Company[] = [
-      { id: '1', name: 'Google', logo: '🔍', testsCount: 45 },
-      { id: '2', name: 'Microsoft', logo: '🪟', testsCount: 38 },
-      { id: '3', name: 'Amazon', logo: '📦', testsCount: 52 },
-      { id: '4', name: 'Apple', logo: '🍎', testsCount: 31 },
-      { id: '5', name: 'Meta', logo: '👥', testsCount: 29 },
-      { id: '6', name: 'Netflix', logo: '🎬', testsCount: 22 },
-      { id: '7', name: 'Tesla', logo: '⚡', testsCount: 18 },
-      { id: '8', name: 'IBM', logo: '💼', testsCount: 35 },
-      { id: '9', name: 'Oracle', logo: '🔴', testsCount: 27 },
-      { id: '10', name: 'Adobe', logo: '🎨', testsCount: 24 },
-      { id: '11', name: 'Salesforce', logo: '☁️', testsCount: 20 },
-      { id: '12', name: 'Intel', logo: '🔷', testsCount: 26 },
+      { id: '1', name: 'Google', logo: 'google', testsCount: 45 },
+      { id: '2', name: 'Microsoft', logo: 'microsoft', testsCount: 38 },
+      { id: '3', name: 'Amazon', logo: 'amazon', testsCount: 52 },
+      { id: '4', name: 'Apple', logo: 'apple', testsCount: 31 },
+      { id: '5', name: 'Meta', logo: 'meta', testsCount: 29 },
+      { id: '6', name: 'Netflix', logo: 'netflix', testsCount: 22 },
+      { id: '7', name: 'Tesla', logo: 'tesla', testsCount: 18 },
+      { id: '8', name: 'IBM', logo: 'ibm', testsCount: 35 },
+      { id: '9', name: 'Oracle', logo: 'oracle', testsCount: 27 },
+      { id: '10', name: 'Adobe', logo: 'adobe', testsCount: 24 },
+      { id: '11', name: 'Salesforce', logo: 'salesforce', testsCount: 20 },
+      { id: '12', name: 'Intel', logo: 'intel', testsCount: 26 },
     ];
     setCompanies(staticCompanies);
   };
@@ -226,7 +229,7 @@ const TestSelectionPage = () => {
       >
         <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-            <span className="text-2xl sm:text-3xl lg:text-4xl">🎓</span>
+            <span className="text-2xl sm:text-3xl lg:text-4xl">{<AppIcon glyph="🎓" />}</span>
             <div className="flex-1">
               <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-1">
                 Take Teacher's Test
@@ -245,7 +248,7 @@ const TestSelectionPage = () => {
           </div>
           <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-purple-200">
             <p className="text-xs text-gray-600">
-              💡 <span className="font-medium">How it works:</span> Get a class code from your teacher → Join the class → Access tests assigned to that class
+              {<AppIcon glyph="💡" />} <span className="font-medium">How it works:</span> Get a class code from your teacher → Join the class → Access tests assigned to that class
             </p>
           </div>
         </Card>
@@ -287,7 +290,7 @@ const TestSelectionPage = () => {
                 onClick={() => handleSelectTest(type.id)}
               >
                 <div className="text-center">
-                  <div className="text-3xl sm:text-4xl lg:text-5xl mb-2 sm:mb-3">{type.icon}</div>
+                  <div className="text-3xl sm:text-4xl lg:text-5xl mb-2 sm:mb-3"><AppIcon glyph={type.icon} /></div>
                   <h3 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-1 sm:mb-2">
                     {type.name}
                   </h3>
@@ -328,7 +331,7 @@ const TestSelectionPage = () => {
         >
           <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200">
             <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">
-              📚 Select Subject
+              {<AppIcon glyph="📚" />} Select Subject
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 lg:gap-4">
               {subjects.map((subject) => (
@@ -341,7 +344,7 @@ const TestSelectionPage = () => {
                       : 'bg-white border border-gray-200'
                   }`}
                 >
-                  <div className="text-xl sm:text-2xl lg:text-3xl mb-1 sm:mb-2">{subject.icon}</div>
+                  <div className="text-xl sm:text-2xl lg:text-3xl mb-1 sm:mb-2"><AppIcon glyph={subjectIconName(subject.name)} /></div>
                   <p className={`font-bold mb-0.5 sm:mb-1 text-xs sm:text-sm lg:text-base ${selectedSubject === subject.id ? 'text-white' : 'text-primary'}`}>
                     {subject.name}
                   </p>
@@ -364,7 +367,7 @@ const TestSelectionPage = () => {
           <Card className="bg-gradient-to-r from-green-50 to-teal-50 border-2 border-green-200">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
               <h2 className="text-xl sm:text-2xl font-bold text-primary">
-                📖 Select Topics/Chapters
+                {<AppIcon glyph="📖" />} Select Topics/Chapters
               </h2>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={selectAllChapters}>
@@ -433,7 +436,7 @@ const TestSelectionPage = () => {
         >
           <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-200">
             <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">
-              🏢 Select Company
+              {<AppIcon glyph="🏢" />} Select Company
             </h2>
             <p className="text-sm sm:text-base text-gray-600 mb-4">
               Choose a company to practice their previous test questions
@@ -449,7 +452,7 @@ const TestSelectionPage = () => {
                       : 'bg-white border border-gray-200'
                   }`}
                 >
-                  <div className="text-2xl sm:text-3xl mb-2">{company.logo}</div>
+                  <div className="flex h-12 items-center justify-center mb-2"><CompanyBrandMark name={company.name} /></div>
                   <p className={`font-bold mb-1 text-sm sm:text-base ${selectedCompany === company.id ? 'text-white' : 'text-primary'}`}>
                     {company.name}
                   </p>
