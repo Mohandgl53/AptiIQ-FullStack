@@ -1,0 +1,346 @@
+import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/utils/bcrypt.js';
+import { seedLessons } from './seedLessons.js';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log('🌱 Seeding database...');
+
+  // Create admin user
+  const adminPassword = await hashPassword('Admin@123');
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@aptiq.com' },
+    update: {},
+    create: {
+      email: 'admin@aptiq.com',
+      passwordHash: adminPassword,
+      name: 'Admin User',
+      role: 'ADMIN',
+    },
+  });
+  console.log('✅ Admin user created');
+
+  // Create test student
+  const studentPassword = await hashPassword('Student@123');
+  const student = await prisma.user.upsert({
+    where: { email: 'student@test.com' },
+    update: {},
+    create: {
+      email: 'student@test.com',
+      passwordHash: studentPassword,
+      name: 'Test Student',
+      college: 'Test University',
+      role: 'STUDENT',
+    },
+  });
+  console.log('✅ Test student created');
+
+  // Create test teacher
+  const teacherPassword = await hashPassword('Teacher@123');
+  const teacher = await prisma.user.upsert({
+    where: { email: 'teacher@aptiq.com' },
+    update: {},
+    create: {
+      email: 'teacher@aptiq.com',
+      passwordHash: teacherPassword,
+      name: 'Test Teacher',
+      college: 'Test University',
+      role: 'TEACHER',
+    },
+  });
+  console.log('✅ Test teacher created');
+
+  // Create subjects
+  const subjects = await Promise.all([
+    prisma.subject.upsert({
+      where: { id: 'math-001' },
+      update: {},
+      create: {
+        id: 'math-001',
+        name: 'Mathematics',
+        description: 'Quantitative aptitude and mathematical reasoning',
+        icon: '🔢',
+        orderIndex: 1,
+      },
+    }),
+    prisma.subject.upsert({
+      where: { id: 'logic-001' },
+      update: {},
+      create: {
+        id: 'logic-001',
+        name: 'Logical Reasoning',
+        description: 'Analytical and logical thinking',
+        icon: '🧠',
+        orderIndex: 2,
+      },
+    }),
+    prisma.subject.upsert({
+      where: { id: 'verbal-001' },
+      update: {},
+      create: {
+        id: 'verbal-001',
+        name: 'Verbal Ability',
+        description: 'English language and comprehension',
+        icon: '📚',
+        orderIndex: 3,
+      },
+    }),
+  ]);
+  console.log('✅ Subjects created');
+
+  // ── MATHEMATICS CHAPTERS ──────────────────────────────────────────────────
+  await Promise.all([
+    prisma.chapter.upsert({ where: { id: 'math-ch-001' }, update: {}, create: { id: 'math-ch-001', subjectId: 'math-001', name: 'Number Systems', description: 'Types of numbers, LCM, HCF, divisibility rules', orderIndex: 1 } }),
+    prisma.chapter.upsert({ where: { id: 'math-ch-002' }, update: {}, create: { id: 'math-ch-002', subjectId: 'math-001', name: 'Percentages & Profit/Loss', description: 'Percentage calculations, profit, loss, discount', orderIndex: 2 } }),
+    prisma.chapter.upsert({ where: { id: 'math-ch-003' }, update: {}, create: { id: 'math-ch-003', subjectId: 'math-001', name: 'Time, Speed & Distance', description: 'Speed-distance-time problems, trains, boats', orderIndex: 3 } }),
+    prisma.chapter.upsert({ where: { id: 'math-ch-004' }, update: {}, create: { id: 'math-ch-004', subjectId: 'math-001', name: 'Ratio, Proportion & Averages', description: 'Ratios, proportions, mixtures, averages', orderIndex: 4 } }),
+  ]);
+
+  // ── LOGICAL REASONING CHAPTERS ────────────────────────────────────────────
+  await Promise.all([
+    prisma.chapter.upsert({ where: { id: 'logic-ch-001' }, update: {}, create: { id: 'logic-ch-001', subjectId: 'logic-001', name: 'Series & Patterns', description: 'Number series, letter series, pattern recognition', orderIndex: 1 } }),
+    prisma.chapter.upsert({ where: { id: 'logic-ch-002' }, update: {}, create: { id: 'logic-ch-002', subjectId: 'logic-001', name: 'Coding & Decoding', description: 'Letter coding, number coding, substitution', orderIndex: 2 } }),
+    prisma.chapter.upsert({ where: { id: 'logic-ch-003' }, update: {}, create: { id: 'logic-ch-003', subjectId: 'logic-001', name: 'Syllogisms & Statements', description: 'Logical deductions, conclusions, assumptions', orderIndex: 3 } }),
+  ]);
+
+  // ── VERBAL ABILITY CHAPTERS ───────────────────────────────────────────────
+  await Promise.all([
+    prisma.chapter.upsert({ where: { id: 'verbal-ch-001' }, update: {}, create: { id: 'verbal-ch-001', subjectId: 'verbal-001', name: 'Vocabulary', description: 'Synonyms, antonyms, word meanings', orderIndex: 1 } }),
+    prisma.chapter.upsert({ where: { id: 'verbal-ch-002' }, update: {}, create: { id: 'verbal-ch-002', subjectId: 'verbal-001', name: 'Reading Comprehension', description: 'Passage reading, inference, main idea', orderIndex: 2 } }),
+    prisma.chapter.upsert({ where: { id: 'verbal-ch-003' }, update: {}, create: { id: 'verbal-ch-003', subjectId: 'verbal-001', name: 'Grammar & Sentence Correction', description: 'Tenses, subject-verb agreement, error spotting', orderIndex: 3 } }),
+  ]);
+
+  console.log('✅ Chapters created');
+
+  // Lessons are seeded by seedLessons() below
+
+  // Create sample questions
+  const questions = await Promise.all([
+    prisma.question.create({
+      data: {
+        subjectId: 'math-001',
+        chapterId: 'math-ch-001',
+        questionText: 'What is 15% of 200?',
+        optionA: '25',
+        optionB: '30',
+        optionC: '35',
+        optionD: '40',
+        correctAnswer: 'B',
+        difficulty: 'EASY',
+        explanation: '15% of 200 = (15/100) × 200 = 30',
+      },
+    }),
+    prisma.question.create({
+      data: {
+        subjectId: 'math-001',
+        chapterId: 'math-ch-001',
+        questionText: 'If a train travels 120 km in 2 hours, what is its speed?',
+        optionA: '50 km/h',
+        optionB: '60 km/h',
+        optionC: '70 km/h',
+        optionD: '80 km/h',
+        correctAnswer: 'B',
+        difficulty: 'EASY',
+        explanation: 'Speed = Distance/Time = 120/2 = 60 km/h',
+      },
+    }),
+    prisma.question.create({
+      data: {
+        subjectId: 'logic-001',
+        questionText: 'Complete the series: 2, 6, 12, 20, ?',
+        optionA: '28',
+        optionB: '30',
+        optionC: '32',
+        optionD: '34',
+        correctAnswer: 'B',
+        difficulty: 'MEDIUM',
+        explanation: 'Pattern: +4, +6, +8, +10. Next is 20 + 10 = 30',
+      },
+    }),
+    prisma.question.create({
+      data: {
+        subjectId: 'verbal-001',
+        questionText: 'Choose the synonym of "Abundant":',
+        optionA: 'Scarce',
+        optionB: 'Plentiful',
+        optionC: 'Rare',
+        optionD: 'Limited',
+        correctAnswer: 'B',
+        difficulty: 'EASY',
+        explanation: 'Abundant means plentiful or in large quantities',
+      },
+    }),
+    prisma.question.create({
+      data: {
+        subjectId: 'math-001',
+        questionText: 'A shopkeeper marks up goods by 40% and gives a discount of 20%. What is the net profit percentage?',
+        optionA: '10%',
+        optionB: '12%',
+        optionC: '15%',
+        optionD: '20%',
+        correctAnswer: 'B',
+        difficulty: 'HARD',
+        explanation: 'Let CP = 100. MP = 140. SP = 140 × 0.8 = 112. Profit = 12%',
+      },
+    }),
+  ]);
+  console.log('✅ Sample questions created');
+
+  // Create badges
+  await Promise.all([
+    prisma.badge.upsert({
+      where: { id: 'badge-first-test' },
+      update: {},
+      create: { id: 'badge-first-test', name: 'First Steps', description: 'Complete your first test', icon: '🎯', criteriaType: 'FIRST_TEST' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-perfect' },
+      update: {},
+      create: { id: 'badge-perfect', name: 'Perfect Score', description: 'Score 100% on any test', icon: '💯', criteriaType: 'PERFECT_SCORE' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-streak-7' },
+      update: {},
+      create: { id: 'badge-streak-7', name: 'Week Warrior', description: 'Maintain a 7-day activity streak', icon: '🔥', criteriaType: 'STREAK_7' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-streak-30' },
+      update: {},
+      create: { id: 'badge-streak-30', name: 'Monthly Master', description: 'Maintain a 30-day activity streak', icon: '🌟', criteriaType: 'STREAK_30' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-tests-10' },
+      update: {},
+      create: { id: 'badge-tests-10', name: 'Test Taker', description: 'Complete 10 tests', icon: '📝', criteriaType: 'TESTS_10' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-tests-50' },
+      update: {},
+      create: { id: 'badge-tests-50', name: 'Test Champion', description: 'Complete 50 tests', icon: '🏆', criteriaType: 'TESTS_50' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-high-scorer' },
+      update: {},
+      create: { id: 'badge-high-scorer', name: 'High Achiever', description: 'Score 90% or above on any test', icon: '⭐', criteriaType: 'HIGH_SCORER' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-subject-mastery' },
+      update: {},
+      create: { id: 'badge-subject-mastery', name: 'Subject Master', description: 'Complete all lessons in a subject', icon: '📐', criteriaType: 'SUBJECT_MASTERY' },
+    }),
+    prisma.badge.upsert({
+      where: { id: 'badge-fast-learner' },
+      update: {},
+      create: { id: 'badge-fast-learner', name: 'Fast Learner', description: 'Complete 10 lessons', icon: '⚡', criteriaType: 'FAST_LEARNER' },
+    }),
+  ]);
+  console.log('✅ Badges created');
+
+  // Create sample tournaments
+  const now = new Date();
+  await Promise.all([
+    prisma.tournament.upsert({
+      where: { id: 'tournament-001' },
+      update: {},
+      create: {
+        id: 'tournament-001',
+        name: 'National Aptitude Championship 2026',
+        description: 'The biggest aptitude competition in India. Test your skills against thousands of students nationwide.',
+        organizer: 'AptIQ',
+        organizerType: 'COUNTRY',
+        level: 'INTERMEDIATE',
+        status: 'UPCOMING',
+        startDate: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+        endDate: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+        registrationDeadline: new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000),
+        prizePool: '₹50,000',
+        maxParticipants: 10000,
+        duration: 90,
+        questionsCount: 60,
+        tags: ['aptitude', 'national', 'cash-prize'],
+      },
+    }),
+    prisma.tournament.upsert({
+      where: { id: 'tournament-002' },
+      update: {},
+      create: {
+        id: 'tournament-002',
+        name: 'Campus Quant Battle',
+        description: 'Quantitative aptitude showdown for college students. Prove your math skills!',
+        organizer: 'Test University',
+        organizerType: 'COLLEGE',
+        level: 'BEGINNER',
+        status: 'ONGOING',
+        startDate: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
+        endDate: new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000),
+        registrationDeadline: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
+        prizePool: '₹5,000',
+        maxParticipants: 500,
+        duration: 45,
+        questionsCount: 30,
+        tags: ['quantitative', 'college', 'beginner'],
+      },
+    }),
+    prisma.tournament.upsert({
+      where: { id: 'tournament-003' },
+      update: {},
+      create: {
+        id: 'tournament-003',
+        name: 'TCS NQT Practice Series',
+        description: 'Practice for TCS National Qualifier Test with real-pattern questions.',
+        organizer: 'TCS',
+        organizerType: 'COMPANY',
+        level: 'ADVANCED',
+        status: 'UPCOMING',
+        startDate: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000),
+        endDate: new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000),
+        registrationDeadline: new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000),
+        prizePool: 'Job Referral',
+        maxParticipants: 2000,
+        duration: 60,
+        questionsCount: 40,
+        tags: ['TCS', 'placement', 'company'],
+      },
+    }),
+    prisma.tournament.upsert({
+      where: { id: 'tournament-004' },
+      update: {},
+      create: {
+        id: 'tournament-004',
+        name: 'South India Reasoning Cup',
+        description: 'Regional logical reasoning competition for students across South India.',
+        organizer: 'AptIQ Regional',
+        organizerType: 'REGION',
+        level: 'INTERMEDIATE',
+        status: 'COMPLETED',
+        startDate: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
+        endDate: new Date(now.getTime() - 23 * 24 * 60 * 60 * 1000),
+        registrationDeadline: new Date(now.getTime() - 32 * 24 * 60 * 60 * 1000),
+        prizePool: '₹10,000',
+        maxParticipants: 3000,
+        duration: 60,
+        questionsCount: 45,
+        tags: ['reasoning', 'regional', 'completed'],
+      },
+    }),
+  ]);
+  console.log('✅ Sample tournaments created');
+
+  // Seed lessons for all chapters
+  await seedLessons();
+
+  console.log('🎉 Seeding completed!');
+  console.log('\n📝 Test Credentials:');
+  console.log('Admin: admin@aptiq.com / Admin@123');
+  console.log('Student: student@test.com / Student@123');
+}
+
+main()
+  .catch((e) => {
+    console.error('❌ Seeding failed:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

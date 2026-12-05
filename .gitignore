@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output and coverage
+**/dist/
+**/dist-ssr/
+**/coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and runtime data
+*.log
+backend/uploads/
+
+# Local tooling
+.vscode/
+.idea/
+.vercel/
+.DS_Store
+
+# Preserved metadata from the former standalone frontend repository
+Frontend Apti!Q/.git-frontend-history/
+
+# Local assistant notes and historical working documents
+.kiro/
+/PROJECT_TRACKER.md
+/SESSION_14_SUMMARY.md
+/SOCKET_IO_IMPLEMENTATION.md
+/Frontend Apti!Q/ARCHITECTURE.md
+/Frontend Apti!Q/TEST_CREDENTIALS.md
+.playwright-mcp/
