@@ -135,7 +135,7 @@ const LessonDetailPage = () => {
             </Card>
           )}
 
-          <NotebookPage showLines={true} showMargin={true}>
+          <NotebookPage showLines={false} showMargin={false}>
             <div className="mb-6">
               <div className="flex flex-wrap items-center gap-2 lg:gap-3 mb-3">
                 <Badge variant="default">Lesson {lesson?.order}</Badge>
@@ -143,11 +143,11 @@ const LessonDetailPage = () => {
                   <span>{<AppIcon glyph="⏱️" />}</span> {lesson?.duration} minutes
                 </span>
               </div>
-              <h1 className="text-2xl lg:text-4xl font-bold text-primary font-handwriting mb-2">{lesson?.name}</h1>
-              <div className="h-1 w-16 lg:w-24 bg-secondary rounded-full"></div>
+              <h1 className="mb-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">{lesson?.name}</h1>
+              <p className="text-sm text-slate-500">Work through each page at your pace. Use the page controls to move through the concepts and examples.</p>
             </div>
             
-            <div className="prose prose-sm lg:prose-lg max-w-none text-gray-800">
+            <div className="max-w-none text-gray-800">
               {lesson?.content?.trim() ? (
                 <LessonContent content={lesson.content} title={lesson.name} />
               ) : (

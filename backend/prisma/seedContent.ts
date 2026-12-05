@@ -62,6 +62,14 @@ const prisma = new PrismaClient();
 async function main() {
   const contentUrl = new URL('./curriculumContent.json', import.meta.url);
   const content = JSON.parse(await readFile(fileURLToPath(contentUrl), 'utf8')) as CurriculumContent;
+  const enrichmentUrl = new URL('./lessonEnrichment.json', import.meta.url);
+  const enrichments = JSON.parse(await readFile(fileURLToPath(enrichmentUrl), 'utf8')) as Record<string, string>;
+
+  const lessonIds = new Set(content.lessons.map((lesson) => lesson.id));
+  const orphanedEnrichments = Object.keys(enrichments).filter((lessonId) => !lessonIds.has(lessonId));
+  if (orphanedEnrichments.length) {
+    throw new Error(`Lesson enrichment references unknown lessons: ${orphanedEnrichments.join(', ')}`);
+  }
 
   for (const subject of content.subjects) {
     const { id, ...data } = subject;
@@ -75,7 +83,11 @@ async function main() {
 
   for (const lesson of content.lessons) {
     const { id, ...data } = lesson;
-    await prisma.lesson.upsert({ where: { id }, update: data, create: lesson });
+    const enrichedLesson = {
+      ...lesson,
+      content: [lesson.content.trim(), enrichments[id]?.trim()].filter(Boolean).join('\n\n'),
+    };
+    await prisma.lesson.upsert({ where: { id }, update: { ...data, content: enrichedLesson.content }, create: enrichedLesson });
   }
 
   for (const question of content.questions) {
@@ -88,7 +100,7 @@ async function main() {
     await prisma.badge.upsert({ where: { id }, update: data, create: badge });
   }
 
-  console.log(`Seeded ${content.subjects.length} subjects, ${content.chapters.length} chapters, ${content.lessons.length} lessons, ${content.questions.length} questions, and ${content.badges.length} badges.`);
+  console.log(`Seeded ${content.subjects.length} subjects, ${content.chapters.length} chapters, ${content.lessons.length} lessons (${Object.keys(enrichments).length} enriched), ${content.questions.length} questions, and ${content.badges.length} badges.`);
 }
 
 main()
