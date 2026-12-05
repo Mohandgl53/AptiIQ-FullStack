@@ -15,7 +15,7 @@ const queryClient = new QueryClient({
 
 // This is a public OAuth client ID. Keep the environment override for local/deployment
 // configuration, and use the configured AptiIQ client when the variable is absent.
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '552444299216-t20los9s0bpv60r1rij91nlhq099uos8.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '39958651455-ofmu8mnsjq71mhuj3eb695ajq3v7lma.apps.googleusercontent.com';
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
