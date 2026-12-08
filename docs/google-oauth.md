@@ -15,7 +15,7 @@ AptiIQ supports Google Identity Services on the login and registration pages. Th
 5. Application type: **Web application**.
 6. Authorized JavaScript origins:
    - `http://localhost:5173`
-   - your production frontend origin, for example `https://aptiq.vercel.app`
+   - your production frontend origin, for example `https://aptiiq.vercel.app`
 7. Authorized redirect URIs: the same origins (Google Identity Services uses popups, so no separate callback path is required).
 8. Copy the **Client ID** (it looks like `1234567890-abc123.apps.googleusercontent.com`).
 

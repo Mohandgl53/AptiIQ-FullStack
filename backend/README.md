@@ -148,13 +148,13 @@ Files are validated by MIME type, extension, and file signature before being acc
 ## Docker
 
 ```bash
-docker build -t aptiq-api .
-docker run --env-file .env -p 3000:3000 -v "$PWD/uploads:/app/uploads" aptiq-api
+docker build -t aptiiq-api .
+docker run --env-file .env -p 3000:3000 -v "$PWD/uploads:/app/uploads" aptiiq-api
 ```
 
 ## Security notes
 
 - The seed script refuses to run with `NODE_ENV=production`.
 - Production requires long JWT secrets, an explicit CORS origin list, an absolute upload directory, and SMTP settings for password resets.
-- Password-reset links are printed to the console only in development; production sends them over SMTP and never logs the token.
+- Password-reset links are printed to the console only in development; production requires SMTP for delivery and never logs the token. Without SMTP, the public response stays generic and a warning is logged.
 - Never commit `.env` files or real credentials.

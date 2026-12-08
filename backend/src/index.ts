@@ -9,6 +9,7 @@ import routes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { generalLimiter } from './middleware/rateLimiter.js';
 import { logger } from './config/logger.js';
+import { isEmailConfigured } from './config/mailer.js';
 import { UPLOADS_DIR_PATH } from './config/upload.js';
 import { verifyAccessToken, type TokenPayload } from './utils/jwt.js';
 
@@ -38,6 +39,9 @@ if (isProduction) {
   if (!process.env.JWT_ACCESS_SECRET || process.env.JWT_ACCESS_SECRET.length < 32
     || !process.env.JWT_REFRESH_SECRET || process.env.JWT_REFRESH_SECRET.length < 32) {
     throw new Error('Production JWT secrets must each contain at least 32 characters.');
+  }
+  if (!isEmailConfigured()) {
+    logger.warn('SMTP is not configured; password-reset emails will not be delivered.');
   }
 }
 const checkOrigin = (origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) => {

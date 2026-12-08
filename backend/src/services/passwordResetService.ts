@@ -35,8 +35,9 @@ export class PasswordResetService {
     if (isEmailConfigured()) {
       await sendPasswordResetEmail(email, resetUrl);
     } else if (process.env.NODE_ENV === 'production') {
-      // Never print a live reset token in production logs.
-      throw new Error('Password reset email delivery is not configured');
+      // Never print a live reset token in production logs. Keep the public
+      // response generic, but make the misconfiguration visible to operators.
+      logger.error('Password reset email delivery is not configured', { email });
     } else {
       logger.info('Password reset link (development only)', { email, resetUrl });
       console.log('\n🔑 PASSWORD RESET LINK (dev mode):');

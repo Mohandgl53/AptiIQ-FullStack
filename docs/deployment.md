@@ -6,15 +6,15 @@ AptiIQ has two deployable parts: a static frontend and a long-running API with P
 
 The repository includes `render.yaml`, which defines:
 
-- `aptiq-api` — Docker web service for `backend/`
-- `aptiq-postgres` — managed PostgreSQL database
+- `aptiiq-api` — Docker web service for `backend/`
+- `aptiiq-postgres` — managed PostgreSQL database
 
 Steps:
 
 1. Push the repository to GitHub.
 2. In Render, choose **New → Blueprint** and select this repository.
 3. Set the required environment variables:
-   - `CORS_ORIGIN` — the deployed frontend origin, for example `https://aptiq.vercel.app` (comma-separated for multiple origins)
+   - `CORS_ORIGIN` — the deployed frontend origin, for example `https://aptiiq.vercel.app` (comma-separated for multiple origins)
    - `FRONTEND_URL` — the same origin, used to build password-reset links
    - `GOOGLE_CLIENT_ID` — optional, enables Google sign-in
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` — required in production so password-reset emails can be delivered
@@ -24,6 +24,7 @@ Steps:
 
 ### Important production notes
 
+- If you already have Render services created from an earlier version of the blueprint, add `FRONTEND_URL` and the `SMTP_*` variables in the existing service's **Environment** tab; the blueprint keeps the original service names so those resources are not replaced.
 - The blueprint's free plan is intended for demos. Free PostgreSQL instances expire and free web instances have ephemeral disks and cold starts. For production, use a paid web service, a persistent disk mounted at `UPLOADS_DIR`, and a managed database.
 - Render terminates TLS at its proxy. Keep `TRUST_PROXY_HOPS=1` so rate limiting and `req.ip` behave correctly.
 - Set `NODE_ENV=production`. Startup fails when required secrets, `CORS_ORIGIN`, or `UPLOADS_DIR` are missing or unsafe.
@@ -42,6 +43,8 @@ Any container host works. Build `backend/Dockerfile`, provide the variables list
    - `VITE_API_URL` — `https://<api-host>/api`
    - `VITE_GOOGLE_CLIENT_ID` — optional
 5. Deploy. `frontend/vercel.json` rewrites all routes to `index.html` for client-side routing.
+
+> If the Vercel project was imported before the `Frontend Apti!Q/` → `frontend/` folder rename, update **Settings → Build & Deploy → Root Directory** to `frontend`, otherwise future builds will fail.
 
 The same `dist/` output works on Netlify, Cloudflare Pages, GitHub Pages, or any static CDN. Configure an SPA fallback so unknown routes serve `index.html`.
 
