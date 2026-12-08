@@ -17,8 +17,8 @@ export class ProfileController {
   async updateProfile(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const userId = req.user!.userId;
-      const { name, college, linkedinUrl, timezone } = req.body;
-      const profile = await profileService.updateProfile(userId, { name, college, linkedinUrl, timezone });
+      const { name, college, linkedinUrl, timezone, profilePictureUrl } = req.body;
+      const profile = await profileService.updateProfile(userId, { name, college, linkedinUrl, timezone, profilePictureUrl });
       res.json(successResponse(profile, 'Profile updated successfully'));
     } catch (error) {
       next(error);

@@ -1,260 +1,157 @@
-# AptIQ Backend API
+# AptiIQ Backend API
 
-Production-grade backend for the AptIQ aptitude learning platform built with Node.js, Express, TypeScript, PostgreSQL, and Redis.
+Express + TypeScript API for the AptiIQ aptitude learning platform, backed by PostgreSQL through Prisma and using Redis for caching when available.
 
-## 🚀 Features
+## Features
 
-- **Authentication**: JWT with refresh tokens, account lockout protection
-- **Test Engine**: Real-time test taking with anti-cheat mechanisms
-- **Learning System**: Subjects, chapters, lessons with progress tracking
-- **Security**: Helmet, CORS, rate limiting, password strength validation
-- **Database**: PostgreSQL with Prisma ORM
-- **Caching**: Redis for sessions and leaderboards
-- **Logging**: Winston for structured logging
-- **Validation**: Zod schemas for request validation
+- JWT authentication with refresh tokens, account lockout, and optional Google sign-in
+- Role-based access for students, teachers, and administrators
+- Test engine with timed sessions, answer persistence, grading, and anti-cheat events
+- Learning content, class management, materials, analytics, leaderboards, and tournaments
+- Zod request validation, Helmet headers, CORS allow-listing, and rate limiting
+- Socket.IO notifications and live leaderboard updates
+- Validated file uploads with signature checks and safe storage paths
 
-## 📋 Prerequisites
+## Prerequisites
 
-- Node.js 18+
+- Node.js 20+
 - PostgreSQL 15+
-- Redis 7+
-- Docker & Docker Compose (optional)
+- Redis 7 (optional; caching is disabled when Redis is unreachable)
+- Docker and Docker Compose for the local database services
 
-## 🛠️ Installation
-
-### Option 1: Docker (Recommended)
+## Setup
 
 ```bash
-# Start PostgreSQL and Redis
-docker-compose up -d
+# 1. Start PostgreSQL and Redis
+docker compose up -d
 
-# Install dependencies
+# 2. Install dependencies
 npm install
 
-# Copy environment file
-cp .env.example .env
+# 3. Configure the environment
+cp .env.example .env      # Windows: copy .env.example .env
 
-# Generate Prisma client
-npm run prisma:generate
+# 4. Prepare the database
+npx prisma generate
+npx prisma migrate dev
+npm run prisma:seed       # development only; refuses to run in production
 
-# Run migrations
-npm run prisma:migrate
-
-# Seed database
-npm run prisma:seed
-
-# Start development server
+# 5. Start the API
 npm run dev
 ```
 
-### Option 2: Local Setup
+The API listens on `http://localhost:3000` by default. Verify it with `GET /api/health`.
 
-```bash
-# Install PostgreSQL and Redis locally
+## Environment variables
 
-# Install dependencies
-npm install
+Copy `.env.example` and fill in the values. Production startup validates the critical ones.
 
-# Configure .env with your database credentials
-cp .env.example .env
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | - | Required. PostgreSQL connection string. |
+| `JWT_ACCESS_SECRET` | - | Required. Minimum 32 characters in production. |
+| `JWT_REFRESH_SECRET` | - | Required. Minimum 32 characters in production. |
+| `CORS_ORIGIN` | - | Required in production. Exact, comma-separated frontend origins. |
+| `UPLOADS_DIR` | `./uploads` | Must be an absolute path to persistent storage in production. |
+| `TRUST_PROXY_HOPS` | `0` | Set to the number of reverse proxies in front of the API. |
+| `PORT` | `3000` | HTTP port. |
+| `NODE_ENV` | `development` | Set to `production` on deployed environments. |
+| `REDIS_HOST` | `localhost` | Redis host. Caching is optional. |
+| `REDIS_PORT` | `6379` | Redis port. |
+| `REDIS_PASSWORD` | - | Redis password, if any. |
+| `GOOGLE_CLIENT_ID` | - | Enables Google sign-in and ID-token verification. |
+| `RATE_LIMIT_WINDOW_MS` | `900000` | Rate-limit window. |
+| `RATE_LIMIT_MAX_REQUESTS` | `1000` | Requests allowed per window. |
+| `MAX_FAILED_ATTEMPTS` | `5` | Failed logins before lockout. |
+| `LOCKOUT_DURATION_MINUTES` | `30` | Lockout duration. |
+| `LOG_LEVEL` | `info` | Winston log level. |
+| `SEED_ADMIN_PASSWORD`, `SEED_STUDENT_PASSWORD`, `SEED_TEACHER_PASSWORD` | generated | Optional passwords for the development seed script. |
 
-# Generate Prisma client
-npm run prisma:generate
+Generate secrets with:
 
-# Run migrations
-npm run prisma:migrate
-
-# Seed database
-npm run prisma:seed
-
-# Start development server
-npm run dev
-```
-
-## 🔧 Environment Variables
-
-Create a `.env` file:
-
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/aptiq?schema=public"
-JWT_ACCESS_SECRET="your-secret-here"
-JWT_REFRESH_SECRET="your-refresh-secret-here"
-REDIS_HOST="localhost"
-REDIS_PORT="6379"
-PORT="3000"
-NODE_ENV="development"
-CORS_ORIGIN="http://localhost:5173,http://127.0.0.1:5173"
-UPLOADS_DIR="./uploads"
-```
-
-`CORS_ORIGIN` accepts a comma-separated list of exact frontend origins. In production, set it to the deployed frontend origin(s). Configure `UPLOADS_DIR` to a persistent mounted volume; uploaded files are stored on disk and are not durable on hosts with ephemeral filesystems.
-
-Generate secure secrets:
 ```bash
 openssl rand -base64 32
 ```
 
-## 📚 API Endpoints
+## API overview
 
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login
-- `POST /api/auth/refresh` - Refresh access token
-- `POST /api/auth/logout` - Logout
+All routes are prefixed with `/api`.
 
-### Tests
-- `POST /api/tests/start` - Start a new test
-- `GET /api/tests/:testId` - Get test details
-- `POST /api/tests/:testId/answer` - Save answer
-- `POST /api/tests/:testId/submit` - Submit test
-- `POST /api/tests/:testId/violation` - Record violation
-- `GET /api/tests/user/history` - Get user test history
+- `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/google`
+- `POST /auth/forgot-password`, `/auth/reset-password`
+- `GET|POST /tests/*` - start, load, answer, submit, and review tests
+- `GET|POST /learning/*` - subjects, chapters, lessons, and progress
+- `/teacher/*` - classes, tests, materials, submissions, and analytics
+- `/student/*` - classes, assignments, materials, and results
+- `/profile/*` - profile, password, statistics, and test history
+- `/leaderboard/*`, `/analytics/*`, `/admin/*`, `/notifications/*`, `/tournaments/*`
+- `POST /upload` - validated file upload (authenticated)
+- `GET /health` - database health check
 
-### Learning
-- `GET /api/learning/subjects` - Get all subjects
-- `GET /api/learning/subjects/:subjectId/chapters` - Get chapters
-- `GET /api/learning/chapters/:chapterId/lessons` - Get lessons
-- `GET /api/learning/lessons/:lessonId` - Get lesson details
-- `POST /api/learning/lessons/:lessonId/complete` - Mark lesson complete
-- `GET /api/learning/progress` - Get user progress
+## Scripts
 
-### Health
-- `GET /api/health` - Health check
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start with hot reload. |
+| `npm run build` | Compile to `dist/`. |
+| `npm start` | Run the compiled server. |
+| `npm run prisma:generate` | Generate the Prisma client. |
+| `npm run prisma:migrate` | Create and apply a development migration. |
+| `npm run prisma:seed` | Seed demo data (development only). |
+| `npm run prisma:seed-content` | Seed curriculum content. |
+| `npm run prisma:seed-lessons` | Seed lesson content. |
+| `npm run prisma:studio` | Open Prisma Studio. |
 
-## 🧪 Testing
-
-```bash
-# Run tests (when implemented)
-npm test
-```
-
-## 📦 Scripts
-
-- `npm run dev` - Start development server with hot reload
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run prisma:generate` - Generate Prisma client
-- `npm run prisma:migrate` - Run database migrations
-- `npm run prisma:studio` - Open Prisma Studio
-- `npm run prisma:seed` - Seed database
-
-## 🏗️ Project Structure
+## Project structure
 
 ```
 backend/
-├── src/
-│   ├── config/          # Database, Redis, Logger
-│   ├── controllers/     # Request handlers
-│   ├── services/        # Business logic
-│   ├── repositories/    # Data access layer
-│   ├── middleware/      # Auth, validation, error handling
-│   ├── routes/          # API routes
-│   ├── utils/           # Utilities (JWT, bcrypt, errors)
-│   └── index.ts         # App entry point
 ├── prisma/
-│   ├── schema.prisma    # Database schema
-│   └── seed.ts          # Seed data
-├── logs/                # Log files
-├── docker-compose.yml   # Docker services
-├── Dockerfile           # Docker image
-└── package.json
+│   ├── migrations/          committed SQL migrations
+│   ├── schema.prisma        data model
+│   └── seed*.ts             development seed scripts
+├── src/
+│   ├── config/              database, Redis, logging, uploads
+│   ├── controllers/         HTTP handlers
+│   ├── services/            business logic
+│   ├── repositories/        data access
+│   ├── middleware/          auth, validation, errors, rate limiting
+│   ├── routes/              API routes
+│   ├── utils/               JWT, bcryptjs, responses, errors
+│   └── index.ts             server entry point
+├── Dockerfile
+└── docker-compose.yml
 ```
 
-## 🔐 Security Features
+## Database changes
 
-- JWT access tokens (15min expiry)
-- Refresh tokens (7 day expiry)
-- Password strength validation
-- Account lockout after 5 failed attempts
-- Rate limiting on all endpoints
-- Helmet security headers
-- CORS configuration
-- Request logging
-
-## 📊 Database Schema
-
-- Users (with authentication)
-- Subjects, Chapters, Lessons
-- Questions (with difficulty levels)
-- Tests (with anti-cheat tracking)
-- Test Answers
-- Violations
-- Lesson Progress
-- Badges & User Badges
-- Refresh Tokens
-
-## 🚀 Deployment
-
-### Build for production
+Commit every migration with its `schema.prisma` change:
 
 ```bash
-npm run build
+npx prisma migrate dev --name describe_change
 ```
 
-### Run production server
+In production, apply committed migrations only:
 
 ```bash
-npm start
+npx prisma migrate deploy
 ```
 
-### Docker deployment
+Do not use `prisma migrate reset` against a shared or production database.
+
+## Uploads
+
+Files are validated by MIME type, extension, and file signature before being accepted. Store them on a persistent volume in production; hosted platforms with ephemeral disks lose uploads on restart.
+
+## Docker
 
 ```bash
-docker build -t aptiq-backend .
-docker run -p 3000:3000 --env-file .env aptiq-backend
+docker build -t aptiiq-api .
+docker run --env-file .env -p 3000:3000 -v "$PWD/uploads:/app/uploads" aptiiq-api
 ```
 
-## 📝 Test Credentials
+## Security notes
 
-After seeding:
-- Admin: `admin@aptiq.com` / `Admin@123`
-- Student: `student@test.com` / `Student@123`
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Open a pull request
-
-## 📄 License
-
-This project is for educational purposes.
-
-## 🐛 Troubleshooting
-
-### Database connection issues
-```bash
-# Check PostgreSQL is running
-docker ps
-
-# View logs
-docker logs aptiq-postgres
-```
-
-### Redis connection issues
-```bash
-# Check Redis is running
-docker ps
-
-# Test connection
-redis-cli ping
-```
-
-### Migration issues
-```bash
-# Reset database (WARNING: deletes all data)
-npx prisma migrate reset
-
-# Re-run migrations
-npm run prisma:migrate
-```
-
-## 📧 Support
-
-For issues and questions, please open an issue on GitHub.
-
----
-
-Built with ❤️ using Node.js + TypeScript + PostgreSQL + Redis
+- The seed script refuses to run with `NODE_ENV=production`.
+- Production requires long JWT secrets, an explicit CORS origin list, and an absolute upload directory.
+- Never commit `.env` files or real credentials.

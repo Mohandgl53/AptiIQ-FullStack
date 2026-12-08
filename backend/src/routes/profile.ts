@@ -13,6 +13,7 @@ const updateProfileSchema = z.object({
   college: z.string().optional().nullable(),
   linkedinUrl: z.string().url().optional().nullable().or(z.literal('')),
   timezone: z.string().optional(),
+  profilePictureUrl: z.string().url().nullable().optional(),
 });
 
 const changePasswordSchema = z.object({

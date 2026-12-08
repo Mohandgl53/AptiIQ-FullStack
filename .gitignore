@@ -1,34 +1,46 @@
 # Dependencies
 node_modules/
 
-# Build output and coverage
-**/dist/
-**/dist-ssr/
-**/coverage/
+# Build output and TypeScript caches
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+
+# Test output and coverage
+coverage/
+.nyc_output/
 
 # Local environment and secrets
 .env
 .env.*
 !.env.example
+!.env.*.example
 
 # Logs and runtime data
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 backend/uploads/
 
-# Local tooling
+# Local tooling and editor files
 .vscode/
 .idea/
 .vercel/
 .DS_Store
+Thumbs.db
+*.swp
+*.swo
 
-# Preserved metadata from the former standalone frontend repository
-Frontend Apti!Q/.git-frontend-history/
-
-# Local assistant notes and historical working documents
+# Local assistant notes, scratch documents, and preserved history
 .kiro/
-/PROJECT_TRACKER.md
-/SESSION_14_SUMMARY.md
-/SOCKET_IO_IMPLEMENTATION.md
-/Frontend Apti!Q/ARCHITECTURE.md
-/Frontend Apti!Q/TEST_CREDENTIALS.md
 .playwright-mcp/
+PROJECT_TRACKER.md
+SESSION_*.md
+SOCKET_IO_IMPLEMENTATION.md
+frontend/.git-frontend-history/
+frontend/ARCHITECTURE.md
+frontend/TEST_CREDENTIALS.md

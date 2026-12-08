@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { randomBytes } from 'node:crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/utils/bcrypt.js';
 import { seedLessons } from './seedLessons.js';
@@ -9,11 +10,17 @@ if (process.env.NODE_ENV === 'production') {
 
 const prisma = new PrismaClient();
 
+// Prefer the operator-provided passwords; otherwise generate random ones so no
+// shared demo credentials are baked into the repository.
+const adminPasswordPlain = process.env.SEED_ADMIN_PASSWORD || randomBytes(12).toString('base64url');
+const studentPasswordPlain = process.env.SEED_STUDENT_PASSWORD || randomBytes(12).toString('base64url');
+const teacherPasswordPlain = process.env.SEED_TEACHER_PASSWORD || randomBytes(12).toString('base64url');
+
 async function main() {
   console.log('🌱 Seeding database...');
 
   // Create admin user
-  const adminPassword = await hashPassword('Admin@123');
+  const adminPassword = await hashPassword(adminPasswordPlain);
   const admin = await prisma.user.upsert({
     where: { email: 'admin@aptiq.com' },
     update: {},
@@ -27,7 +34,7 @@ async function main() {
   console.log('✅ Admin user created');
 
   // Create test student
-  const studentPassword = await hashPassword('Student@123');
+  const studentPassword = await hashPassword(studentPasswordPlain);
   const student = await prisma.user.upsert({
     where: { email: 'student@test.com' },
     update: {},
@@ -42,7 +49,7 @@ async function main() {
   console.log('✅ Test student created');
 
   // Create test teacher
-  const teacherPassword = await hashPassword('Teacher@123');
+  const teacherPassword = await hashPassword(teacherPasswordPlain);
   const teacher = await prisma.user.upsert({
     where: { email: 'teacher@aptiq.com' },
     update: {},
@@ -268,7 +275,7 @@ async function main() {
         id: 'tournament-001',
         name: 'National Aptitude Championship 2026',
         description: 'The biggest aptitude competition in India. Test your skills against thousands of students nationwide.',
-        organizer: 'AptIQ',
+        organizer: 'AptiIQ',
         organizerType: 'COUNTRY',
         level: 'INTERMEDIATE',
         status: 'UPCOMING',
@@ -331,7 +338,7 @@ async function main() {
         id: 'tournament-004',
         name: 'South India Reasoning Cup',
         description: 'Regional logical reasoning competition for students across South India.',
-        organizer: 'AptIQ Regional',
+        organizer: 'AptiIQ Regional',
         organizerType: 'REGION',
         level: 'INTERMEDIATE',
         status: 'COMPLETED',
@@ -352,9 +359,11 @@ async function main() {
   await seedLessons();
 
   console.log('🎉 Seeding completed!');
-  console.log('\n📝 Test Credentials:');
-  console.log('Admin: admin@aptiq.com / Admin@123');
-  console.log('Student: student@test.com / Student@123');
+  console.log('\n📝 Development demo accounts (do not use in production):');
+  console.log(`Admin: admin@aptiq.com / ${adminPasswordPlain}`);
+  console.log(`Student: student@test.com / ${studentPasswordPlain}`);
+  console.log(`Teacher: teacher@aptiq.com / ${teacherPasswordPlain}`);
+  console.log('Set SEED_ADMIN_PASSWORD, SEED_STUDENT_PASSWORD, and SEED_TEACHER_PASSWORD to choose your own.');
 }
 
 main()

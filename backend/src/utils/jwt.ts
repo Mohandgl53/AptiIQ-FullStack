@@ -1,8 +1,21 @@
 import jwt from 'jsonwebtoken';
 import { randomBytes } from 'crypto';
 
-const ACCESS_TOKEN_SECRET = process.env.JWT_ACCESS_SECRET || 'dev-access-secret';
-const REFRESH_TOKEN_SECRET = process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret';
+const isProduction = process.env.NODE_ENV === 'production';
+
+function resolveSecret(name: string, developmentFallback: string): string {
+  const value = process.env[name];
+  if (isProduction) {
+    if (!value || value.length < 32) {
+      throw new Error(`${name} must be set to at least 32 characters in production.`);
+    }
+    return value;
+  }
+  return value || developmentFallback;
+}
+
+const ACCESS_TOKEN_SECRET = resolveSecret('JWT_ACCESS_SECRET', 'dev-access-secret');
+const REFRESH_TOKEN_SECRET = resolveSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret');
 const ACCESS_TOKEN_EXPIRY = '15m';
 const REFRESH_TOKEN_EXPIRY = '7d';
 

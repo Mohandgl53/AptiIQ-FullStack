@@ -1,0 +1,54 @@
+# Deployment
+
+AptiIQ has two deployable parts: a static frontend and a long-running API with PostgreSQL. Redis is optional but recommended for caching in production.
+
+## 1. Deploy the API (Render)
+
+The repository includes `render.yaml`, which defines:
+
+- `aptiiq-api` — Docker web service for `backend/`
+- `aptiiq-postgres` — managed PostgreSQL database
+
+Steps:
+
+1. Push the repository to GitHub.
+2. In Render, choose **New → Blueprint** and select this repository.
+3. Set the required environment variables:
+   - `CORS_ORIGIN` — the deployed frontend origin, for example `https://aptiiq.vercel.app` (comma-separated for multiple origins)
+   - `GOOGLE_CLIENT_ID` — optional, enables Google sign-in
+   - `UPLOADS_DIR` — absolute persistent storage path (defaults to `/tmp/aptiq-uploads` in the blueprint)
+4. Deploy. The container runs `npx prisma migrate deploy` before starting the API.
+5. Confirm `https://<api-host>/api/health` returns `"status": "ok"`.
+
+### Important production notes
+
+- The blueprint's free plan is intended for demos. Free PostgreSQL instances expire and free web instances have ephemeral disks and cold starts. For production, use a paid web service, a persistent disk mounted at `UPLOADS_DIR`, and a managed database.
+- Render terminates TLS at its proxy. Keep `TRUST_PROXY_HOPS=1` so rate limiting and `req.ip` behave correctly.
+- Set `NODE_ENV=production`. Startup fails when required secrets, `CORS_ORIGIN`, or `UPLOADS_DIR` are missing or unsafe.
+- Generate new `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values (32+ characters) instead of reusing development secrets.
+
+### Other hosts
+
+Any container host works. Build `backend/Dockerfile`, provide the variables listed in [`../backend/README.md`](../backend/README.md), apply migrations with `npx prisma migrate deploy`, and mount persistent storage for uploads.
+
+## 2. Deploy the frontend (Vercel)
+
+1. Import the repository in Vercel.
+2. Set the project root to `frontend`.
+3. Framework preset: **Vite** (build `npm run build`, output `dist`).
+4. Add environment variables:
+   - `VITE_API_URL` — `https://<api-host>/api`
+   - `VITE_GOOGLE_CLIENT_ID` — optional
+5. Deploy. `frontend/vercel.json` rewrites all routes to `index.html` for client-side routing.
+
+The same `dist/` output works on Netlify, Cloudflare Pages, GitHub Pages, or any static CDN. Configure an SPA fallback so unknown routes serve `index.html`.
+
+## 3. Post-deployment checklist
+
+- [ ] `GET /api/health` reports the database as healthy.
+- [ ] `CORS_ORIGIN` exactly matches the production frontend origin.
+- [ ] Auth flows work: register, login, refresh, logout, and (if enabled) Google sign-in.
+- [ ] Uploads succeed and persist across a restart.
+- [ ] Frontend deep links resolve instead of returning 404.
+- [ ] Secrets exist only in the host's environment settings.
+- [ ] The demo seed script has not been run against the production database.

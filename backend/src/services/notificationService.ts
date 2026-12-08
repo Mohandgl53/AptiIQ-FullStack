@@ -115,7 +115,7 @@ export class NotificationService {
         });
       }
       notifications.push({
-        userId, title: 'Welcome to AptIQ',
+        userId, title: 'Welcome to AptiIQ',
         message: 'Create your first class and start teaching!',
         type: 'INFO', icon: '👋', read: true,
         createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
@@ -153,7 +153,7 @@ export class NotificationService {
         });
       }
       notifications.push({
-        userId, title: 'Welcome to AptIQ',
+        userId, title: 'Welcome to AptiIQ',
         message: 'Start learning and take your first test to earn badges!',
         type: 'INFO', icon: '👋', read: true,
         createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
