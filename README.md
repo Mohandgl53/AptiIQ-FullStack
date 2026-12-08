@@ -91,6 +91,8 @@ Open `http://localhost:5173`. `VITE_API_URL` must point at the API and end with 
 | `JWT_ACCESS_SECRET` | Yes | Access-token signing secret. Production requires 32+ characters. |
 | `JWT_REFRESH_SECRET` | Yes | Refresh-token secret. Production requires 32+ characters. |
 | `CORS_ORIGIN` | Production | Comma-separated list of exact allowed frontend origins. |
+| `FRONTEND_URL` | No | Origin used to build password-reset links (default `http://localhost:5173`). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Production | SMTP settings for password-reset emails. |
 | `UPLOADS_DIR` | Production | Absolute path to persistent upload storage. Defaults to `./uploads`. |
 | `TRUST_PROXY_HOPS` | No | Number of trusted reverse proxies (default `0`; use `1` on Render). |
 | `PORT` | No | HTTP port (default `3000`). |
@@ -151,10 +153,11 @@ See [docs/deployment.md](docs/deployment.md) for a step-by-step walkthrough and 
 
 ## Security
 
-- Report vulnerabilities privately by email instead of opening a public issue.
+- Report vulnerabilities privately through GitHub security advisories instead of opening a public issue.
 - Keep secrets in environment variables, never in source control.
 - Production startup fails fast when required secrets, `CORS_ORIGIN`, or `UPLOADS_DIR` are missing or unsafe.
-- Run the demo seed script only in development; it creates accounts with known passwords.
+- Password-reset links are printed only in development; production requires SMTP and never logs reset tokens.
+- Run the demo seed script only in development; it creates demo accounts whose passwords are printed once.
 
 ## License
 

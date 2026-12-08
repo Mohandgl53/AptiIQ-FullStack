@@ -2,6 +2,7 @@ import { prisma } from '../config/database.js';
 import { hashPassword, validatePasswordStrength } from '../utils/bcrypt.js';
 import { ValidationError, NotFoundError } from '../utils/errors.js';
 import { logger } from '../config/logger.js';
+import { isEmailConfigured, sendPasswordResetEmail } from '../config/mailer.js';
 import crypto from 'crypto';
 
 export class PasswordResetService {
@@ -26,12 +27,22 @@ export class PasswordResetService {
       data: { userId: user.id, token, expiresAt },
     });
 
-    // In production: send email. For dev: log to console.
-    const resetUrl = `http://localhost:5173/reset-password?token=${token}`;
-    logger.info('PASSWORD RESET TOKEN (dev only)', { email, resetUrl, token });
-    console.log('\n🔑 PASSWORD RESET LINK (dev mode):');
-    console.log(`   Email: ${email}`);
-    console.log(`   URL: ${resetUrl}\n`);
+    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+    const resetTarget = new URL('/reset-password', frontendUrl);
+    resetTarget.searchParams.set('token', token);
+    const resetUrl = resetTarget.toString();
+
+    if (isEmailConfigured()) {
+      await sendPasswordResetEmail(email, resetUrl);
+    } else if (process.env.NODE_ENV === 'production') {
+      // Never print a live reset token in production logs.
+      throw new Error('Password reset email delivery is not configured');
+    } else {
+      logger.info('Password reset link (development only)', { email, resetUrl });
+      console.log('\n🔑 PASSWORD RESET LINK (dev mode):');
+      console.log(`   Email: ${email}`);
+      console.log(`   URL: ${resetUrl}\n`);
+    }
 
     return { message: 'If that email exists, a reset link has been sent.' };
   }

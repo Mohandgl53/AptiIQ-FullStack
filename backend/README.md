@@ -52,6 +52,8 @@ Copy `.env.example` and fill in the values. Production startup validates the cri
 | `JWT_ACCESS_SECRET` | - | Required. Minimum 32 characters in production. |
 | `JWT_REFRESH_SECRET` | - | Required. Minimum 32 characters in production. |
 | `CORS_ORIGIN` | - | Required in production. Exact, comma-separated frontend origins. |
+| `FRONTEND_URL` | `http://localhost:5173` | Origin used to build password-reset links. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | - | Required in production to deliver password-reset emails. Port defaults to `587`. |
 | `UPLOADS_DIR` | `./uploads` | Must be an absolute path to persistent storage in production. |
 | `TRUST_PROXY_HOPS` | `0` | Set to the number of reverse proxies in front of the API. |
 | `PORT` | `3000` | HTTP port. |
@@ -146,12 +148,13 @@ Files are validated by MIME type, extension, and file signature before being acc
 ## Docker
 
 ```bash
-docker build -t aptiiq-api .
-docker run --env-file .env -p 3000:3000 -v "$PWD/uploads:/app/uploads" aptiiq-api
+docker build -t aptiq-api .
+docker run --env-file .env -p 3000:3000 -v "$PWD/uploads:/app/uploads" aptiq-api
 ```
 
 ## Security notes
 
 - The seed script refuses to run with `NODE_ENV=production`.
-- Production requires long JWT secrets, an explicit CORS origin list, and an absolute upload directory.
+- Production requires long JWT secrets, an explicit CORS origin list, an absolute upload directory, and SMTP settings for password resets.
+- Password-reset links are printed to the console only in development; production sends them over SMTP and never logs the token.
 - Never commit `.env` files or real credentials.

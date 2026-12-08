@@ -6,16 +6,18 @@ AptiIQ has two deployable parts: a static frontend and a long-running API with P
 
 The repository includes `render.yaml`, which defines:
 
-- `aptiiq-api` — Docker web service for `backend/`
-- `aptiiq-postgres` — managed PostgreSQL database
+- `aptiq-api` — Docker web service for `backend/`
+- `aptiq-postgres` — managed PostgreSQL database
 
 Steps:
 
 1. Push the repository to GitHub.
 2. In Render, choose **New → Blueprint** and select this repository.
 3. Set the required environment variables:
-   - `CORS_ORIGIN` — the deployed frontend origin, for example `https://aptiiq.vercel.app` (comma-separated for multiple origins)
+   - `CORS_ORIGIN` — the deployed frontend origin, for example `https://aptiq.vercel.app` (comma-separated for multiple origins)
+   - `FRONTEND_URL` — the same origin, used to build password-reset links
    - `GOOGLE_CLIENT_ID` — optional, enables Google sign-in
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` — required in production so password-reset emails can be delivered
    - `UPLOADS_DIR` — absolute persistent storage path (defaults to `/tmp/aptiq-uploads` in the blueprint)
 4. Deploy. The container runs `npx prisma migrate deploy` before starting the API.
 5. Confirm `https://<api-host>/api/health` returns `"status": "ok"`.
@@ -48,6 +50,7 @@ The same `dist/` output works on Netlify, Cloudflare Pages, GitHub Pages, or any
 - [ ] `GET /api/health` reports the database as healthy.
 - [ ] `CORS_ORIGIN` exactly matches the production frontend origin.
 - [ ] Auth flows work: register, login, refresh, logout, and (if enabled) Google sign-in.
+- [ ] A password-reset request delivers an email with a working link.
 - [ ] Uploads succeed and persist across a restart.
 - [ ] Frontend deep links resolve instead of returning 404.
 - [ ] Secrets exist only in the host's environment settings.
