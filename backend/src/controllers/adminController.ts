@@ -28,6 +28,18 @@ export class AdminController {
     } catch (error) { next(error); }
   }
 
+  async getTests(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      this.requireAdmin(req);
+      const { status, flagged } = req.query;
+      const tests = await adminService.getTests({
+        status: status as string | undefined,
+        flagged: flagged === 'true',
+      });
+      res.json(successResponse(tests));
+    } catch (error) { next(error); }
+  }
+
   async blockUser(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       this.requireAdmin(req);

@@ -6,32 +6,105 @@ import { deleteUserCompletely } from './userDeletionService.js';
 export class AdminService {
   // ── Platform Stats ──────────────────────────────────────────────────────────
   async getPlatformStats() {
-    const [totalUsers, totalStudents, totalTeachers, completedPracticeTests, teacherTests, totalQuestions, totalSubjects, recentUsers] =
-      await Promise.all([
-        prisma.user.count(),
-        prisma.user.count({ where: { role: 'STUDENT' } }),
-        prisma.user.count({ where: { role: 'TEACHER' } }),
-        prisma.test.count({ where: { status: 'COMPLETED' } }),
-        prisma.teacherTest.count(),
-        prisma.question.count(),
-        prisma.subject.count(),
-        prisma.user.count({
-          where: { lastActiveDate: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
-        }),
-      ]);
+    const now = new Date();
+    const [
+      totalUsers,
+      totalStudents,
+      totalTeachers,
+      totalAdmins,
+      blockedUsers,
+      completedPracticeTests,
+      teacherTests,
+      totalQuestions,
+      totalSubjects,
+      totalUnits,
+      totalTopics,
+      totalLessons,
+      unclassifiedQuestions,
+      unclassifiedLessons,
+      recentUsers,
+      testsInProgress,
+      autoSubmittedTests,
+      totalViolations,
+      totalClasses,
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { role: 'STUDENT' } }),
+      prisma.user.count({ where: { role: 'TEACHER' } }),
+      prisma.user.count({ where: { role: 'ADMIN' } }),
+      prisma.user.count({ where: { lockedUntil: { gt: now } } }),
+      prisma.test.count({ where: { status: 'COMPLETED' } }),
+      prisma.teacherTest.count(),
+      prisma.question.count(),
+      prisma.subject.count(),
+      prisma.curriculumUnit.count(),
+      prisma.topic.count(),
+      prisma.lesson.count(),
+      prisma.question.count({ where: { topicId: null } }),
+      prisma.lesson.count({ where: { topicId: null } }),
+      prisma.user.count({
+        where: { lastActiveDate: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+      }),
+      prisma.test.count({ where: { status: 'IN_PROGRESS' } }),
+      prisma.test.count({ where: { status: 'AUTO_SUBMITTED' } }),
+      prisma.violation.count(),
+      prisma.class.count(),
+    ]);
 
     const totalTests = completedPracticeTests + teacherTests;
     return {
       totalUsers,
       totalStudents,
       totalTeachers,
+      totalAdmins,
+      blockedUsers,
       totalTests,
       completedPracticeTests,
       teacherTests,
       totalQuestions,
       totalSubjects,
+      totalUnits,
+      totalTopics,
+      totalLessons,
+      unclassifiedQuestions,
+      unclassifiedLessons,
       activeToday: recentUsers,
+      testsInProgress,
+      autoSubmittedTests,
+      totalViolations,
+      totalClasses,
     };
+  }
+
+  // ── Assessment oversight ────────────────────────────────────────────────────
+  async getTests(filters: { status?: string; flagged?: boolean } = {}) {
+    return prisma.test.findMany({
+      where: {
+        ...(filters.status && filters.status !== 'all' && { status: filters.status as never }),
+        ...(filters.flagged && {
+          OR: [{ violationCount: { gt: 0 } }, { status: 'AUTO_SUBMITTED' }],
+        }),
+      },
+      select: {
+        id: true,
+        testType: true,
+        scopeType: true,
+        scopeNameSnapshot: true,
+        status: true,
+        score: true,
+        totalQuestions: true,
+        correctAnswers: true,
+        incorrectAnswers: true,
+        violationCount: true,
+        startedAt: true,
+        completedAt: true,
+        durationSeconds: true,
+        user: { select: { id: true, name: true, email: true, role: true } },
+        _count: { select: { testAnswers: true, violations: true } },
+      },
+      orderBy: { startedAt: 'desc' },
+      take: 200,
+    });
   }
 
   // ── Users ────────────────────────────────────────────────────────────────────

@@ -654,12 +654,23 @@ export const api = {
         totalUsers: number;
         totalStudents: number;
         totalTeachers: number;
+        totalAdmins: number;
+        blockedUsers: number;
         totalTests: number;
         completedPracticeTests: number;
         teacherTests: number;
         totalQuestions: number;
         totalSubjects: number;
+        totalUnits: number;
+        totalTopics: number;
+        totalLessons: number;
+        unclassifiedQuestions: number;
+        unclassifiedLessons: number;
         activeToday: number;
+        testsInProgress: number;
+        autoSubmittedTests: number;
+        totalViolations: number;
+        totalClasses: number;
       }>('/admin/stats');
     },
     getUsers: async (search?: string, role?: string) => {
@@ -682,6 +693,29 @@ export const api = {
     blockUser: async (userId: string) => apiPut<unknown>(`/admin/users/${userId}/block`),
     unblockUser: async (userId: string) => apiPut<unknown>(`/admin/users/${userId}/unblock`),
     deleteUser: async (userId: string) => apiDelete<unknown>(`/admin/users/${userId}`),
+    getTests: async (filters: { status?: string; flagged?: boolean } = {}) => {
+      const params = new URLSearchParams();
+      if (filters.status) params.set('status', filters.status);
+      if (filters.flagged) params.set('flagged', 'true');
+      const qs = params.toString();
+      return apiGet<Array<{
+        id: string;
+        testType: string;
+        scopeType?: string | null;
+        scopeNameSnapshot?: string | null;
+        status: string;
+        score?: string | number | null;
+        totalQuestions: number;
+        correctAnswers?: number | null;
+        incorrectAnswers?: number | null;
+        violationCount: number;
+        startedAt: string;
+        completedAt?: string | null;
+        durationSeconds?: number | null;
+        user: { id: string; name: string; email: string; role: string };
+        _count: { testAnswers: number; violations: number };
+      }>>(`/admin/tests${qs ? `?${qs}` : ''}`);
+    },
     changeUserRole: async (userId: string, role: string) =>
       apiPut<unknown>(`/admin/users/${userId}/role`, { role }),
     getQuestions: async (subjectId?: string, chapterId?: string, difficulty?: string, filters: { unitId?: string; topicId?: string; unclassified?: boolean } = {}) => {

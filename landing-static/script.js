@@ -188,6 +188,47 @@ if (canvas) {
   requestAnimationFrame(frame);
 }
 
+// --- floating header, reading progress and active nav ----------------------
+const header = document.querySelector('.site-header');
+const prog = document.querySelector('.prog');
+const onScroll = () => {
+  if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+  if (prog) {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+  }
+};
+onScroll();
+window.addEventListener('scroll', onScroll, { passive: true });
+
+const navLinks = [...document.querySelectorAll('.header-nav a')];
+// Warm paper tints that shift subtly as each section takes over the screen.
+const TONES = { features: '#faf8f4', roles: '#f6f0e5', 'how-it-works': '#fbf7ef', 'get-started': '#f8f2e8' };
+if ('IntersectionObserver' in window && navLinks.length) {
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id));
+        const tone = TONES[entry.target.id];
+        if (tone) document.body.style.backgroundColor = tone;
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' }
+  );
+  document.querySelectorAll('section[id]').forEach((section) => sectionObserver.observe(section));
+}
+
+// --- marquee bands ---------------------------------------------------------
+document.querySelectorAll('.marquee[data-items]').forEach((band) => {
+  const group = () =>
+    `<div class="marquee-group">${band.dataset.items
+      .split('|')
+      .map((item) => `<span>${item} <i>✦</i></span>`)
+      .join('')}</div>`;
+  band.innerHTML = `<div class="marquee-track">${group()}${group()}</div>`;
+});
+
 // --- scroll reveal ---------------------------------------------------------
 const revealEls = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {

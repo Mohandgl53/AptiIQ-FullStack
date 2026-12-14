@@ -440,10 +440,37 @@ const renderBlock = (block: ContentBlock, index: number) => {
     );
   }
 
-  const labelled = trimmed.match(/^\*\*([^*]+?):\*\*\s*(.*)$/);
-  if (labelled) {
-    const label = labelled[1].trim();
-    const body = labelled[2];
+  // Old content sometimes writes field labels without bold ("Answer: East."),
+  // so recognise a short whitelisted label followed by a colon as well.
+  const BARE_LABELS: Record<string, string> = {
+    recognise: 'Recognition clues',
+    recognize: 'Recognition clues',
+    'core rule': 'Core rule',
+    'core formula': 'Core rule',
+    rule: 'Core rule',
+    'key relationship': 'Key relationship',
+    'common trap': 'Common trap',
+    'common traps': 'Common trap',
+    'use when': 'When to use',
+    'when to apply': 'When to use',
+    'when it applies': 'When to use',
+    symbols: 'Symbols',
+    shortcut: 'Shortcut',
+    answer: 'Answer',
+    'final answer': 'Answer',
+    verification: 'Check',
+    check: 'Check',
+    'exam takeaway': 'Exam takeaway',
+    given: 'Given',
+    'why this method': 'Why this method',
+    important: 'Important',
+  };
+  const boldLabelled = trimmed.match(/^\*\*([^*]+?):\*\*\s*(.*)$/);
+  const bareLabelled = boldLabelled ? null : trimmed.match(/^([A-Za-z][A-Za-z /&()-]{2,28}?)\s*:\s+(\S.*)$/);
+  const bareLabel = bareLabelled ? BARE_LABELS[bareLabelled[1].trim().toLowerCase()] : undefined;
+  const label = boldLabelled ? boldLabelled[1].trim() : bareLabel;
+  const body = boldLabelled ? boldLabelled[2] : bareLabel ? bareLabelled![2] : '';
+  if (label) {
     const lower = label.toLowerCase();
 
     if (lower.startsWith('learning objective')) {

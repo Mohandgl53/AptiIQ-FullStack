@@ -99,7 +99,7 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF8F4] px-4 py-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF8F4] px-4 py-6">
       <AuthBackgroundLoader />
 
       {/* Subtle animated ambient accents */}
@@ -120,16 +120,16 @@ export const RegisterPage = () => {
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-md"
+        className="relative z-10 w-full max-w-lg"
       >
-        <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9]/95 p-6 shadow-xl backdrop-blur-md sm:p-8">
-          <div className="mb-6 flex items-center justify-between">
+        <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9]/95 p-4 shadow-xl backdrop-blur-md sm:p-5">
+          <div className="mb-3 flex items-center justify-between">
             <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors">
               <ArrowLeft size={14} />
               Back to home
             </Link>
             <Link to="/" aria-label="AptiIQ home">
-              <img src="/logo.svg" alt="AptiIQ" className="h-10 w-auto sm:h-11" />
+              <img src="/logo.svg" alt="AptiIQ" className="h-9 w-auto sm:h-10" />
             </Link>
           </div>
 
@@ -137,15 +137,15 @@ export const RegisterPage = () => {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.4 }}
-            className="mb-6"
+            className="mb-3"
           >
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-800">Get Started</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Create account</h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Create account</h1>
             <p className="mt-1 text-sm text-slate-600">Join AptiIQ to learn, practice, and track your growth.</p>
           </motion.div>
 
           {googleAccountNotice && (
-            <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="status">
               <p className="font-semibold">No AptiIQ account found for that Google account.</p>
               <p className="mt-0.5 text-amber-800">
                 Create your account below — select <span className="font-semibold">Student</span> or{' '}
@@ -155,8 +155,8 @@ export const RegisterPage = () => {
           )}
 
           {/* Step 1: Role Selection (applies to both Google & Email signup) */}
-          <div className="mb-5" id="role-selection">
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+          <div className="mb-3" id="role-selection">
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
               I am signing up as a <span className="text-rose-500">*</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -174,7 +174,7 @@ export const RegisterPage = () => {
                       setShowRoleError(false);
                       setValue('role', roleOption.id, { shouldValidate: true });
                     }}
-                    className={`relative rounded-xl border p-3.5 text-center transition-all ${
+                    className={`relative rounded-xl border p-2 text-center transition-all ${
                       active
                         ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600/30 shadow-xs'
                         : showRoleError
@@ -185,8 +185,8 @@ export const RegisterPage = () => {
                     {active && (
                       <CheckCircle2 size={15} className="absolute right-2.5 top-2.5 text-indigo-600" />
                     )}
-                    <div className="mb-1.5 text-2xl">
-                      <AppIcon glyph={roleOption.icon} size={24} />
+                    <div className="mb-1 text-xl">
+                      <AppIcon glyph={roleOption.icon} size={22} />
                     </div>
                     <p className="text-sm font-bold text-slate-900">{roleOption.title}</p>
                     <p className="mt-0.5 text-[11px] text-slate-500">{roleOption.desc}</p>
@@ -210,9 +210,9 @@ export const RegisterPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.18, duration: 0.4 }}
             whileHover={{ scale: 1.01 }}
-            className="mb-5 rounded-2xl border-2 border-indigo-200/80 bg-gradient-to-r from-indigo-50/75 via-white to-amber-50/75 p-3.5 shadow-sm"
+            className="mb-3 rounded-2xl border-2 border-indigo-200/80 bg-gradient-to-r from-indigo-50/75 via-white to-amber-50/75 p-2.5 shadow-sm"
           >
-            <p className="mb-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+            <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-wider text-indigo-800">
               {selectedRole
                 ? `Fast & Recommended · Sign Up as ${selectedRole === 'teacher' ? 'Teacher' : 'Student'} with Google`
                 : 'Fast & Recommended · Select Student or Teacher first'}
@@ -246,14 +246,14 @@ export const RegisterPage = () => {
               )}
             </div>
             {!selectedRole && (
-              <p id="google-role-hint" className="mt-2 text-center text-[11px] text-slate-500">
+              <p id="google-role-hint" className="mt-1.5 text-center text-[11px] text-slate-500">
                 Choose Student or Teacher above to enable Google sign-up.
               </p>
             )}
           </motion.div>
 
           {/* Divider */}
-          <div className="relative my-5">
+          <div className="relative my-3">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-[#E5DDD0]" />
             </div>
@@ -262,8 +262,7 @@ export const RegisterPage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-2.5">
             <Input
               label="Full Name"
               placeholder="John Doe"
@@ -307,7 +306,7 @@ export const RegisterPage = () => {
             </Button>
           </form>
 
-          <p className="mt-6 border-t border-[#EFE7DA] pt-5 text-center text-sm text-slate-600">
+          <p className="mt-3 border-t border-[#EFE7DA] pt-3 text-center text-sm text-slate-600">
             Already have an account?{' '}
             <Link to="/login" className="font-semibold text-indigo-700 hover:underline">
               Sign in

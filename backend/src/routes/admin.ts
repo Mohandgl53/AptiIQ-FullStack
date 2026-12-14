@@ -15,6 +15,9 @@ router.put('/users/:userId/unblock', adminController.unblockUser.bind(adminContr
 router.delete('/users/:userId', adminController.deleteUser.bind(adminController));
 router.put('/users/:userId/role', adminController.changeUserRole.bind(adminController));
 
+// Assessment oversight
+router.get('/tests', adminController.getTests.bind(adminController));
+
 // Question bank
 router.get('/questions', adminController.getQuestions.bind(adminController));
 router.post('/questions', adminController.createQuestion.bind(adminController));

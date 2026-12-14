@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+<div class="prog" aria-hidden="true"></div>
     <!-- Inline icon sprite (the app renders these with lucide-react) -->
     <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
       <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -103,7 +104,7 @@
             <a href="#features">Features</a>
             <a href="#roles">Students &amp; Teachers</a>
             <a href="#how-it-works">How It Works</a>
-            <a href="#team">Team</a>
+            
           </nav>
 
           <div class="header-actions">
@@ -169,6 +170,8 @@
           </div>
         </div>
       </section>
+
+      <div class="marquee marquee-ink" aria-hidden="true" data-items="Speed × Time = Distance|20% of 225 = 45|km/h × 5/18 = m/s|SI = P × R × T ÷ 100|a² + b² = c²|2, 6, 12, 20, 30, 42"></div>
 
       <!-- Features -->
       <section id="features" class="section features">
@@ -271,6 +274,7 @@
         </div>
 
         <div class="how-grid">
+          <div class="flow-line reveal" aria-hidden="true"></div>
           <article class="how-card reveal" style="--reveal-delay: 0s">
             <span class="step-chip">01</span>
             <h3>Choose Your Path</h3>
@@ -289,69 +293,10 @@
         </div>
       </section>
 
-      <!-- Meet the Team -->
-      <section id="team" class="section team">
-        <div class="team-inner">
-          <div class="section-head team-head reveal">
-            <p class="eyebrow">Builders</p>
-            <h2 class="section-title">Meet the Team</h2>
-            <p class="section-lead">The people building AptiIQ for students and educators across India.</p>
-          </div>
-
-          <div class="team-grid">
-            <article class="team-card team-card-amber reveal" style="--reveal-delay: 0s">
-              <div class="team-icon team-icon-amber"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-award" /></svg></div>
-              <h3>Saktheesh K</h3>
-              <p class="team-role team-role-amber">Founder &amp; Team Lead</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>P.S.R Engineering College</span></p>
-            </article>
-            <article class="team-card team-card-sky reveal" style="--reveal-delay: 0.05s">
-              <div class="team-icon team-icon-sky"><svg class="icon icon-indigo" aria-hidden="true"><use href="#i-laptop" /></svg></div>
-              <h3>Narasimha</h3>
-              <p class="team-role team-role-sky">Backend Developer</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>Sukkanth Institute of Engineering &amp; Technology, Puttut</span></p>
-            </article>
-            <article class="team-card team-card-rose reveal" style="--reveal-delay: 0.1s">
-              <div class="team-icon team-icon-rose"><svg class="icon icon-violet" aria-hidden="true"><use href="#i-sparkles" /></svg></div>
-              <h3>Mohamed Mubarak S A J</h3>
-              <p class="team-role team-role-rose">Designer &amp; Data Analyst</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>KLT College of Engineering, Villupuram, TN</span></p>
-            </article>
-            <article class="team-card team-card-emerald reveal" style="--reveal-delay: 0.15s">
-              <div class="team-icon team-icon-emerald"><svg class="icon icon-indigo" aria-hidden="true"><use href="#i-laptop" /></svg></div>
-              <h3>Mohan Kumar T</h3>
-              <p class="team-role team-role-emerald">Full Stack Developer</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>P.S.R.R Engineering College</span></p>
-            </article>
-            <article class="team-card team-card-violet reveal" style="--reveal-delay: 0.2s">
-              <div class="team-icon team-icon-violet"><svg class="icon icon-indigo" aria-hidden="true"><use href="#i-laptop" /></svg></div>
-              <h3>Nalini Saravanan</h3>
-              <p class="team-role team-role-violet">Software Developer</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>Good Arts &amp; Science College, Thanjavur</span></p>
-            </article>
-            <article class="team-card team-card-indigo reveal" style="--reveal-delay: 0.25s">
-              <div class="team-icon team-icon-indigo"><svg class="icon icon-violet" aria-hidden="true"><use href="#i-sparkles" /></svg></div>
-              <h3>Mohamed Faaris K M</h3>
-              <p class="team-role team-role-indigo">System Design Engineer</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>KRCET Trichy</span></p>
-            </article>
-            <article class="team-card team-card-teal reveal" style="--reveal-delay: 0.3s">
-              <div class="team-icon team-icon-teal"><svg class="icon icon-indigo" aria-hidden="true"><use href="#i-laptop" /></svg></div>
-              <h3>Sadhana Shree</h3>
-              <p class="team-role team-role-teal">Frontend Developer</p>
-              <p class="team-college"><svg class="icon icon-amber" aria-hidden="true"><use href="#i-graduation" /></svg><span>P.S.R.R College of Engineering</span></p>
-            </article>
-            <article class="team-card team-card-orange reveal" style="--reveal-delay: 0.35s">
-              <div class="team-icon team-icon-orange"><svg class="icon icon-teal" aria-hidden="true"><use href="#i-chart-bars" /></svg></div>
-              <h3>Sweety</h3>
-              <p class="team-role team-role-orange">Marketing, Management &amp; Operations Strategy</p>
-            </article>
-          </div>
-        </div>
-      </section>
+      <div class="marquee marquee-outline" aria-hidden="true" data-items="Percentages|Syllogisms|Time &amp; Work|Number Series|Blood Relations|Probability|Averages|Boats &amp; Streams"></div>
 
       <!-- Final CTA -->
-      <section class="section final-cta">
+      <section class="section final-cta" id="get-started">
         <div class="cta-card reveal">
           <div class="cta-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield-check" /></svg></div>
           <h2>Ready to Excel?</h2>

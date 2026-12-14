@@ -79,6 +79,10 @@ backend/prisma/append*.cjs
 /*.jpeg
 /screenshots/
 
+# Accidental npm init artifact at the repo root (real manifests live in frontend/ and backend/)
+/package.json
+/package-lock.json
+
 # Browser-test artifacts
 playwright-report/
 test-results/

@@ -10,7 +10,7 @@ import { Card } from '../../../shared/ui/Card';
 import { Modal } from '../../../shared/ui/Modal';
 import { DEFAULT_TEST_DURATION_MINUTES, MAX_VIOLATIONS } from '../../../shared/constants';
 import { ViolationModal } from '../components/ViolationModal';
-import { MathText } from '../../../shared/ui/MathText';
+import { QuestionContent } from '../../../shared/ui/QuestionContent';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Question {
@@ -574,7 +574,7 @@ const TestPage = () => {  const navigate = useNavigate();
 
                   {/* Question text */}
                   <p className="mb-6 text-[15px] font-medium leading-relaxed text-slate-900 sm:text-lg">
-                    <MathText text={q.questionText} />
+                    <QuestionContent text={q.questionText} />
                   </p>
 
                   {/* Options */}
@@ -594,7 +594,7 @@ const TestPage = () => {  const navigate = useNavigate();
                             isSelected ? 'bg-secondary text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
                           }`}>{letter}</span>
                           <span className={`min-w-0 flex-1 text-sm sm:text-base ${isSelected ? 'font-medium text-primary' : 'text-slate-700'}`}>
-                            <MathText text={opt} />
+                            <QuestionContent text={opt} />
                           </span>
                           {isSelected ? (
                             <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-white">

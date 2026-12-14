@@ -27,11 +27,20 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-9B59B6?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
 ---
 
 ## Table of Contents
 
 - [About AptiIQ](#about-aptiiq)
+- [Architecture](#architecture)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Tech Stack](#tech-stack)
@@ -56,6 +65,51 @@ AptiIQ helps learners prepare for aptitude-based exams through a structured curr
 | Backend API | `http://localhost:3000/api` |
 | Health check | `GET http://localhost:3000/api/health` |
 | Database | PostgreSQL via Prisma ORM |
+| Roles | Student · Teacher · Admin |
+| Content today | 3 domains · 24 units · 150 topics · 400+ lessons · 4,000+ questions |
+
+## Architecture
+
+<p align="center">
+  <img src="./docs/assets/architecture.svg" alt="AptiIQ architecture: React SPA, Express API, PostgreSQL with Prisma, Redis (optional), Cloudinary and SMTP" width="900" />
+</p>
+
+A request travels a short, predictable path:
+
+```text
+React SPA  →  Axios (Bearer JWT)  →  Express route  →  Zod validation  →  service  →  Prisma  →  PostgreSQL
+                                        │
+                                        └─ Socket.IO (JWT handshake) pushes notifications into per-user rooms
+```
+
+- **Frontend** — React 19 + TypeScript on Vite. TanStack Query caches server state, Zustand holds the session, and the UI is styled with Tailwind.
+- **Backend** — Express with layered routes → controllers → services → Prisma. Auth, validation, and rate limiting are middleware.
+- **Data** — PostgreSQL through Prisma (28 models), with Cloudinary for profile images and SMTP for password-reset mail. Redis is optional and currently connected without caching any feature.
+
+<details>
+<summary><strong>Request flow: taking a test</strong> (Mermaid)</summary>
+
+```mermaid
+sequenceDiagram
+    participant S as Student
+    participant UI as React app
+    participant API as Express API
+    participant DB as PostgreSQL
+
+    S->>UI: Start a topic test
+    UI->>API: POST /api/tests/start (JWT)
+    API->>API: Zod validation + scope resolution
+    API->>DB: Shuffle with stored seed, create test + answers
+    API-->>UI: Questions without answers
+    S->>UI: Answer, mark for review, navigate
+    UI->>API: POST /api/tests/:id/answer
+    S->>UI: Submit
+    UI->>API: POST /api/tests/:id/submit
+    API->>DB: Grade, store score, update badges and streak
+    API-->>UI: Result and review
+```
+
+</details>
 
 ## Features
 
@@ -66,6 +120,7 @@ AptiIQ helps learners prepare for aptitude-based exams through a structured curr
 - **Timed test engine** — practice and classroom tests with a sticky timer, question navigator, mark-for-review, keyboard shortcuts (`A`–`D`, arrow keys, `M`), submit confirmation, and fullscreen anti-cheat violation tracking.
 - **Progress analytics** — score trends, subject and difficulty breakdowns, test-mix charts, topic strengths, badges, and day streaks.
 - **Competition** — global and college leaderboards, tournaments, and real-time notifications for submissions, grading, and announcements.
+- **Account controls** — profile, timezone, photo, notification preferences, JSON data export, and complete self-service account deletion.
 
 ### For teachers
 
@@ -77,6 +132,7 @@ AptiIQ helps learners prepare for aptitude-based exams through a structured curr
 
 - User management: search, block/unblock, delete, and role changes.
 - Question-bank and lesson classification tools (subject, chapter, unit, topic).
+- Curriculum map explorer and assessment oversight (tests, violations, auto-submissions).
 - Platform-wide statistics.
 
 ### Platform and security
@@ -89,14 +145,42 @@ AptiIQ helps learners prepare for aptitude-based exams through a structured curr
 ## Screenshots
 
 <p align="center">
-  <a href="./docs/assets/screenshots/landing.jpg"><img src="./docs/assets/screenshots/landing.jpg" alt="AptiIQ landing page" width="420" /></a><br/>
-  <sub><strong>Landing page</strong> — structured lessons, daily practice, and progress tracking.</sub>
+  <a href="./docs/assets/screenshots/landing.jpg"><img src="./docs/assets/screenshots/landing.jpg" alt="AptiIQ landing page" width="860" /></a><br/>
+  <sub><strong>Landing page</strong> — product overview, syllabus explorer and role-based entry points.</sub>
 </p>
 
-<p align="center">
-  <a href="./docs/assets/screenshots/dashboard.jpg"><img src="./docs/assets/screenshots/dashboard.jpg" alt="AptiIQ student dashboard" width="420" /></a><br/>
-  <sub><strong>Student dashboard</strong> — streaks, accuracy, topic progress across domains, and analytics at a glance.</sub>
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./docs/assets/screenshots/live-dashboard.png"><img src="./docs/assets/screenshots/live-dashboard.png" alt="Student dashboard" /></a><br/>
+      <sub><strong>Student dashboard</strong> — streaks, accuracy, topic progress across domains.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/assets/screenshots/live-lesson-reader.jpeg"><img src="./docs/assets/screenshots/live-lesson-reader.jpeg" alt="Lesson reader" /></a><br/>
+      <sub><strong>Lesson reader</strong> — notebook pages, formula cards, worked examples.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="./docs/assets/screenshots/live-test-results.jpeg"><img src="./docs/assets/screenshots/live-test-results.jpeg" alt="Test results" /></a><br/>
+      <sub><strong>Test results</strong> — score ring, topic breakdown, question review.</sub>
+    </td>
+    <td align="center">
+      <a href="./docs/assets/screenshots/live-admin-panel.jpeg"><img src="./docs/assets/screenshots/live-admin-panel.jpeg" alt="Admin panel" /></a><br/>
+      <sub><strong>Admin panel</strong> — users, question bank, curriculum, assessments.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="./docs/assets/screenshots/live-teacher-analytics.jpeg"><img src="./docs/assets/screenshots/live-teacher-analytics.jpeg" alt="Teacher analytics" /></a><br/>
+      <sub><strong>Teacher analytics</strong> — class-level insight into student performance.</sub>
+    </td>
+    <td align="center">
+      <a href="./docs/assets/screenshots/live-topic-lessons.png"><img src="./docs/assets/screenshots/live-topic-lessons.png" alt="Topic lessons" /></a><br/>
+      <sub><strong>Topic lessons</strong> — the curriculum navigator students learn from.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Tech Stack
 
@@ -109,10 +193,13 @@ AptiIQ helps learners prepare for aptitude-based exams through a structured curr
 
 ## Project Structure
 
-```
+<details open>
+<summary>Repository layout</summary>
+
+```text
 AptiIQ-FullStack/
 ├── .github/workflows/     CI pipeline (type-check, lint, tests, build)
-├── docs/                  Guides (deployment, Google OAuth) and README screenshots
+├── docs/                  Guides (deployment, Google OAuth), architecture SVG and README screenshots
 ├── backend/
 │   ├── prisma/            Schema, migrations, curriculum & lesson seed data
 │   ├── src/
@@ -123,6 +210,7 @@ AptiIQ-FullStack/
 │   │   ├── routes/        API route definitions
 │   │   ├── services/      Business logic (auth, curriculum, tests, badges…)
 │   │   └── utils/         JWT, bcrypt, errors, responses
+│   ├── test/              Curriculum integration tests
 │   ├── Dockerfile
 │   └── docker-compose.yml Local PostgreSQL + Redis
 ├── frontend/
@@ -138,7 +226,7 @@ AptiIQ-FullStack/
 └── README.md
 ```
 
-> Local-only material (agent skills, content-review scratch files, generated exports, one-off import scripts, screenshots, and `.env` files) is excluded via `.gitignore`, so a plain `git add .` stays clean.
+</details>
 
 ## Quick Start
 
@@ -196,7 +284,8 @@ npm run prisma:seed-content      # question-bank content
 
 ## Environment Variables
 
-### Backend (`backend/.env`)
+<details>
+<summary><strong>Backend</strong> (<code>backend/.env</code>)</summary>
 
 | Variable | Required | Description |
 | --- | --- | --- |
@@ -216,18 +305,24 @@ npm run prisma:seed-content      # question-bank content
 | `MAX_FAILED_ATTEMPTS`, `LOCKOUT_DURATION_MINUTES` | No | Account lockout policy. |
 | `LOG_LEVEL` | No | Winston log level (default `info`). |
 
-### Frontend (`frontend/.env`)
+</details>
+
+<details>
+<summary><strong>Frontend</strong> (<code>frontend/.env</code>)</summary>
 
 | Variable | Required | Description |
 | --- | --- | --- |
 | `VITE_API_URL` | Yes | API base URL including `/api`, for example `http://localhost:3000/api`. |
 | `VITE_GOOGLE_CLIENT_ID` | No | Google OAuth web client ID. Omit to hide Google sign-in. |
 
+</details>
+
 Never commit `.env` files. Use the host's secret manager for deployment values.
 
 ## Scripts
 
-### Frontend
+<details>
+<summary><strong>Frontend</strong></summary>
 
 | Command | Description |
 | --- | --- |
@@ -236,7 +331,10 @@ Never commit `.env` files. Use the host's secret manager for deployment values.
 | `npm run lint` | Run ESLint. |
 | `npm run preview` | Preview the production build locally. |
 
-### Backend
+</details>
+
+<details>
+<summary><strong>Backend</strong></summary>
 
 | Command | Description |
 | --- | --- |
@@ -251,6 +349,8 @@ Never commit `.env` files. Use the host's secret manager for deployment values.
 | `npm run prisma:seed-content` | Seed question-bank content. |
 | `npm run prisma:studio` | Open Prisma Studio. |
 | `npm run test:curriculum` | Build and run curriculum integration tests. |
+
+</details>
 
 ## Quality Checks
 
@@ -276,6 +376,7 @@ See [docs/deployment.md](docs/deployment.md) for a step-by-step walkthrough and 
 | --- | --- |
 | [docs/deployment.md](docs/deployment.md) | End-to-end deployment walkthrough |
 | [docs/google-oauth.md](docs/google-oauth.md) | Google OAuth client setup and the login/register intent policy |
+| [docs/AptiIQ-Technical-Research-Package.pdf](docs/AptiIQ-Technical-Research-Package.pdf) | Technical research package: architecture, feature inventory, database engineering, engineering decisions and challenges |
 | [frontend/README.md](frontend/README.md) | Frontend setup and structure |
 | [backend/README.md](backend/README.md) | Backend API setup and features |
 
@@ -303,3 +404,5 @@ Please keep secrets out of commits and avoid adding generated or local-only file
 ## License
 
 [MIT](LICENSE) © 2026 Mohandgl53
+
+<p align="center"><sub>Built with React, Express, Prisma and PostgreSQL · Learn. Practice. Compete.</sub></p>
