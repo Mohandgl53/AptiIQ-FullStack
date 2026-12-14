@@ -192,6 +192,7 @@ model Test {
   status           TestStatus
   violationCount   Int        @default(0) @map("violation_count")
   randomSeed       String     @map("random_seed")
+  expiresAt        DateTime?  @map("expires_at") @db.Timestamptz
   
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   subject     Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)

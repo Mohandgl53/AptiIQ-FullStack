@@ -1,13 +1,22 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Circle, ClipboardList, Clock3 } from 'lucide-react';
 import { api } from '../../../services/api';
 import { Button } from '../../../shared/ui/Button';
 import { Card } from '../../../shared/ui/Card';
+import { Pagination } from '../../../shared/ui/Pagination';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
+
+const LESSONS_PER_PAGE = 4;
 
 export default function TopicLessonsPage() {
   const { topicId = '' } = useParams<{ topicId: string }>();
+  // The page is keyed by topic: a new topic always starts on page 1 without
+  // needing a state-resetting effect.
+  const [pageState, setPageState] = useState<{ key: string; page: number }>({ key: topicId, page: 1 });
+  const page = pageState.key === topicId ? pageState.page : 1;
+  const setPage = (next: number) => setPageState({ key: topicId, page: next });
   const { data, isLoading, isError } = useQuery({
     queryKey: ['curriculum-topic-lessons', topicId],
     queryFn: () => api.curriculum.getTopicLessons(topicId),
@@ -36,6 +45,10 @@ export default function TopicLessonsPage() {
 
   const done = data.lessons.filter((lesson) => lesson.completed).length;
   const pct = data.lessons.length ? Math.round((done / data.lessons.length) * 100) : 0;
+
+  const pageCount = Math.max(1, Math.ceil(data.lessons.length / LESSONS_PER_PAGE));
+  const safePage = Math.min(page, pageCount);
+  const visibleLessons = data.lessons.slice((safePage - 1) * LESSONS_PER_PAGE, safePage * LESSONS_PER_PAGE);
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-6 lg:py-8">
@@ -68,7 +81,7 @@ export default function TopicLessonsPage() {
       </header>
 
       <section className="grid gap-3 sm:grid-cols-2" aria-label="Lessons">
-        {data.lessons.map((lesson, index) => (
+        {visibleLessons.map((lesson, index) => (
           <Link
             key={lesson.id}
             to={`/lessons/${lesson.id}`}
@@ -88,7 +101,7 @@ export default function TopicLessonsPage() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
-                  Lesson {lesson.topicOrderIndex ?? index + 1}
+                  Lesson {lesson.topicOrderIndex ?? (safePage - 1) * LESSONS_PER_PAGE + index + 1}
                 </p>
                 <h2 className="mt-0.5 font-semibold text-slate-900 group-hover:text-indigo-800">{lesson.name}</h2>
                 <p className="mt-1 flex items-center gap-2 text-xs text-slate-500">
@@ -109,6 +122,8 @@ export default function TopicLessonsPage() {
           </Card>
         )}
       </section>
+
+      <Pagination page={safePage} pageCount={pageCount} onChange={setPage} label="Lessons pages" />
     </main>
   );
 }

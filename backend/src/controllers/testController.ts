@@ -7,7 +7,7 @@ import { socketService } from '../services/socketService.js';
 export class TestController {
   async startTest(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const { testType, subjectId, chapterId, questionCount, scope } = req.body;
+      const { testType, subjectId, chapterId, questionCount, durationMinutes, scope } = req.body;
       const userId = req.user!.userId;
       
       const test = await testService.startTest(userId, {
@@ -15,6 +15,7 @@ export class TestController {
         subjectId,
         chapterId,
         questionCount: questionCount || 15,
+        durationMinutes,
         scope,
       });
       

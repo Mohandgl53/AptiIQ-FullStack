@@ -139,7 +139,12 @@ const TestPage = () => {  const navigate = useNavigate();
             subject: full.subject ?? null,
           });
           setQuestions(qs);
-          setTimeLeft(DEFAULT_TEST_DURATION_MINUTES * 60);
+          // Anchor the countdown to the server-side deadline when present, so
+          // tampering with the client timer cannot extend the test.
+          const remaining = full.expiresAt
+            ? Math.max(0, Math.floor((new Date(full.expiresAt).getTime() - Date.now()) / 1000))
+            : DEFAULT_TEST_DURATION_MINUTES * 60;
+          setTimeLeft(remaining);
         }
 
         // Start store session if not already started

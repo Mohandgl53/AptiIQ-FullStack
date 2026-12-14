@@ -351,6 +351,7 @@ export interface TestDetail {
   testType: string;
   totalQuestions: number;
   durationSeconds: number | null;
+  expiresAt?: string | null;
   status: string;
   score: string | number | null;
   correctAnswers: number | null;

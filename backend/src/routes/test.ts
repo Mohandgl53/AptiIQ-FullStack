@@ -12,6 +12,7 @@ const startTestSchema = z.object({
   subjectId: z.string().optional(),
   chapterId: z.string().optional(),
   questionCount: z.number().min(1).max(100).optional(),
+  durationMinutes: z.number().int().min(1).max(240).optional(),
   scope: z.discriminatedUnion('type', [
     z.object({ type: z.literal('DOMAIN'), subjectId: z.string().min(1) }),
     z.object({ type: z.literal('UNIT'), unitId: z.string().min(1) }),

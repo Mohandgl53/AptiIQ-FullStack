@@ -11,6 +11,7 @@ interface TestConfig {
   subjectId?: string;
   chapterId?: string;
   questionCount: number;
+  durationMinutes?: number;
   scope?: CurriculumTestScope;
 }
 
@@ -32,6 +33,7 @@ export class TestService {
     const selectedQuestions = shuffled.slice(0, Math.min(config.questionCount, questions.length));
 
     // Create test
+    const durationMinutes = Math.min(240, Math.max(1, config.durationMinutes ?? 60));
     const test = await prisma.test.create({
       data: {
         userId,
@@ -45,6 +47,7 @@ export class TestService {
           scopeTopics: { create: resolvedScope.topicIds.map((topicId) => ({ topicId })) },
         }),
         startedAt: new Date(),
+        expiresAt: new Date(Date.now() + durationMinutes * 60_000),
         totalQuestions: selectedQuestions.length,
         status: 'IN_PROGRESS',
         randomSeed: seed,
@@ -128,7 +131,7 @@ export class TestService {
   ) {
     const test = await prisma.test.findUnique({
       where: { id: testId },
-      select: { userId: true, status: true },
+      select: { userId: true, status: true, expiresAt: true },
     });
 
     if (!test) {
@@ -141,6 +144,13 @@ export class TestService {
 
     if (test.status !== 'IN_PROGRESS') {
       throw new ValidationError('Test is not in progress');
+    }
+
+    // The countdown is anchored on the server so stopping or editing the
+    // client-side timer cannot buy extra time.
+    if (test.expiresAt && Date.now() > test.expiresAt.getTime()) {
+      await this.finalizeTest(testId, userId, 'AUTO_SUBMITTED');
+      throw new ValidationError('The test time limit has expired');
     }
 
     await testRepository.saveAnswer(

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Filter, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../../services/api';
 import { useToast } from '../../../shared/hooks/useToast';
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
+import { Pagination } from '../../../shared/ui/Pagination';
 import {
   btnDanger,
   btnPrimary,
@@ -49,6 +50,7 @@ const emptyForm = (): QuestionForm => ({
 });
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
+const QUESTIONS_PER_PAGE = 20;
 
 function TopicOptions({ curriculum, subjectId }: { curriculum: CurriculumDomain[]; subjectId?: string }) {
   return (
@@ -77,6 +79,12 @@ export function AdminQuestions() {
   const [topicId, setTopicId] = useState('');
   const [difficulty, setDifficulty] = useState('');
   const [unclassified, setUnclassified] = useState(false);
+  // The page is keyed by the filter set: changing a filter restarts at page 1
+  // without a state-resetting effect.
+  const filterKey = `${subjectId}|${chapterId}|${topicId}|${difficulty}|${unclassified}`;
+  const [pageState, setPageState] = useState<{ key: string; page: number }>({ key: filterKey, page: 1 });
+  const page = pageState.key === filterKey ? pageState.page : 1;
+  const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<AdminQuestion | null>(null);
@@ -145,6 +153,7 @@ export function AdminQuestions() {
       setFormOpen(false);
       setEditing(null);
       setForm(emptyForm());
+      setPage(1);
       toast.success(editing ? 'Question updated' : 'Question created');
     },
     onError: () => toast.error('Could not save the question'),
@@ -187,6 +196,13 @@ export function AdminQuestions() {
   const formChaptersEnabled = !!form.subjectId;
 
   const activeFilters = [subjectId, chapterId, topicId, difficulty].filter(Boolean).length + (unclassified ? 1 : 0);
+
+  const pageCount = Math.max(1, Math.ceil(questions.length / QUESTIONS_PER_PAGE));
+  const safePage = Math.min(page, pageCount);
+  const visibleQuestions = useMemo(
+    () => questions.slice((safePage - 1) * QUESTIONS_PER_PAGE, safePage * QUESTIONS_PER_PAGE),
+    [questions, safePage]
+  );
 
   return (
     <div className="space-y-5">
@@ -257,7 +273,11 @@ export function AdminQuestions() {
       )}
 
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {isLoading ? 'Loading…' : `${questions.length} question${questions.length === 1 ? '' : 's'}`}
+        {isLoading
+          ? 'Loading…'
+          : questions.length === 0
+            ? '0 questions'
+            : `Showing ${(safePage - 1) * QUESTIONS_PER_PAGE + 1}-${Math.min(safePage * QUESTIONS_PER_PAGE, questions.length)} of ${questions.length} questions`}
       </p>
 
       {isLoading ? (
@@ -272,8 +292,9 @@ export function AdminQuestions() {
           <p className="mt-1 text-xs text-slate-500">Adjust the filters or add a new question.</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {questions.map((question) => (
+        <>
+          <ul className="space-y-3">
+          {visibleQuestions.map((question) => (
             <li key={question.id} className={`${cardCls} p-4`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -314,6 +335,8 @@ export function AdminQuestions() {
             </li>
           ))}
         </ul>
+        <Pagination page={safePage} pageCount={pageCount} onChange={setPage} label="Question bank pages" />
+        </>
       )}
 
       {formOpen && (
