@@ -16,6 +16,7 @@ type Section = 'overview' | 'users' | 'questions' | 'topics';
 interface QuestionForm {
   subjectId: string;
   chapterId: string;
+  topicId: string;
   questionText: string;
   optionA: string;
   optionB: string;
@@ -27,7 +28,7 @@ interface QuestionForm {
 }
 
 const emptyForm = (): QuestionForm => ({
-  subjectId: '', chapterId: '', questionText: '',
+  subjectId: '', chapterId: '', topicId: '', questionText: '',
   optionA: '', optionB: '', optionC: '', optionD: '',
   correctAnswer: 'A', difficulty: 'MEDIUM', explanation: '',
 });
@@ -43,6 +44,9 @@ export const AdminPage = () => {
   const [qSubject, setQSubject] = useState('');
   const [qChapter, setQChapter] = useState('');
   const [qDifficulty, setQDifficulty] = useState('');
+  const [qTopicId, setQTopicId] = useState('');
+  const [qUnclassified, setQUnclassified] = useState(false);
+  const [lessonUnclassified, setLessonUnclassified] = useState(true);
   const [showQForm, setShowQForm] = useState(false);
   const [editingQId, setEditingQId] = useState<string | null>(null);
   const [qForm, setQForm] = useState<QuestionForm>(emptyForm());
@@ -67,8 +71,8 @@ export const AdminPage = () => {
   });
 
   const { data: questions, isLoading: questionsLoading } = useQuery({
-    queryKey: ['admin-questions', qSubject, qChapter, qDifficulty],
-    queryFn: () => api.admin.getQuestions(qSubject || undefined, qChapter || undefined, qDifficulty || undefined),
+    queryKey: ['admin-questions', qSubject, qChapter, qDifficulty, qTopicId, qUnclassified],
+    queryFn: () => api.admin.getQuestions(qSubject || undefined, qChapter || undefined, qDifficulty || undefined, { topicId: qTopicId || undefined, unclassified: qUnclassified }),
     enabled: section === 'questions',
   });
 
@@ -81,6 +85,13 @@ export const AdminPage = () => {
     queryKey: ['admin-chapters', topicSubject || qSubject],
     queryFn: () => api.admin.getChaptersBySubject(topicSubject || qSubject),
     enabled: !!(topicSubject || qSubject),
+  });
+
+  const { data: curriculum = [] } = useQuery({ queryKey: ['admin-curriculum'], queryFn: api.curriculum.getAll });
+  const { data: lessonsToClassify = [], isLoading: lessonsLoading } = useQuery({
+    queryKey: ['admin-lessons-classification', lessonUnclassified, topicSubject],
+    queryFn: () => api.admin.getLessonsForClassification({ subjectId: topicSubject || undefined, unclassified: lessonUnclassified }),
+    enabled: section === 'topics',
   });
 
   // ─── Mutations ──────────────────────────────────────────────────────────────
@@ -119,12 +130,18 @@ export const AdminPage = () => {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-questions'] }); setPendingConfirm(null); },
   });
 
+  const assignLessonTopic = useMutation({
+    mutationFn: ({ lessonId, topicId }: { lessonId: string; topicId: string | null }) => api.admin.setLessonTopic(lessonId, topicId),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-lessons-classification'] }); qc.invalidateQueries({ queryKey: ['admin-curriculum'] }); },
+  });
+
   // ─── Helpers ────────────────────────────────────────────────────────────────
   const handleLogout = async () => { await logout(); navigate('/login'); };
 
   const openEditQuestion = (q: typeof questions extends Array<infer T> ? T : never) => {
     setQForm({
-      subjectId: '', chapterId: '',
+      subjectId: q.subject.id, chapterId: q.chapter?.id ?? '',
+      topicId: q.topicId ?? '',
       questionText: q.questionText,
       optionA: q.optionA, optionB: q.optionB, optionC: q.optionC, optionD: q.optionD,
       correctAnswer: q.correctAnswer, difficulty: q.difficulty,
@@ -139,6 +156,7 @@ export const AdminPage = () => {
     const payload = {
       subjectId: qForm.subjectId,
       chapterId: qForm.chapterId || undefined,
+      topicId: qForm.topicId || null,
       questionText: qForm.questionText,
       optionA: qForm.optionA, optionB: qForm.optionB, optionC: qForm.optionC, optionD: qForm.optionD,
       correctAnswer: qForm.correctAnswer,
@@ -159,7 +177,7 @@ export const AdminPage = () => {
     { id: 'overview', label: 'Overview', icon: '📊' },
     { id: 'users', label: 'Users', icon: '👥' },
     { id: 'questions', label: 'Question Bank', icon: '❓' },
-    { id: 'topics', label: 'Topics', icon: '📚' },
+    { id: 'topics', label: 'Curriculum & lessons', icon: '📚' },
   ];
 
   // ─── Render ─────────────────────────────────────────────────────────────────
@@ -397,6 +415,14 @@ export const AdminPage = () => {
                   <option value="MEDIUM">Medium</option>
                   <option value="HARD">Hard</option>
                 </select>
+                <select value={qTopicId} onChange={e => setQTopicId(e.target.value)} className="border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="">All Topics</option>
+                  {curriculum.flatMap(domain => domain.units.flatMap(unit => unit.topics.map(topic => <option key={topic.id} value={topic.id}>{domain.name} › {unit.name} › {topic.name}</option>)))}
+                </select>
+                <label className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700">
+                  <input type="checkbox" checked={qUnclassified} onChange={e => setQUnclassified(e.target.checked)} />
+                  Unclassified only
+                </label>
               </div>
 
               {/* Question Form Modal */}
@@ -425,6 +451,15 @@ export const AdminPage = () => {
                           </div>
                         </div>
                       )}
+                      <div>
+                        <label className="text-xs font-medium text-gray-600 mb-1 block">Curriculum Topic (optional)</label>
+                        <select value={qForm.topicId} onChange={e => setQForm(f => ({ ...f, topicId: e.target.value }))}
+                          className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                          <option value="">Unclassified</option>
+                          {curriculum.filter(domain => !qForm.subjectId || domain.id === qForm.subjectId).flatMap(domain => domain.units.flatMap(unit => unit.topics.map(topic => <option key={topic.id} value={topic.id}>{domain.name} › {unit.name} › {topic.name}</option>)))}
+                        </select>
+                        <p className="mt-1 text-xs text-slate-500">Only assign a topic when it is verified for this question.</p>
+                      </div>
                       <div>
                         <label className="text-xs font-medium text-gray-600 mb-1 block">Question Text *</label>
                         <textarea required rows={3} value={qForm.questionText} onChange={e => setQForm(f => ({ ...f, questionText: e.target.value }))}
@@ -496,6 +531,7 @@ export const AdminPage = () => {
                               {q.difficulty}
                             </Badge>
                             <span className="text-xs text-gray-400">{q.subject.name}{q.chapter ? ` › ${q.chapter.name}` : ''}</span>
+                            <span className={`text-xs ${q.topic ? 'text-emerald-700' : 'text-amber-700'}`}>{q.topic ? `Topic: ${q.topic.name}` : 'Unclassified'}</span>
                           </div>
                         </div>
                         <div className="flex gap-2 shrink-0">
@@ -524,9 +560,27 @@ export const AdminPage = () => {
           {section === 'topics' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📚" />} Topics</h2>
-                <p className="text-sm text-gray-500 mt-1">Subjects and their chapters</p>
+                <h2 className="text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📚" />} Curriculum &amp; lesson assignment</h2>
+                <p className="text-sm text-gray-500 mt-1">Review the canonical Domain → Unit → Topic map and assign lessons only when the match is known. Existing lessons remain unclassified until an admin assigns them.</p>
               </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {curriculum.map(domain => <Card key={domain.id} className="!p-4"><p className="font-semibold text-slate-900">{domain.name}</p><p className="mt-1 text-xs text-slate-600">{domain.units.length} units · {domain.topicCount} topics</p></Card>)}
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <select value={topicSubject} onChange={e => setTopicSubject(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                  <option value="">All domains</option>{(subjects || []).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+                <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={lessonUnclassified} onChange={e => setLessonUnclassified(e.target.checked)} /> Show unclassified lessons only</label>
+                <span className="text-xs text-slate-500">No topic is inferred from chapter names.</span>
+              </div>
+              {lessonsLoading ? <SkeletonCard /> : <div className="space-y-2">
+                {lessonsToClassify.map(lesson => {
+                  const options = curriculum.filter(domain => domain.id === lesson.chapter.subjectId).flatMap(domain => domain.units.flatMap(unit => unit.topics.map(topic => ({ id: topic.id, label: `${unit.name} › ${topic.name}` }))));
+                  return <Card key={lesson.id} className="!p-3"><div className="grid gap-3 sm:grid-cols-[1fr_minmax(220px,360px)] sm:items-center"><div><p className="font-medium text-slate-900">{lesson.name}</p><p className="mt-1 text-xs text-slate-500">{lesson.chapter.subject.name} › {lesson.chapter.name} · {lesson.topic ? `Currently: ${lesson.topic.name}` : 'Unclassified'}</p></div><select aria-label={`Assign topic for ${lesson.name}`} value={lesson.topicId ?? ''} disabled={assignLessonTopic.isPending} onChange={e => assignLessonTopic.mutate({ lessonId: lesson.id, topicId: e.target.value || null })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">Unclassified</option>{options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select></div></Card>;
+                })}
+                {lessonsToClassify.length === 0 && <Card><p className="py-6 text-center text-sm text-slate-500">No lessons match this filter.</p></Card>}
+              </div>}
+              <h3 className="pt-2 text-lg font-semibold text-slate-900">Legacy chapter inventory</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(subjects || []).map(s => (
                   <Card key={s.id}>

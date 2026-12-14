@@ -68,13 +68,39 @@ export class AdminController {
   async getQuestions(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       this.requireAdmin(req);
-      const { subjectId, chapterId, difficulty } = req.query;
-      const questions = await adminService.getQuestions(
-        subjectId as string,
-        chapterId as string,
-        difficulty as string
-      );
+      const { subjectId, chapterId, difficulty, unitId, topicId, unclassified } = req.query;
+      const questions = await adminService.getQuestions({
+        subjectId: subjectId as string | undefined,
+        chapterId: chapterId as string | undefined,
+        difficulty: difficulty as string | undefined,
+        unitId: unitId as string | undefined,
+        topicId: topicId as string | undefined,
+        unclassified: unclassified === 'true',
+      });
       res.json(successResponse(questions));
+    } catch (error) { next(error); }
+  }
+
+  async getLessonsForClassification(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      this.requireAdmin(req);
+      const { subjectId, chapterId, topicId, unclassified } = req.query;
+      const lessons = await adminService.getLessonsForClassification({
+        subjectId: subjectId as string | undefined,
+        chapterId: chapterId as string | undefined,
+        topicId: topicId as string | undefined,
+        unclassified: unclassified === 'true',
+      });
+      res.json(successResponse(lessons));
+    } catch (error) { next(error); }
+  }
+
+  async setLessonTopic(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      this.requireAdmin(req);
+      const { topicId, topicOrderIndex } = req.body as { topicId: string | null; topicOrderIndex?: number };
+      const lesson = await adminService.setLessonTopic(String(req.params.lessonId), topicId, topicOrderIndex);
+      res.json(successResponse(lesson, 'Lesson Topic assignment updated'));
     } catch (error) { next(error); }
   }
 

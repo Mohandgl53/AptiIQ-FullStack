@@ -12,6 +12,14 @@ const startTestSchema = z.object({
   subjectId: z.string().optional(),
   chapterId: z.string().optional(),
   questionCount: z.number().min(1).max(100).optional(),
+  scope: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('DOMAIN'), subjectId: z.string().min(1) }),
+    z.object({ type: z.literal('UNIT'), unitId: z.string().min(1) }),
+    z.object({ type: z.literal('TOPIC'), topicId: z.string().min(1) }),
+    z.object({ type: z.literal('TOPICS'), topicIds: z.array(z.string().min(1)).min(1).max(40) }),
+    z.object({ type: z.literal('LEGACY_CHAPTER'), chapterId: z.string().min(1), subjectId: z.string().optional() }),
+    z.object({ type: z.literal('ALL') }),
+  ]).optional(),
 });
 
 const saveAnswerSchema = z.object({
@@ -22,8 +30,8 @@ const saveAnswerSchema = z.object({
 });
 
 const violationSchema = z.object({
-  violationType: z.enum(['TAB_SWITCH', 'EXIT_FULLSCREEN', 'RIGHT_CLICK',
-    'tab-switch', 'fullscreen-exit', 'right-click', 'screen-change']),
+  violationType: z.enum(['TAB_SWITCH', 'EXIT_FULLSCREEN', 'RIGHT_CLICK', 'COPY_PASTE',
+    'tab-switch', 'fullscreen-exit', 'right-click', 'screen-change', 'copy-paste']),
 });
 
 router.use(authenticate);

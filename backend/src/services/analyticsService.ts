@@ -1,21 +1,59 @@
 import { prisma } from '../config/database.js';
+import { Prisma } from '@prisma/client';
+
+async function hasCurriculumSchema(): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ available: boolean }>>`
+    SELECT (
+      to_regclass('public.curriculum_units') IS NOT NULL
+      AND to_regclass('public.topics') IS NOT NULL
+      AND to_regclass('public.test_scope_topics') IS NOT NULL
+      AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tests' AND column_name = 'scope_type')
+      AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'test_answers' AND column_name = 'topic_id')
+      AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'test_answers' AND column_name = 'topic_name_snapshot')
+    ) AS available
+  `.catch(() => []);
+  return rows[0]?.available === true;
+}
 
 export class AnalyticsService {
   async getStudentAnalytics(userId: string) {
+    const hasCurriculum = await hasCurriculumSchema();
+    const answerSelect = {
+      isCorrect: true,
+      question: { select: { difficulty: true } },
+      ...(hasCurriculum ? {
+        topicNameSnapshot: true,
+        topic: { select: { name: true } },
+      } : {}),
+    } satisfies Prisma.TestAnswerSelect;
+    const selfTestSelect = {
+      id: true,
+      testType: true,
+      score: true,
+      durationSeconds: true,
+      completedAt: true,
+      subjectId: true,
+      chapterId: true,
+      totalQuestions: true,
+      correctAnswers: true,
+      incorrectAnswers: true,
+      subject: { select: { name: true } },
+      chapter: { select: { name: true } },
+      testAnswers: { select: answerSelect },
+      ...(hasCurriculum ? {
+        scopeType: true,
+        scopeNameSnapshot: true,
+        scopeUnit: { select: { name: true } },
+        scopeTopics: { select: { topic: { select: { name: true } } } },
+      } : {}),
+    } satisfies Prisma.TestSelect;
+
     // Fetch both self-practice tests AND teacher test submissions
     const [selfTests, teacherSubmissions] = await Promise.all([
       prisma.test.findMany({
         where: { userId, status: 'COMPLETED' },
         orderBy: { completedAt: 'desc' },
-        include: {
-          subject: { select: { name: true } },
-          chapter: { select: { name: true } },
-          testAnswers: {
-            include: {
-              question: { select: { subjectId: true, chapterId: true, difficulty: true } },
-            },
-          },
-        },
+        select: selfTestSelect,
       }),
       prisma.testSubmission.findMany({
         where: { studentId: userId },
@@ -152,6 +190,9 @@ export class AnalyticsService {
       isTeacherTest: false,
       subject: t.subject?.name || null,
       chapter: t.chapter?.name || null,
+      scopeType: 'scopeType' in t ? t.scopeType : null,
+      scopeName: ('scopeNameSnapshot' in t ? t.scopeNameSnapshot : null) || ('scopeUnit' in t ? t.scopeUnit?.name : null) || null,
+      topicNames: [...new Set(t.testAnswers.map((answer) => ('topicNameSnapshot' in answer ? answer.topicNameSnapshot : null) || ('topic' in answer ? answer.topic?.name : null)).filter((name): name is string => Boolean(name)))],
       score: Math.round(Number(t.score || 0)),
       totalQuestions: t.totalQuestions,
       correctAnswers: t.correctAnswers || 0,

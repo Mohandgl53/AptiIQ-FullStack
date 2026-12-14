@@ -1,47 +1,152 @@
-# AptiIQ
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./frontend/public/logo-dark.svg" />
+    <img src="./frontend/public/logo.svg" alt="AptiIQ animated logo" width="400" />
+  </picture>
+</p>
 
-AptiIQ is a full-stack aptitude learning platform for students, teachers, and administrators. Students work through structured lessons, take practice and classroom tests, and track their progress; teachers run classes, tests, and study materials; administrators manage users and curriculum content.
+<h1 align="center">AptiIQ</h1>
+
+<p align="center">
+  <strong>Master Aptitude Tests — Learn. Practice. Compete.</strong>
+</p>
+
+<p align="center">
+  A full-stack aptitude learning platform for students, teachers, and administrators.<br/>
+  Structured lessons, a timed test engine, classroom tools, analytics, and real-time updates — in one app.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/CI-GitHub_Actions-9B59B6?style=for-the-badge&amp;logo=githubactions&amp;logoColor=white" alt="CI with GitHub Actions" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&amp;logo=react&amp;logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" alt="TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&amp;logo=vite&amp;logoColor=white" alt="Vite 7" />
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&amp;logo=node.js&amp;logoColor=white" alt="Node.js 20 or newer" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&amp;logo=postgresql&amp;logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Prisma-6-2D3748?style=for-the-badge&amp;logo=prisma&amp;logoColor=white" alt="Prisma" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-9B59B6?style=for-the-badge" alt="MIT License" /></a>
+</p>
+
+---
+
+## Table of Contents
+
+- [About AptiIQ](#about-aptiiq)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Quick Start](#quick-start)
+- [Environment Variables](#environment-variables)
+- [Scripts](#scripts)
+- [Quality Checks](#quality-checks)
+- [Deployment](#deployment)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [License](#license)
+
+## About AptiIQ
+
+AptiIQ helps learners prepare for aptitude-based exams through a structured curriculum of subjects, units, and topics, with page-by-page lessons and worked examples you can read like a book. Students then take timed, topic-wise practice tests and classroom tests, watch their accuracy and streaks grow, and compare themselves on leaderboards and in tournaments. Teachers run classes, create tests and materials, and track every student's progress, while administrators manage users, questions, and curriculum content.
+
+| At a glance | |
+| --- | --- |
+| Frontend | `http://localhost:5173` (Vite dev server) |
+| Backend API | `http://localhost:3000/api` |
+| Health check | `GET http://localhost:3000/api/health` |
+| Database | PostgreSQL via Prisma ORM |
 
 ## Features
 
-- **Structured learning** — subjects, chapters, and paged lessons with progress tracking.
-- **Test engine** — timed practice tests, teacher-assigned tests, answer review, and anti-cheat signals.
-- **Classroom tools** — classes, join codes, assignments, materials, and grading for teachers.
-- **Analytics** — personal performance trends, subject strengths and weaknesses, and teacher dashboards.
-- **Leaderboards and tournaments** — college and global rankings with real-time score updates.
-- **Real-time notifications** — Socket.IO events for submissions, grading, and announcements.
-- **Secure accounts** — JWT access and refresh tokens, hashed passwords, rate limiting, lockout, and Google sign-in.
+### For students
 
-## Tech stack
+- **Structured curriculum** — subjects, units, and topics (Quantitative Aptitude, Logical Reasoning, Verbal Ability) with lessons and topic-tagged question banks.
+- **Book-style lesson reader** — page-by-page reading with formula cards, colour-highlighted headings and keywords, and worked examples split into step-by-step working + explanation lines, plus jump-to-section navigation and keyboard paging.
+- **Timed test engine** — practice and classroom tests with a sticky timer, question navigator, mark-for-review, keyboard shortcuts (`A`–`D`, arrow keys, `M`), submit confirmation, and fullscreen anti-cheat violation tracking.
+- **Progress analytics** — score trends, subject and difficulty breakdowns, test-mix charts, topic strengths, badges, and day streaks.
+- **Competition** — global and college leaderboards, tournaments, and real-time notifications for submissions, grading, and announcements.
+
+### For teachers
+
+- Classes with join codes, enrolled-student management, and class analytics.
+- Create lessons and tests, publish materials and announcements, and grade submissions.
+- Per-student progress tracking across lessons and tests.
+
+### For administrators
+
+- User management: search, block/unblock, delete, and role changes.
+- Question-bank and lesson classification tools (subject, chapter, unit, topic).
+- Platform-wide statistics.
+
+### Platform and security
+
+- JWT access + refresh tokens, bcrypt-hashed passwords, account lockout, and rate limiting.
+- **Google sign-in done right** — on the sign-in page it never auto-creates an account; a Google profile with no AptiIQ account is redirected to create one. On the create-account page, choosing **Student** or **Teacher** is mandatory before Google sign-up, and the API enforces it. There is no default role. See [docs/google-oauth.md](docs/google-oauth.md).
+- Password reset by email, Zod request validation, Helmet headers, and a strict CORS allow-list.
+- Real-time updates with Socket.IO, optional Redis caching, and Cloudinary-backed profile images.
+
+## Screenshots
+
+<p align="center">
+  <a href="./docs/assets/screenshots/landing.jpg"><img src="./docs/assets/screenshots/landing.jpg" alt="AptiIQ landing page" width="420" /></a><br/>
+  <sub><strong>Landing page</strong> — structured lessons, daily practice, and progress tracking.</sub>
+</p>
+
+<p align="center">
+  <a href="./docs/assets/screenshots/dashboard.jpg"><img src="./docs/assets/screenshots/dashboard.jpg" alt="AptiIQ student dashboard" width="420" /></a><br/>
+  <sub><strong>Student dashboard</strong> — streaks, accuracy, topic progress across domains, and analytics at a glance.</sub>
+</p>
+
+## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Zustand, Chart.js, Socket.IO client |
-| Backend | Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, Redis (optional cache), Socket.IO |
-| Auth and validation | JWT, bcryptjs, Zod, Google Identity Services |
-| Infrastructure | Docker Compose (local), Render (`render.yaml`), Vercel (frontend) |
+| Frontend | React 19, TypeScript 5.9, Vite 7, Tailwind CSS 3.4, React Router 7, TanStack Query 5, Zustand 5, Chart.js 4, Framer Motion, GSAP, `@react-three/fiber`, `react-pageflip`, Socket.IO client |
+| Backend | Node.js 20+, Express 4, TypeScript, Prisma 6 ORM, PostgreSQL, optional Redis, Socket.IO, Zod, bcryptjs |
+| Auth & validation | JWT (access + refresh), bcryptjs, Google Identity Services (`google-auth-library`) |
+| Infrastructure | Docker Compose (local services), Render blueprint (`render.yaml`), Vercel (frontend), GitHub Actions CI |
 
-## Repository layout
+## Project Structure
 
 ```
-AptiIQ App/
-├── frontend/        React + Vite single-page application
-├── backend/         Express API, Prisma schema, migrations, and seed data
-├── docs/            Deployment and Google OAuth guides
-├── render.yaml      Render blueprint for the API and database
-├── README.md
-└── LICENSE
+AptiIQ-FullStack/
+├── .github/workflows/     CI pipeline (type-check, lint, tests, build)
+├── docs/                  Guides (deployment, Google OAuth) and README screenshots
+├── backend/
+│   ├── prisma/            Schema, migrations, curriculum & lesson seed data
+│   ├── src/
+│   │   ├── config/        Database, logger, mailer, Redis, uploads
+│   │   ├── controllers/   HTTP handlers per domain
+│   │   ├── middleware/    Auth, validation, rate limiting, error handling
+│   │   ├── repositories/  Data access
+│   │   ├── routes/        API route definitions
+│   │   ├── services/      Business logic (auth, curriculum, tests, badges…)
+│   │   └── utils/         JWT, bcrypt, errors, responses
+│   ├── Dockerfile
+│   └── docker-compose.yml Local PostgreSQL + Redis
+├── frontend/
+│   ├── public/            Animated logo and favicon
+│   └── src/
+│       ├── app/           Router, providers, layouts
+│       ├── features/      auth · dashboard · learning · test-engine · teacher · student · admin · analytics · achievements …
+│       ├── services/      Typed API client
+│       ├── shared/        UI kit, hooks, types, constants
+│       └── theme/         Design tokens
+├── render.yaml            Render blueprint (API + PostgreSQL)
+├── LICENSE
+└── README.md
 ```
 
-## Prerequisites
+> Local-only material (agent skills, content-review scratch files, generated exports, one-off import scripts, screenshots, and `.env` files) is excluded via `.gitignore`, so a plain `git add .` stays clean.
 
-- Node.js 20 or newer
-- npm 10 or newer
-- PostgreSQL 15 or newer
-- Redis 7 (optional; the API runs without it and disables caching)
-- Docker (recommended for local PostgreSQL and Redis)
+## Quick Start
 
-## Quick start
+### Prerequisites
+
+- Node.js 20 or newer and npm 10 or newer
+- PostgreSQL 15 or newer (or Docker for the provided local services)
+- Redis 7 — optional; the API runs without it and simply disables caching
 
 ### 1. Start PostgreSQL and Redis
 
@@ -81,7 +186,15 @@ Open `http://localhost:5173`. `VITE_API_URL` must point at the API and end with 
 
 `npm run prisma:seed` creates local demo accounts and refuses to run when `NODE_ENV=production`. Passwords come from `SEED_ADMIN_PASSWORD`, `SEED_STUDENT_PASSWORD`, and `SEED_TEACHER_PASSWORD`; when those are unset the script generates random passwords and prints them once. Use these only on local, disposable databases and never on a publicly reachable deployment.
 
-## Environment variables
+Additional seed scripts load curriculum structure and lesson content:
+
+```bash
+npm run prisma:seed-curriculum   # syllabus structure (subjects → units → topics)
+npm run prisma:seed-lessons      # lesson content
+npm run prisma:seed-content      # question-bank content
+```
+
+## Environment Variables
 
 ### Backend (`backend/.env`)
 
@@ -94,6 +207,7 @@ Open `http://localhost:5173`. `VITE_API_URL` must point at the API and end with 
 | `FRONTEND_URL` | No | Origin used to build password-reset links (default `http://localhost:5173`). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Production | SMTP settings for password-reset emails. |
 | `UPLOADS_DIR` | Production | Absolute path to persistent upload storage. Defaults to `./uploads`. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Profile images | Cloudinary credentials. Keep them in the host's secret manager; never in the frontend or source control. |
 | `TRUST_PROXY_HOPS` | No | Number of trusted reverse proxies (default `0`; use `1` on Render). |
 | `PORT` | No | HTTP port (default `3000`). |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | No | Redis connection. Caching is skipped when Redis is unavailable. |
@@ -126,15 +240,19 @@ Never commit `.env` files. Use the host's secret manager for deployment values.
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the API with hot reload. |
+| `npm run dev` | Start the API with hot reload (tsx watch). |
 | `npm run build` | Compile TypeScript to `dist/`. |
 | `npm start` | Run the compiled API. |
 | `npm run prisma:generate` | Generate the Prisma client. |
 | `npm run prisma:migrate` | Create and apply development migrations. |
-| `npm run prisma:seed` | Seed demo data (development only). |
+| `npm run prisma:seed` | Seed demo accounts (development only). |
+| `npm run prisma:seed-curriculum` | Seed syllabus structure. |
+| `npm run prisma:seed-lessons` | Seed lesson content. |
+| `npm run prisma:seed-content` | Seed question-bank content. |
 | `npm run prisma:studio` | Open Prisma Studio. |
+| `npm run test:curriculum` | Build and run curriculum integration tests. |
 
-## Quality checks
+## Quality Checks
 
 ```bash
 cd backend && npm run build
@@ -145,20 +263,43 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs the same checks o
 
 ## Deployment
 
-- The API and PostgreSQL database are defined in `render.yaml`. Apply database migrations automatically with `prisma migrate deploy` before starting the server (the Docker image already does this).
-- The frontend is a static Vite build and can be hosted on Vercel, Netlify, or any CDN. Configure `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` in the host's environment settings.
-- Uploaded files are written to `UPLOADS_DIR`. Use a persistent volume in production; an ephemeral filesystem will lose files on restart.
+- The API and PostgreSQL database are defined in `render.yaml` (`autoDeploy: true`, health check at `/api/health`). The Docker image applies migrations with `prisma migrate deploy` before starting the server. Note the blueprint's demo warning: the free Render tier has ephemeral storage and the free database expires after 30 days — use paid plans for anything serious.
+- The frontend is a static Vite build and can be hosted on Vercel, Netlify, or any CDN. Configure `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` in the host's environment settings. A production build deliberately ignores localhost API URLs so a local `.env` can never leak into a deployed bundle.
+- Uploaded files are written to `UPLOADS_DIR`; use a persistent volume in production, since an ephemeral filesystem loses files on restart.
+- Profile photos go to Cloudinary; PostgreSQL stores the secure image URL and Cloudinary public ID. Other uploaded materials still use `UPLOADS_DIR`.
 
 See [docs/deployment.md](docs/deployment.md) for a step-by-step walkthrough and [docs/google-oauth.md](docs/google-oauth.md) for Google sign-in setup.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [docs/deployment.md](docs/deployment.md) | End-to-end deployment walkthrough |
+| [docs/google-oauth.md](docs/google-oauth.md) | Google OAuth client setup and the login/register intent policy |
+| [frontend/README.md](frontend/README.md) | Frontend setup and structure |
+| [backend/README.md](backend/README.md) | Backend API setup and features |
 
 ## Security
 
 - Report vulnerabilities privately through GitHub security advisories instead of opening a public issue.
-- Keep secrets in environment variables, never in source control.
+- Keep secrets in environment variables, never in source control. `.env` files are git-ignored by design.
 - Production startup fails fast when required secrets, `CORS_ORIGIN`, or `UPLOADS_DIR` are missing or unsafe.
+- Google sign-in distinguishes **login** from **register**: login never creates an account (missing accounts are redirected to registration), and registration requires an explicit Student/Teacher role enforced server-side.
 - Password-reset links are printed only in development; production requires SMTP and never logs reset tokens.
 - Run the demo seed script only in development; it creates demo accounts whose passwords are printed once.
 
+## Contributing
+
+Contributions are welcome:
+
+1. Fork the repository and create a branch: `git checkout -b feature/my-change`.
+2. Install dependencies in `frontend/` and `backend/`, copy each `.env.example` to `.env`, and start the local services (see [Quick Start](#quick-start)).
+3. Make your change, keeping frontend features under `src/features/<domain>` and backend logic in the matching `services` / `controllers` / `routes` layers.
+4. Run the quality checks above — type-check, lint, and build must pass.
+5. Open a pull request describing what changed and how you verified it.
+
+Please keep secrets out of commits and avoid adding generated or local-only files (build output, uploads, screenshots, scratch notes) — `.gitignore` covers the usual suspects.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Mohandgl53

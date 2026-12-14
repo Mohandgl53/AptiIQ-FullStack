@@ -84,6 +84,11 @@ const TournamentsPage = () => {
         <p className="text-sm text-gray-600">Compete globally, earn prizes, and showcase your skills</p>
       </motion.div>
 
+      <div role="status" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <AppIcon glyph="help" size={18} />
+        <p><span className="font-semibold">Tournaments are in development.</span> Participation, rankings and related features are being refined and may change.</p>
+      </div>
+
       {/* Stats Banner */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200">

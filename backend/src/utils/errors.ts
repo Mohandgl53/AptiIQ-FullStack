@@ -44,3 +44,16 @@ export class DatabaseError extends AppError {
     super(500, message, false);
   }
 }
+
+/**
+ * Raised when a Google sign-in (login intent) has no matching AptiIQ account.
+ * The client must send the user to account creation instead of logging in.
+ */
+export class GoogleAccountNotFoundError extends AppError {
+  code = 'GOOGLE_ACCOUNT_NOT_FOUND';
+
+  constructor(message: string = 'No account found for this Google account. Please create an account first.') {
+    super(404, message);
+    Object.setPrototypeOf(this, GoogleAccountNotFoundError.prototype);
+  }
+}

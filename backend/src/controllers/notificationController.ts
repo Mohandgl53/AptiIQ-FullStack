@@ -37,6 +37,14 @@ export class NotificationController {
       res.json(successResponse(null, 'Notification deleted'));
     } catch (error) { next(error); }
   }
+
+  async deleteAll(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user!.userId;
+      await notificationService.deleteAll(userId);
+      res.json(successResponse(null, 'All notifications cleared'));
+    } catch (error) { next(error); }
+  }
 }
 
 export const notificationController = new NotificationController();

@@ -46,7 +46,7 @@ type BadgeSeed = {
   name: string;
   description: string;
   icon: string;
-  criteriaType: 'FIRST_TEST' | 'PERFECT_SCORE' | 'STREAK_7' | 'STREAK_30' | 'TESTS_10' | 'TESTS_50' | 'HIGH_SCORER' | 'SUBJECT_MASTERY' | 'FAST_LEARNER';
+  criteriaType: 'FIRST_TEST' | 'FIRST_LESSON' | 'PERFECT_SCORE' | 'STREAK_3' | 'STREAK_7' | 'STREAK_14' | 'STREAK_30' | 'STREAK_100' | 'TESTS_5' | 'TESTS_10' | 'TESTS_25' | 'TESTS_50' | 'HIGH_SCORER' | 'SUBJECT_MASTERY' | 'FAST_LEARNER' | 'LESSONS_25' | 'DOMAIN_EXPLORER' | 'DIFFICULTY_CLIMBER' | 'IMPROVEMENT_20';
 };
 
 type CurriculumContent = {

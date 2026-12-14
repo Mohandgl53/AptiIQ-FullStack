@@ -2,12 +2,12 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.js';
 import { testService } from '../services/testService.js';
 import { successResponse } from '../utils/response.js';
-import { io } from '../index.js';
+import { socketService } from '../services/socketService.js';
 
 export class TestController {
   async startTest(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const { testType, subjectId, chapterId, questionCount } = req.body;
+      const { testType, subjectId, chapterId, questionCount, scope } = req.body;
       const userId = req.user!.userId;
       
       const test = await testService.startTest(userId, {
@@ -15,6 +15,7 @@ export class TestController {
         subjectId,
         chapterId,
         questionCount: questionCount || 15,
+        scope,
       });
       
       res.json(successResponse(test, 'Test started'));
@@ -63,9 +64,9 @@ export class TestController {
       
       const result = await testService.submitTest(String(testId), userId, answers);
 
-      // Emit leaderboard update to all connected clients
-      if (result) {
-        io.emit('leaderboard:update', { userId, score: result.score });
+      // Notify clients subscribed to the global leaderboard room
+      if (result?.status === 'COMPLETED') {
+        socketService.emitGlobalLeaderboardUpdate([]);
       }
 
       res.json(successResponse(result, 'Test submitted'));

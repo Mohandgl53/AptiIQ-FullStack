@@ -1,11 +1,15 @@
 # Dependencies
 node_modules/
 
-# Build output and TypeScript caches
+# Build output, caches, and TypeScript artifacts
 dist/
 dist-ssr/
 build/
+.vite/
+.cache/
+.eslintcache
 *.tsbuildinfo
+*.local
 
 # Test output and coverage
 coverage/
@@ -17,21 +21,30 @@ coverage/
 !.env.example
 !.env.*.example
 
-# Logs and runtime data
+# Logs, runtime data, and database backups
 logs/
+tmp/
 *.log
+*.pid
+*.tmp
+*.bak
+*.dump
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 backend/uploads/
+backend/src/generated/prisma/
 
-# Local tooling and editor files
+# Local tooling and OS files
 .vscode/
+!.vscode/extensions.json
 .idea/
 .vercel/
 .DS_Store
 Thumbs.db
+desktop.ini
 *.swp
 *.swo
 
@@ -45,3 +58,28 @@ frontend/.git-frontend-history/
 frontend/ARCHITECTURE.md
 frontend/TEST_CREDENTIALS.md
 Opencode last section session.md
+
+# Agent tooling installed locally (skills and their lockfile, not product code)
+.agents/
+skills-lock.json
+
+# Local content-review working area (authored source docs, import reports, audits)
+content-review/
+
+# One-off content import scripts, run once against a local database.
+# The durable artifacts (seed JSON, migrations, seed scripts) stay tracked.
+backend/prisma/import*.cjs
+backend/prisma/append*.cjs
+
+# Generated exports and ad-hoc screenshots at the repo root
+/*.pdf
+/*.docx
+/*.png
+/*.jpg
+/*.jpeg
+/screenshots/
+
+# Browser-test artifacts
+playwright-report/
+test-results/
+blob-report/

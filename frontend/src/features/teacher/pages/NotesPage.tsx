@@ -112,36 +112,37 @@ export const NotesPage = () => {
   );
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
       <TeacherNav />
-      <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex-1 min-w-0 space-y-5 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
             <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📝" />} Notes & Announcements</h1>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1">Share study materials and post class announcements</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Teaching Tools</p>
+              <h1 className="mt-0.5 text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2"><AppIcon glyph="📝" /> Notes & Announcements</h1>
+              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">Share study materials and post class announcements</p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => setShowAnnouncementModal(true)}>{<AppIcon glyph="📢" />} Announce</Button>
+              <Button variant="outline" size="sm" onClick={() => setShowAnnouncementModal(true)}><AppIcon glyph="📢" /> Announce</Button>
               <Button variant="primary" size="sm" onClick={() => setShowNoteModal(true)}>+ Add Note</Button>
             </div>
           </div>
         </motion.div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-gray-200">
+        <div className="flex gap-2 border-b border-[#E5DDD0] pb-2">
           <button onClick={() => setActiveTab('notes')}
-            className={`pb-3 px-4 text-sm font-medium transition-all ${activeTab === 'notes' ? 'text-secondary border-b-2 border-secondary' : 'text-gray-600 hover:text-primary'}`}>
-            {<AppIcon glyph="📚" />} Notes ({notes.length})
+            className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all inline-flex items-center gap-1.5 ${activeTab === 'notes' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-600 hover:bg-amber-50 hover:text-slate-900'}`}>
+            <AppIcon glyph="📚" /> Notes ({notes.length})
           </button>
           <button onClick={() => setActiveTab('announcements')}
-            className={`pb-3 px-4 text-sm font-medium transition-all ${activeTab === 'announcements' ? 'text-secondary border-b-2 border-secondary' : 'text-gray-600 hover:text-primary'}`}>
-            {<AppIcon glyph="📢" />} Announcements ({announcements.length})
+            className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all inline-flex items-center gap-1.5 ${activeTab === 'announcements' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-600 hover:bg-amber-50 hover:text-slate-900'}`}>
+            <AppIcon glyph="📢" /> Announcements ({announcements.length})
           </button>
         </div>
 
         {/* Search + filter */}
-        <Card>
+        <Card className="border border-[#E5DDD0] bg-[#FFFDF9]">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="flex-1">
               <Input placeholder={`Search ${activeTab}...`} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />

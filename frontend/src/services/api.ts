@@ -1,16 +1,23 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../shared/constants';
+import { useAuthStore } from '../features/auth/store/authStore';
+import { clearAuthSession, getAccessToken, getRefreshToken, getValidAccessToken, isAuthSessionExpired, refreshAuthAccessToken, startAuthSession } from '../features/auth/session';
 import type {
   Chapter,
   DashboardStats,
   Lesson,
   NotificationItem,
+  ProfileActivityDay,
+  ProfileLessonHistoryItem,
   Profile,
   StudentClass,
   Subject,
   TeacherAnalytics,
   TestDetail,
   TestHistoryItem,
+  CurriculumDomain,
+  CurriculumTopicLessons,
+  CurriculumTestScope,
 } from '../shared/types';
 
 // Create axios instance
@@ -22,12 +29,44 @@ export const apiClient = axios.create({
   },
 });
 
+const resolveProfilePictureUrl = (value: string | null | undefined): string | undefined => {
+  if (!value) return undefined;
+  try {
+    // Older uploads may already be stored as `/uploads/...` paths. Resolve
+    // those against the API origin instead of the frontend origin.
+    return new URL(value, API_BASE_URL).toString();
+  } catch {
+    return undefined;
+  }
+};
+
+const clearExpiredSession = () => {
+  useAuthStore.getState().logout();
+  if (window.location.pathname !== '/login') window.location.href = '/login';
+};
+
+const isAuthEndpoint = (url?: string) => /\/auth\/(?:login|register|google|refresh|logout)(?:[/?]|$)/.test(url || '');
+
 // Request interceptor
 apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('accessToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+  async (config) => {
+    if (isAuthEndpoint(config.url)) return config;
+
+    const token = getAccessToken();
+    const refreshToken = getRefreshToken();
+    if (!token && !refreshToken) return config;
+
+    if (isAuthSessionExpired()) {
+      clearExpiredSession();
+      return Promise.reject(new Error('Your session has expired. Please sign in again.'));
+    }
+
+    // Refresh shortly before JWT expiry so concurrent dashboard requests do not
+    // first fail with 401 and then race separate refresh calls.
+    const validToken = await getValidAccessToken();
+    const tokenToUse = validToken || token;
+    if (tokenToUse) {
+      config.headers.Authorization = `Bearer ${tokenToUse}`;
     }
     return config;
   },
@@ -41,32 +80,22 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config;
     
     // Handle 401 and try to refresh token
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !isAuthEndpoint(originalRequest.url) && !originalRequest._retry) {
       originalRequest._retry = true;
-      
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        try {
-          const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-            refreshToken,
-          });
-          
-          const { accessToken } = response.data.data;
-          localStorage.setItem('accessToken', accessToken);
-          
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          return apiClient(originalRequest);
-        } catch (refreshError) {
-          // Refresh failed, logout
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          window.location.href = '/login';
-          return Promise.reject(refreshError);
-        }
-      } else {
-        localStorage.removeItem('accessToken');
-        window.location.href = '/login';
+
+      if (isAuthSessionExpired()) {
+        clearExpiredSession();
+        return Promise.reject(new Error('Your session has expired. Please sign in again.'));
       }
+
+      const accessToken = await refreshAuthAccessToken();
+      if (!accessToken) {
+        clearExpiredSession();
+        return Promise.reject(error);
+      }
+
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+      return apiClient(originalRequest);
     }
     
     return Promise.reject(error);
@@ -125,8 +154,7 @@ export const api = {
       
       // Store tokens
       if (response.accessToken) {
-        localStorage.setItem('accessToken', response.accessToken);
-        localStorage.setItem('refreshToken', response.refreshToken);
+        startAuthSession(response.accessToken, response.refreshToken);
       }
       
       // Normalize role to lowercase and return user with proper type
@@ -136,7 +164,7 @@ export const api = {
         name: response.user.name,
         role: response.user.role.toLowerCase() as 'student' | 'teacher' | 'admin',
         college: response.user.college,
-        profilePicture: response.user.profilePictureUrl,
+        profilePicture: resolveProfilePictureUrl(response.user.profilePictureUrl),
         linkedIn: response.user.linkedinUrl,
         badges: response.user.badges,
         createdAt: response.user.createdAt,
@@ -171,8 +199,7 @@ export const api = {
       
       // Store tokens
       if (response.accessToken) {
-        localStorage.setItem('accessToken', response.accessToken);
-        localStorage.setItem('refreshToken', response.refreshToken);
+        startAuthSession(response.accessToken, response.refreshToken);
       }
       
       // Normalize role to lowercase and return user with proper type
@@ -182,7 +209,7 @@ export const api = {
         name: response.user.name,
         role: response.user.role.toLowerCase() as 'student' | 'teacher' | 'admin',
         college: response.user.college,
-        profilePicture: response.user.profilePictureUrl,
+        profilePicture: resolveProfilePictureUrl(response.user.profilePictureUrl),
         linkedIn: response.user.linkedinUrl,
         badges: response.user.badges,
         createdAt: response.user.createdAt,
@@ -190,15 +217,17 @@ export const api = {
     },
     
     logout: async () => {
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        await apiClient.post('/auth/logout', { refreshToken });
+      const refreshToken = getRefreshToken();
+      try {
+        if (refreshToken) {
+          await apiClient.post('/auth/logout', { refreshToken });
+        }
+      } finally {
+        clearAuthSession();
       }
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
     },
 
-    googleLogin: async (idToken: string) => {
+    googleLogin: async (idToken: string, role?: 'student' | 'teacher', intent: 'login' | 'register' = 'login') => {
       const response = await apiPost<{
         user: {
           id: string; email: string; name: string; role: string;
@@ -209,11 +238,10 @@ export const api = {
         };
         accessToken: string;
         refreshToken: string;
-      }>('/auth/google', { idToken });
+      }>('/auth/google', { idToken, intent, ...(role ? { role } : {}) });
 
       if (response.accessToken) {
-        localStorage.setItem('accessToken', response.accessToken);
-        localStorage.setItem('refreshToken', response.refreshToken);
+        startAuthSession(response.accessToken, response.refreshToken);
       }
 
       return {
@@ -222,7 +250,7 @@ export const api = {
         name: response.user.name,
         role: response.user.role.toLowerCase() as 'student' | 'teacher' | 'admin',
         college: response.user.college,
-        profilePicture: response.user.profilePictureUrl,
+        profilePicture: resolveProfilePictureUrl(response.user.profilePictureUrl),
         linkedIn: response.user.linkedinUrl,
         badges: response.user.badges,
         createdAt: response.user.createdAt,
@@ -245,6 +273,11 @@ export const api = {
     getAll: async () => {
       return apiGet<Subject[]>('/learning/subjects');
     },
+  },
+
+  curriculum: {
+    getAll: async () => apiGet<CurriculumDomain[]>('/learning/curriculum'),
+    getTopicLessons: async (topicId: string) => apiGet<CurriculumTopicLessons>(`/learning/curriculum/topics/${topicId}/lessons`),
   },
   
   chapters: {
@@ -276,12 +309,13 @@ export const api = {
   },
   
   tests: {
-    start: async (testType: string, subjectId?: string, chapterId?: string, questionCount?: number) => {
+    start: async (testType: string, subjectId?: string, chapterId?: string, questionCount?: number, scope?: CurriculumTestScope) => {
       return apiPost<unknown>('/tests/start', {
         testType,
         subjectId,
         chapterId,
         questionCount: questionCount || 15,
+        scope,
       });
     },
     
@@ -348,6 +382,8 @@ export const api = {
         durationSeconds: number | null;
         status: string;
         completedAt: string | null;
+        scopeType?: string | null;
+        scopeNameSnapshot?: string | null;
         subject?: { name: string } | null;
         chapter?: { name: string } | null;
         testAnswers: Array<{
@@ -355,6 +391,9 @@ export const api = {
           questionId: string;
           selectedAnswer: string | null;
           isCorrect: boolean | null;
+          topicId?: string | null;
+          topicNameSnapshot?: string | null;
+          topic?: { id: string; name: string } | null;
           question: {
             id: string;
             questionText: string;
@@ -408,6 +447,7 @@ export const api = {
         recentTests: Array<{
           id: string; testType: string; isTeacherTest: boolean;
           subject: string | null; chapter: string | null;
+          scopeType?: string | null; scopeName?: string | null; topicNames?: string[];
           score: number; totalQuestions: number; correctAnswers: number;
           incorrectAnswers: number; durationSeconds: number | null; completedAt: string | null;
         }>;
@@ -417,15 +457,27 @@ export const api = {
   
   profile: {
     get: async () => {
-      return apiGet<Profile>('/profile');
+      const profile = await apiGet<Profile>('/profile');
+      return { ...profile, profilePictureUrl: resolveProfilePictureUrl(profile.profilePictureUrl) };
     },
 
     update: async (data: Record<string, unknown>) => {
-      return apiPut<Profile>('/profile', data);
+      const profile = await apiPut<Profile>('/profile', data);
+      return { ...profile, profilePictureUrl: resolveProfilePictureUrl(profile.profilePictureUrl) };
     },
 
-    changePassword: async (currentPassword: string, newPassword: string) => {
+    changePassword: async (currentPassword: string | undefined, newPassword: string) => {
       return apiPut<unknown>('/profile/password', { currentPassword, newPassword });
+    },
+
+    deleteAccount: async (data: { password?: string; confirmation: string }) => {
+      const response = await apiClient.delete('/profile/account', { data });
+      return response as unknown as { deleted: boolean };
+    },
+
+    exportData: async () => {
+      const response = await apiClient.get('/profile/export', { responseType: 'blob' });
+      return response as unknown as Blob;
     },
 
     getStats: async () => {
@@ -436,12 +488,21 @@ export const api = {
         currentStreak: number;
         longestStreak: number;
         subjectAccuracy: Array<{ subject: string; accuracy: number; testsCount: number }>;
+        topicStrengths: Array<{ id: string; topic: string; subject: string; completedLessons: number; totalLessons: number; testsCount: number; questionsCount: number; averageScore: number | null }>;
         performanceOverTime: Array<{ date: string; score: number }>;
       }>('/profile/stats');
     },
 
     getTestHistory: async (limit = 10) => {
       return apiGet<TestHistoryItem[]>(`/profile/test-history?limit=${limit}`);
+    },
+
+    getLessonHistory: async (limit = 20) => {
+      return apiGet<ProfileLessonHistoryItem[]>(`/profile/lesson-history?limit=${limit}`);
+    },
+
+    getActivity: async (year: number) => {
+      return apiGet<{ year: number; activities: ProfileActivityDay[]; totalActivities: number; activeDays: number }>(`/profile/activity?year=${year}`);
     },
   },
   
@@ -528,6 +589,20 @@ export const api = {
   },
 
   upload: {
+    profileImage: async (file: File, onProgress?: (percent: number) => void): Promise<{ fileUrl: string; fileName: string; size: number; mimeType: string }> => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await apiClient.post('/upload/profile-image', formData, {
+        // Override apiClient's global JSON default so the browser sends a
+        // multipart boundary and Multer can read the `file` part.
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60_000,
+        onUploadProgress: (event) => {
+          if (event.total) onProgress?.(Math.round((event.loaded / event.total) * 100));
+        },
+      });
+      return response as unknown as { fileUrl: string; fileName: string; size: number; mimeType: string };
+    },
     file: async (file: File): Promise<{ fileUrl: string; fileName: string; size: number; mimeType: string }> => {
       const formData = new FormData();
       formData.append('file', file);
@@ -568,6 +643,9 @@ export const api = {
     delete: async (notificationId: string) => {
       return apiDelete<unknown>(`/notifications/${notificationId}`);
     },
+    deleteAll: async () => {
+      return apiDelete<unknown>('/notifications');
+    },
   },
 
   admin: {
@@ -606,11 +684,14 @@ export const api = {
     deleteUser: async (userId: string) => apiDelete<unknown>(`/admin/users/${userId}`),
     changeUserRole: async (userId: string, role: string) =>
       apiPut<unknown>(`/admin/users/${userId}/role`, { role }),
-    getQuestions: async (subjectId?: string, chapterId?: string, difficulty?: string) => {
+    getQuestions: async (subjectId?: string, chapterId?: string, difficulty?: string, filters: { unitId?: string; topicId?: string; unclassified?: boolean } = {}) => {
       const params = new URLSearchParams();
       if (subjectId) params.set('subjectId', subjectId);
       if (chapterId) params.set('chapterId', chapterId);
       if (difficulty) params.set('difficulty', difficulty);
+      if (filters.unitId) params.set('unitId', filters.unitId);
+      if (filters.topicId) params.set('topicId', filters.topicId);
+      if (filters.unclassified) params.set('unclassified', 'true');
       const qs = params.toString();
       return apiGet<Array<{
         id: string;
@@ -622,10 +703,18 @@ export const api = {
         correctAnswer: string;
         difficulty: string;
         explanation?: string;
-        subject: { name: string };
-        chapter?: { name: string } | null;
+        subject: { id: string; name: string };
+        chapter?: { id: string; name: string } | null;
+        topicId?: string | null;
+        topic?: { id: string; name: string; unit: { id: string; name: string } } | null;
       }>>(`/admin/questions${qs ? `?${qs}` : ''}`);
     },
+    getLessonsForClassification: async (filters: { subjectId?: string; chapterId?: string; topicId?: string; unclassified?: boolean } = {}) => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key, String(value)); });
+      return apiGet<Array<{ id: string; name: string; topicId: string | null; topicOrderIndex: number | null; chapter: { id: string; name: string; subjectId: string; subject: { id: string; name: string } }; topic: { id: string; name: string; unitId: string } | null }>>(`/admin/lessons/classification${params.size ? `?${params}` : ''}`);
+    },
+    setLessonTopic: async (lessonId: string, topicId: string | null, topicOrderIndex?: number) => apiPut<unknown>(`/admin/lessons/${lessonId}/topic`, { topicId, topicOrderIndex }),
     createQuestion: async (data: {
       subjectId: string;
       chapterId?: string;
@@ -821,7 +910,11 @@ export const api = {
       }>>(`/student/classes/${classId}/materials`);
     },
 
-    submitTeacherTest: async (testId: string, answers: Record<string, string>) => {
+    submitTeacherTest: async (
+      testId: string,
+      answers: Record<string, string>,
+      violationMeta?: { violationCount?: number; autoSubmitted?: boolean; violations?: Array<{ type: string; timestamp?: string }> }
+    ) => {
       return apiPost<{
         id: string;
         score: number;
@@ -830,7 +923,11 @@ export const api = {
         totalQuestions: number;
         percentage: number;
         submittedAt: string;
-      }>(`/student/tests/${testId}/submit`, { answers });
+      }>(`/student/tests/${testId}/submit`, { answers, ...violationMeta });
+    },
+
+    recordViolation: async (testId: string, violationType: string) => {
+      return apiPost<{ recorded: boolean; violationType: string }>(`/student/tests/${testId}/violation`, { violationType });
     },
 
     getTestResult: async (testId: string) => {

@@ -1,5 +1,6 @@
 import { prisma } from '../config/database.js';
 import { logger } from '../config/logger.js';
+import { calendarDayKey, previousCalendarDay } from '../utils/calendar.js';
 
 // ── Badge criteria definitions ────────────────────────────────────────────────
 // Each entry maps a criteriaType to a check function.
@@ -16,7 +17,37 @@ interface BadgeContext {
   subjectId?: string;
 }
 
+async function currentStreakAtLeast(userId: string, days: number): Promise<boolean> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { currentStreak: true } });
+  return (user?.currentStreak || 0) >= days;
+}
+
 const BADGE_CRITERIA: BadgeCriteria[] = [
+  {
+    criteriaType: 'FIRST_LESSON',
+    check: async (userId) => (await prisma.lessonProgress.count({ where: { userId, completed: true } })) >= 1,
+  },
+  {
+    criteriaType: 'LESSONS_25',
+    check: async (userId) => (await prisma.lessonProgress.count({ where: { userId, completed: true } })) >= 25,
+  },
+  {
+    criteriaType: 'DOMAIN_EXPLORER',
+    check: async (userId) => {
+      const completed = await prisma.lessonProgress.findMany({
+        where: { userId, completed: true },
+        select: { lesson: { select: { chapter: { select: { subject: { select: { name: true } } } } } } },
+      });
+      const domains = new Set<string>();
+      for (const item of completed) {
+        const name = item.lesson.chapter.subject.name.toLowerCase();
+        if (name.includes('quant')) domains.add('quantitative');
+        if (name.includes('reason')) domains.add('reasoning');
+        if (name.includes('verbal') || name.includes('english')) domains.add('verbal');
+      }
+      return domains.size === 3;
+    },
+  },
   {
     criteriaType: 'FIRST_TEST',
     check: async (userId) => {
@@ -37,11 +68,19 @@ const BADGE_CRITERIA: BadgeCriteria[] = [
     },
   },
   {
+    criteriaType: 'STREAK_3',
+    check: (userId) => currentStreakAtLeast(userId, 3),
+  },
+  {
     criteriaType: 'STREAK_7',
     check: async (userId) => {
       const user = await prisma.user.findUnique({ where: { id: userId }, select: { currentStreak: true } });
       return (user?.currentStreak || 0) >= 7;
     },
+  },
+  {
+    criteriaType: 'STREAK_14',
+    check: (userId) => currentStreakAtLeast(userId, 14),
   },
   {
     criteriaType: 'STREAK_30',
@@ -51,11 +90,35 @@ const BADGE_CRITERIA: BadgeCriteria[] = [
     },
   },
   {
+    criteriaType: 'STREAK_100',
+    check: (userId) => currentStreakAtLeast(userId, 100),
+  },
+  {
+    criteriaType: 'TESTS_5',
+    check: async (userId) => {
+      const [self, classTests] = await Promise.all([
+        prisma.test.count({ where: { userId, status: 'COMPLETED' } }),
+        prisma.testSubmission.count({ where: { studentId: userId } }),
+      ]);
+      return self + classTests >= 5;
+    },
+  },
+  {
     criteriaType: 'TESTS_10',
     check: async (userId) => {
       const count = await prisma.test.count({ where: { userId, status: 'COMPLETED' } });
       const teacherCount = await prisma.testSubmission.count({ where: { studentId: userId } });
       return count + teacherCount >= 10;
+    },
+  },
+  {
+    criteriaType: 'TESTS_25',
+    check: async (userId) => {
+      const [self, classTests] = await Promise.all([
+        prisma.test.count({ where: { userId, status: 'COMPLETED' } }),
+        prisma.testSubmission.count({ where: { studentId: userId } }),
+      ]);
+      return self + classTests >= 25;
     },
   },
   {
@@ -74,6 +137,34 @@ const BADGE_CRITERIA: BadgeCriteria[] = [
         where: { userId, status: 'COMPLETED', score: { gte: 90 } },
       });
       return !!highScore;
+    },
+  },
+  {
+    criteriaType: 'DIFFICULTY_CLIMBER',
+    check: async (userId) => {
+      const correctHardAnswers = await prisma.testAnswer.count({
+        where: {
+          isCorrect: true,
+          question: { difficulty: 'HARD' },
+          test: { is: { userId, status: 'COMPLETED' } },
+        },
+      });
+      return correctHardAnswers >= 20;
+    },
+  },
+  {
+    criteriaType: 'IMPROVEMENT_20',
+    check: async (userId, ctx) => {
+      const tests = await prisma.test.findMany({
+        where: { userId, status: 'COMPLETED', completedAt: { not: null } },
+        orderBy: { completedAt: 'desc' },
+        select: { score: true },
+        take: 2,
+      });
+      if (tests.length < 2) return false;
+      const newest = ctx?.score ?? Number(tests[0].score || 0);
+      const previous = Number(tests[1].score || 0);
+      return newest - previous >= 20;
     },
   },
   {
@@ -142,25 +233,23 @@ export class BadgeService {
   async updateStreak(userId: string): Promise<{ currentStreak: number; longestStreak: number; isNewDay: boolean }> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { currentStreak: true, longestStreak: true, lastActiveDate: true },
+      select: { currentStreak: true, longestStreak: true, lastActiveDate: true, timezone: true },
     });
     if (!user) return { currentStreak: 0, longestStreak: 0, isNewDay: false };
 
     const now = new Date();
-    const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const lastActive = user.lastActiveDate;
+    const timeZone = user.timezone || 'UTC';
+    const todayKey = calendarDayKey(now, timeZone);
 
     // Already updated today — no change
     if (lastActive) {
-      const lastActiveDay = new Date(Date.UTC(
-        lastActive.getUTCFullYear(), lastActive.getUTCMonth(), lastActive.getUTCDate()
-      ));
-      if (lastActiveDay.getTime() === todayUTC.getTime()) {
+      const lastActiveKey = calendarDayKey(lastActive, timeZone);
+      if (lastActiveKey === todayKey) {
         return { currentStreak: user.currentStreak, longestStreak: user.longestStreak, isNewDay: false };
       }
 
-      const yesterdayUTC = new Date(todayUTC.getTime() - 24 * 60 * 60 * 1000);
-      const isConsecutive = lastActiveDay.getTime() === yesterdayUTC.getTime();
+      const isConsecutive = lastActiveKey === previousCalendarDay(todayKey);
 
       const newStreak = isConsecutive ? user.currentStreak + 1 : 1;
       const newLongest = Math.max(newStreak, user.longestStreak);

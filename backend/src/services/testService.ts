@@ -4,34 +4,24 @@ import { NotFoundError, AuthorizationError, ValidationError } from '../utils/err
 import { logger } from '../config/logger.js';
 import { badgeService } from './badgeService.js';
 import seedrandom from 'seedrandom';
+import { CurriculumTestScope, questionScopeService } from './questionScopeService.js';
 
 interface TestConfig {
   testType: 'PRACTICE' | 'CHAPTER' | 'FULL';
   subjectId?: string;
   chapterId?: string;
   questionCount: number;
+  scope?: CurriculumTestScope;
 }
 
 export class TestService {
   async startTest(userId: string, config: TestConfig) {
-    // Fetch questions based on test type
-    let questions;
-    
-    if (config.testType === 'CHAPTER' && config.chapterId) {
-      questions = await prisma.question.findMany({
-        where: { chapterId: config.chapterId },
-      });
-    } else if (config.subjectId) {
-      questions = await prisma.question.findMany({
-        where: { subjectId: config.subjectId },
-      });
-    } else {
-      questions = await prisma.question.findMany();
-    }
-
-    if (questions.length === 0) {
-      throw new ValidationError('No questions available for this test');
-    }
+    const resolvedScope = await questionScopeService.resolve(config);
+    await questionScopeService.assertHasQuestions(resolvedScope.where);
+    const questions = await prisma.question.findMany({
+      where: resolvedScope.where,
+      include: { topic: { select: { id: true, name: true } } },
+    });
 
     // Generate seed for reproducible randomization
     const seed = `${userId}-${Date.now()}`;
@@ -46,8 +36,14 @@ export class TestService {
       data: {
         userId,
         testType: config.testType,
-        subjectId: config.subjectId,
-        chapterId: config.chapterId,
+        subjectId: resolvedScope.subjectId,
+        chapterId: resolvedScope.chapterId,
+        scopeType: resolvedScope.scopeType,
+        scopeNameSnapshot: resolvedScope.scopeNameSnapshot,
+        scopeUnitId: resolvedScope.scopeUnitId,
+        ...(resolvedScope.topicIds.length > 0 && {
+          scopeTopics: { create: resolvedScope.topicIds.map((topicId) => ({ topicId })) },
+        }),
         startedAt: new Date(),
         totalQuestions: selectedQuestions.length,
         status: 'IN_PROGRESS',
@@ -60,6 +56,8 @@ export class TestService {
       data: selectedQuestions.map((q) => ({
         testId: test.id,
         questionId: q.id,
+        topicId: q.topicId,
+        topicNameSnapshot: q.topic?.name ?? null,
       })),
     });
 
@@ -71,6 +69,7 @@ export class TestService {
       include: {
         testAnswers: {
           include: {
+            topic: { select: { id: true, name: true } },
             question: {
               select: {
                 id: true,
@@ -153,27 +152,10 @@ export class TestService {
     );
   }
 
-  async submitTest(testId: string, userId: string, bodyAnswers?: Record<string, string>) {
-    const test = await testRepository.findById(testId);
-
-    if (!test) throw new NotFoundError('Test');
-    if (test.userId !== userId) throw new AuthorizationError('Not authorized');
-    if (test.status !== 'IN_PROGRESS') throw new ValidationError('Test already submitted');
-
-    // If frontend sent answers in the body, save them all first (overrides fire-and-forget)
-    if (bodyAnswers && Object.keys(bodyAnswers).length > 0) {
-      await Promise.all(
-        Object.entries(bodyAnswers).map(([questionId, selectedAnswer]) =>
-          testRepository.saveAnswer(testId, questionId, selectedAnswer, false, 0)
-        )
-      );
-    }
-
-    // Re-fetch after saving body answers to get latest selectedAnswer values
+  private async finalizeTest(testId: string, userId: string, targetStatus: 'COMPLETED' | 'AUTO_SUBMITTED') {
     const freshTest = await testRepository.findById(testId);
     if (!freshTest) throw new NotFoundError('Test');
 
-    // Calculate score
     const answers = freshTest.testAnswers;
     let correctCount = 0;
 
@@ -188,23 +170,72 @@ export class TestService {
 
     const score = answers.length > 0 ? (correctCount / answers.length) * 100 : 0;
     const incorrectCount = answers.filter(a => a.selectedAnswer && a.selectedAnswer !== a.question.correctAnswer).length;
-    const durationSeconds = Math.floor((Date.now() - test.startedAt.getTime()) / 1000);
+    const durationSeconds = Math.max(0, Math.floor((Date.now() - freshTest.startedAt.getTime()) / 1000));
 
-    await testRepository.submitTest(testId, score, correctCount, incorrectCount, durationSeconds);
+    await testRepository.submitTest(testId, score, correctCount, incorrectCount, durationSeconds, targetStatus);
 
-    logger.info('Test submitted', { testId, userId, score, correctCount, totalQuestions: answers.length });
+    logger.info(targetStatus === 'AUTO_SUBMITTED' ? 'Test auto-submitted due to violations' : 'Test submitted', {
+      testId,
+      userId,
+      score,
+      correctCount,
+      totalQuestions: answers.length,
+    });
 
-    badgeService.onActivity(userId, { score, testType: test.testType }).catch(err =>
-      logger.error('Badge/streak update failed after test submit', { err })
-    );
+    import('./notificationService.js')
+      .then(({ notificationService }) =>
+        notificationService.push(userId, {
+          category: 'testActivity',
+          title: targetStatus === 'AUTO_SUBMITTED' ? 'Test Auto-Submitted' : 'Test Completed',
+          message: `Scored ${Math.round(score)}% (${correctCount}/${answers.length} correct) in ${freshTest.scopeNameSnapshot || freshTest.testType}.`,
+          type: targetStatus === 'AUTO_SUBMITTED' ? 'WARNING' : score >= 70 ? 'SUCCESS' : 'INFO',
+          icon: targetStatus === 'AUTO_SUBMITTED' ? '⚠️' : score >= 70 ? '🎯' : '📊',
+        }),
+      )
+      .catch(err => logger.error('Test completion notification failed', { err }));
+
+    if (targetStatus === 'COMPLETED') {
+      badgeService.onActivity(userId, { score, testType: freshTest.testType })
+        .then(async ({ newBadges }) => {
+          const { notificationService } = await import('./notificationService.js');
+          return Promise.all(newBadges.map((name) => notificationService.push(userId, {
+            title: 'Badge earned', message: `You earned the "${name}" badge.`, type: 'ACHIEVEMENT', category: 'achievements', icon: '🏅',
+          })));
+        })
+        .catch(err => logger.error('Badge/streak update failed after test submit', { err }));
+    }
 
     return testRepository.findById(testId);
+  }
+
+  async submitTest(testId: string, userId: string, bodyAnswers?: Record<string, string>) {
+    const test = await testRepository.findById(testId);
+
+    if (!test) throw new NotFoundError('Test');
+    if (test.userId !== userId) throw new AuthorizationError('Not authorized');
+
+    if (test.status === 'AUTO_SUBMITTED') {
+      return test.completedAt ? test : this.finalizeTest(testId, userId, 'AUTO_SUBMITTED');
+    }
+
+    if (test.status !== 'IN_PROGRESS') throw new ValidationError('Test already submitted');
+
+    // If frontend sent answers in the body, save them all first (overrides fire-and-forget)
+    if (bodyAnswers && Object.keys(bodyAnswers).length > 0) {
+      await Promise.all(
+        Object.entries(bodyAnswers).map(([questionId, selectedAnswer]) =>
+          testRepository.saveAnswer(testId, questionId, selectedAnswer, false, 0)
+        )
+      );
+    }
+
+    return this.finalizeTest(testId, userId, 'COMPLETED');
   }
 
   async recordViolation(testId: string, userId: string, violationType: string) {
     const test = await prisma.test.findUnique({
       where: { id: testId },
-      select: { userId: true, status: true, violationCount: true },
+      select: { userId: true, status: true },
     });
 
     if (!test) throw new NotFoundError('Test');
@@ -217,12 +248,11 @@ export class TestService {
       'fullscreen-exit': 'EXIT_FULLSCREEN',
       'right-click': 'RIGHT_CLICK',
       'screen-change': 'TAB_SWITCH', // closest equivalent
+      'copy-paste': 'COPY_PASTE',
     };
     const normalizedType = typeMap[violationType] || violationType;
 
-    await testRepository.recordViolation(testId, userId, normalizedType);
-
-    const newViolationCount = test.violationCount + 1;
+    const newViolationCount = await testRepository.recordViolation(testId, userId, normalizedType);
 
     logger.warn('Test violation recorded', {
       testId,
@@ -231,14 +261,9 @@ export class TestService {
       count: newViolationCount,
     });
 
-    // Auto-submit if 3 violations
-    if (newViolationCount >= 3) {
-      await prisma.test.update({
-        where: { id: testId },
-        data: { status: 'AUTO_SUBMITTED' },
-      });
-
-      logger.warn('Test auto-submitted due to violations', { testId, userId });
+    // Auto-submit and grade once 3 warnings are exceeded so score/completion are persisted
+    if (newViolationCount > 3) {
+      await this.finalizeTest(testId, userId, 'AUTO_SUBMITTED');
 
       return {
         violationCount: newViolationCount,

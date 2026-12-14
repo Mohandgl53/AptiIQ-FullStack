@@ -1,162 +1,151 @@
 import { AppIcon } from '../../../shared/ui/AppIcon';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useQuery } from '@tanstack/react-query';
 import { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { api } from '../../../services/api';
 import { QUERY_KEYS } from '../../../shared/constants';
-import { Button } from '../../../shared/ui/Button';
-import { Input } from '../../../shared/ui/Input';
-import { useToast } from '../../../shared/hooks/useToast';
-import { useAuthStore } from '../../auth/store/authStore';
-import { getErrorMessage } from '../../../shared/utils/errors';
-import type { TestHistoryItem } from '../../../shared/types';
+import { AvatarImage } from '../../../shared/ui/AvatarImage';
+import { Settings } from 'lucide-react';
+import type { ProfileActivityDay } from '../../../shared/types';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
-type ContentTab = 'test history' | 'lessons' | 'achievements' | 'solutions';
-interface ProfileForm { name: string; college: string; linkedinUrl: string; }
-interface PasswordForm { currentPassword: string; newPassword: string; confirmPassword: string; }
-
-// ── Circular ring component ──────────────────────────────────────────────────
-function Ring({ value, max, label, color }: { value: number; max: number; label: string; color: string }) {
-  const r = 28;
-  const circ = 2 * Math.PI * r;
-  const pct = max > 0 ? Math.min(1, value / max) : 0;
-  const dash = pct * circ;
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <div className="relative w-16 h-16">
-        <svg className="w-full h-full -rotate-90" viewBox="0 0 64 64">
-          <circle cx="32" cy="32" r={r} fill="none" stroke="#e5e7eb" strokeWidth="5" />
-          <circle cx="32" cy="32" r={r} fill="none" stroke={color} strokeWidth="5"
-            strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-gray-800">{value}</span>
-        <span className={`absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full`} style={{ background: color }} />
-      </div>
-      <span className="font-mono text-xs" style={{ color }}>{label}</span>
-    </div>
-  );
-}
+type ContentTab = 'test history' | 'lessons' | 'achievements';
 
 // ── Heatmap ──────────────────────────────────────────────────────────────────
-function Heatmap({ testHistory }: { testHistory: TestHistoryItem[] }) {
+function Heatmap({ year, activities, isLoading, isError, onRetry }: { year: number; activities: ProfileActivityDay[]; isLoading: boolean; isError: boolean; onRetry: () => void }) {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [tooltip, setTooltip] = useState<{ day: ProfileActivityDay; left: number; top: number; above: boolean } | null>(null);
   const today = new Date();
-  const cells: { date: string; count: number }[] = [];
-  for (let i = 89; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const ds = d.toISOString().slice(0, 10);
-    const count = testHistory.filter(t => t.completedAt?.slice(0, 10) === ds).length;
-    cells.push({ date: ds, count });
-  }
-  const colors = ['#e5e7eb', '#bbf7d0', '#4ade80', '#16a34a', '#14532d'];
+  today.setUTCHours(0, 0, 0, 0);
+  const yearStart = new Date(Date.UTC(year, 0, 1));
+  const yearEnd = year === new Date().getUTCFullYear() ? today : new Date(Date.UTC(year, 11, 31));
+  const gridStart = new Date(yearStart);
+  gridStart.setUTCDate(gridStart.getUTCDate() - gridStart.getUTCDay());
+  const dayCount = Math.floor((yearEnd.getTime() - gridStart.getTime()) / 86400000) + 1;
+  const weekCount = Math.ceil(dayCount / 7);
+  const activityByDate = new Map(activities.map((day) => [day.date, day]));
+  const weeks = Array.from({ length: weekCount }, (_, weekIndex) =>
+    Array.from({ length: 7 }, (_, dayIndex) => {
+      const date = new Date(gridStart);
+      date.setUTCDate(gridStart.getUTCDate() + weekIndex * 7 + dayIndex);
+      const key = date.toISOString().slice(0, 10);
+      if (date < yearStart || date > yearEnd) return null;
+      return { ...activityByDate.get(key), date: key, count: activityByDate.get(key)?.count ?? 0 };
+    }),
+  );
+  const activeDays = activities.length;
+  const totalActivities = activities.reduce((total, day) => total + day.count, 0);
+  const totalLessons = activities.reduce((total, day) => total + day.lessons, 0);
+  const totalTests = activities.reduce((total, day) => total + day.tests, 0);
+  const colors = ['#e7e5e4', '#c8e6c9', '#81c784', '#43a047', '#1b5e20'];
+  const colorFor = (count: number) => colors[count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4];
+
+  const getDayMessage = (day: ProfileActivityDay) => {
+    const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' })
+      .format(new Date(`${day.date}T00:00:00Z`));
+    const lessonPhrase = day.lessons === 0 ? 'no lessons' : day.lessons === 1 ? 'One lesson' : `${day.lessons} lessons`;
+    const testPhrase = day.tests === 0 ? 'no tests' : day.tests === 1 ? (day.lessons === 0 ? 'One test' : 'one test') : `${day.tests} tests`;
+    if (day.lessons === 0 && day.tests === 0) return `No lessons or tests completed on ${date}.`;
+    if (day.lessons === 0) return `${testPhrase} completed and no lessons completed on ${date}.`;
+    if (day.tests === 0) return `${lessonPhrase} completed and no tests completed on ${date}.`;
+    return `${lessonPhrase} and ${testPhrase} completed on ${date}.`;
+  };
+
+  const countLabel = (count: number, singular: string, plural: string) => `${count} ${count === 1 ? singular : plural}`;
+
+  const showTooltip = (button: HTMLButtonElement, day: ProfileActivityDay) => {
+    const rect = button.getBoundingClientRect();
+    const tooltipWidth = Math.min(288, window.innerWidth - 24);
+    const left = Math.max(tooltipWidth / 2 + 12, Math.min(rect.left + rect.width / 2, window.innerWidth - tooltipWidth / 2 - 12));
+    const above = rect.top > 96;
+    setTooltip({ day, left, top: above ? rect.top - 8 : rect.bottom + 8, above });
+  };
+
+  const handleGridKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    const offset = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' ? -7 : event.key === 'ArrowRight' ? 7 : 0;
+    if (offset === 0) return;
+    const nextCell = gridRef.current?.querySelector<HTMLButtonElement>(`[data-heatmap-index="${index + offset}"]`);
+    if (nextCell) {
+      event.preventDefault();
+      nextCell.focus();
+    }
+  };
+
   return (
     <div>
-      <p className="font-mono text-xs text-gray-400 mb-2">past 3 months</p>
-      <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(13, 1fr)' }}>
-        {cells.map((c, i) => (
-          <div key={i} title={`${c.date}: ${c.count} tests`}
-            className="w-4 h-4 rounded-sm"
-            style={{ background: colors[Math.min(c.count, 4)] }} />
-        ))}
+        <p className="mb-4 text-sm text-gray-600" aria-live="polite">
+        {isLoading ? `Loading your ${year} activity…` : isError ? `Your ${year} activity could not be loaded.` : totalActivities === 0
+          ? `No lessons or tests were completed in ${year}.`
+          : `${countLabel(totalActivities, 'learning activity', 'learning activities')}: ${countLabel(totalLessons, 'lesson', 'lessons')} and ${countLabel(totalTests, 'test', 'tests')} completed across ${countLabel(activeDays, 'active day', 'active days')} in ${year}.`}
+        {isError && <button type="button" onClick={onRetry} className="ml-2 font-semibold text-amber-700 hover:underline">Try again</button>}
+      </p>
+      <div className="flex gap-2 sm:gap-3" role="group" aria-label={`Daily completed lesson and test activity in ${year}`}>
+        <div className="grid shrink-0 grid-rows-[16px_repeat(7,14px)] gap-[3px] text-[10px] text-gray-500" aria-hidden="true">
+          <span />{['', 'Mon', '', 'Wed', '', 'Fri', ''].map((day, index) => <span key={index} className="flex h-[14px] items-center">{day}</span>)}
+        </div>
+        <div className="min-w-0 overflow-x-auto pb-2">
+          <div ref={gridRef} className="flex min-w-max gap-[3px]" role="group" aria-label={`Select a day in ${year} to see activity details`}>
+            {weeks.map((week, weekIndex) => {
+              const month = week.map((day) => day && new Date(`${day.date}T00:00:00Z`)).find((date) => date?.getUTCDate() === 1);
+              return (
+                <div key={weekIndex} className={`relative grid w-[14px] shrink-0 grid-rows-[16px_repeat(7,14px)] gap-[3px] ${month && weekIndex > 0 ? 'ml-[6px]' : ''}`}>
+                  {month && <span className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap text-[10px] leading-4 text-gray-500">{month.toLocaleString('en', { month: 'short', timeZone: 'UTC' })}</span>}
+                  <span aria-hidden="true" className="h-4 w-[14px]" />
+                  {week.map((day, dayIndex) => {
+                    if (!day) return <span key={dayIndex} className="h-[14px] w-[14px]" />;
+                    const index = weekIndex * 7 + dayIndex;
+                    return (
+                      <button key={dayIndex} type="button" data-heatmap-index={index} tabIndex={day.date === `${year}-01-01` ? 0 : -1}
+                        aria-label={getDayMessage(day)}
+                        onMouseEnter={(event) => showTooltip(event.currentTarget, day)}
+                        onMouseLeave={() => setTooltip(null)}
+                        onFocus={(event) => showTooltip(event.currentTarget, day)}
+                        onBlur={() => setTooltip(null)}
+                        onKeyDown={(event) => handleGridKeyDown(event, index)}
+                        className="h-[14px] w-[14px] rounded-[3px] ring-1 ring-black/5 transition-transform hover:z-10 hover:scale-125 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                        style={{ backgroundColor: colorFor(day.count) }} />
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      <div className="flex items-center gap-1 mt-2">
-        <span className="font-mono text-xs text-gray-400">less</span>
-        {colors.map((c, i) => <div key={i} className="w-3 h-3 rounded-sm" style={{ background: c }} />)}
-        <span className="font-mono text-xs text-gray-400">more</span>
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-gray-500" aria-label="Activity intensity legend">
+        <span>Less</span>
+        {colors.map((color, index) => <span key={index} className="h-[14px] w-[14px] rounded-[3px] ring-1 ring-black/5" style={{ backgroundColor: color }} />)}
+        <span>More</span>
       </div>
+      {tooltip && <div role="tooltip" className="pointer-events-none fixed z-[100] w-56 max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#E8DABF] bg-[#FFFDF6] p-3 text-sm text-slate-800 shadow-lg shadow-slate-900/15" style={{ left: tooltip.left, top: tooltip.top, transform: `translate(-50%, ${tooltip.above ? '-100%' : '0'})` }}>
+        <p className="mb-2 border-b border-slate-100 pb-2 font-semibold text-slate-900">{new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${tooltip.day.date}T00:00:00Z`))}</p>
+        <dl className="space-y-1.5">
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-600">Lessons completed</dt><dd className="font-semibold tabular-nums">{tooltip.day.lessons}</dd></div>
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-600">Tests completed</dt><dd className="font-semibold tabular-nums">{tooltip.day.tests}</dd></div>
+        </dl>
+      </div>}
     </div>
   );
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
 const ProfilePage = () => {
-  const queryClient = useQueryClient();
-  const toast = useToast();
   const navigate = useNavigate();
-  const setUser = useAuthStore((s) => s.setUser);
-  const currentUser = useAuthStore((s) => s.user);
   const [contentTab, setContentTab] = useState<ContentTab>('test history');
-  const [showEdit, setShowEdit] = useState(false);
-  const [showSecurity, setShowSecurity] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activityYear, setActivityYear] = useState(() => new Date().getUTCFullYear());
 
   const { data: profile, isLoading } = useQuery({ queryKey: [QUERY_KEYS.PROFILE], queryFn: api.profile.get });
-  const { data: testHistory = [] } = useQuery({ queryKey: ['profile-test-history'], queryFn: () => api.profile.getTestHistory(20) });
-  const { data: analytics } = useQuery({ queryKey: ['student-analytics'], queryFn: api.analytics.get });
-  const { data: teacherAnalytics } = useQuery({ queryKey: ['teacher-analytics'], queryFn: api.teacher.getAnalytics, enabled: currentUser?.role === 'teacher' });
-
-  const { register, handleSubmit, formState: { errors } } = useForm<ProfileForm>({
-    values: { name: profile?.name || '', college: profile?.college || '', linkedinUrl: profile?.linkedinUrl || '' },
+  const { data: testHistory = [], isLoading: testHistoryLoading, isError: testHistoryError, refetch: retryTestHistory } = useQuery({ queryKey: ['profile-test-history'], queryFn: () => api.profile.getTestHistory(20) });
+  const { data: lessonHistory = [], isLoading: lessonHistoryLoading, isError: lessonHistoryError, refetch: retryLessonHistory } = useQuery({ queryKey: ['profile-lesson-history'], queryFn: () => api.profile.getLessonHistory(20) });
+  const { data: activityData, isLoading: activityLoading, isError: activityError, refetch: retryActivity } = useQuery({
+    queryKey: ['profile-activity', activityYear],
+    queryFn: () => api.profile.getActivity(activityYear),
   });
-  const { register: regPwd, handleSubmit: handlePwd, reset: resetPwd, watch, formState: { errors: pwdErrors } } = useForm<PasswordForm>();
-
-  const updateMutation = useMutation({
-    mutationFn: (d: ProfileForm) => api.profile.update({ name: d.name, college: d.college, linkedinUrl: d.linkedinUrl }),
-    onSuccess: (u) => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PROFILE] });
-      if (currentUser) setUser({ ...currentUser, name: u.name, college: u.college });
-      toast.success('Profile updated!'); setShowEdit(false);
-    },
-    onError: () => toast.error('Failed to update profile'),
-  });
-
-  const passwordMutation = useMutation({
-    mutationFn: (d: PasswordForm) => api.profile.changePassword(d.currentPassword, d.newPassword),
-    onSuccess: () => { toast.success('Password changed!'); resetPwd(); setShowSecurity(false); },
-    onError: (e) => toast.error(getErrorMessage(e, 'Failed')),
-  });
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
-      return;
-    }
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size must be less than 5MB');
-      return;
-    }
-
-    try {
-      setUploadingImage(true);
-      
-      // Upload file
-      const uploadResult = await api.upload.file(file);
-      
-      // Update profile with new image URL
-      await api.profile.update({ profilePictureUrl: uploadResult.fileUrl });
-      
-      // Refresh profile data
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PROFILE] });
-      
-      // Update auth store
-      if (currentUser) {
-        setUser({ ...currentUser, profilePicture: uploadResult.fileUrl });
-      }
-      
-      toast.success('Profile picture updated!');
-    } catch (error) {
-      toast.error(getErrorMessage(error, 'Failed to upload image'));
-    } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
 
   if (isLoading) return (
     <div className="min-h-screen bg-[#f5f0e8] flex items-center justify-center" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, #e8e0d0 27px, #e8e0d0 28px)' }}>
       <div className="max-w-6xl w-full mx-auto px-4 py-8 space-y-4">
-        {[...Array(3)].map((_, i) => <div key={i} className="h-32 bg-white/60 rounded-xl animate-pulse" />)}
+        {[...Array(3)].map((_, i) => <div key={i} className="h-32 rounded-xl bg-[#F8F1E5]/75 animate-pulse" />)}
       </div>
     </div>
   );
@@ -171,59 +160,32 @@ const ProfilePage = () => {
   );
 
   const role = profile?.role?.toLowerCase() || 'student';
-  const initials = profile?.name?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) || '?';
+  if (role === 'teacher') {
+    return <Navigate to="/teacher/profile" replace />;
+  }
   const joinedStr = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
-  const memberDays = profile?.createdAt ? Math.floor((Date.now() - new Date(profile.createdAt).getTime()) / 86400000) : 0;
-
-  // Difficulty breakdown from analytics
-  const easy = analytics?.difficultyBreakdown?.EASY ?? 0;
-  const medium = analytics?.difficultyBreakdown?.MEDIUM ?? 0;
-  const hard = analytics?.difficultyBreakdown?.HARD ?? 0;
-  const totalSolved = easy + medium + hard;
-
-  const contentTabs: ContentTab[] = ['test history', 'lessons', 'achievements', 'solutions'];
+  const currentYear = new Date().getUTCFullYear();
+  const accountYear = profile?.createdAt ? new Date(profile.createdAt).getUTCFullYear() : currentYear;
+  const firstActivityYear = Math.min(accountYear, currentYear);
+  const activityYears = Array.from({ length: Math.max(1, currentYear - firstActivityYear + 1) }, (_, index) => currentYear - index);
+  const contentTabs: { id: ContentTab; label: string }[] = [
+    { id: 'test history', label: 'Test history' },
+    { id: 'lessons', label: 'Completed lessons' },
+    { id: 'achievements', label: 'Achievements' },
+  ];
 
   return (
     <div className="min-h-screen bg-[#f5f0e8]" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, #e8e0d0 27px, #e8e0d0 28px)' }}>
       <div className="max-w-6xl mx-auto px-3 py-5 sm:px-5 sm:py-8 lg:px-7 space-y-4 sm:space-y-5">
 
         {/* ── HEADER CARD ── */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 lg:p-8">
+        <div className="rounded-xl border border-[#E8DFCF] bg-[#FFFEFA] p-4 sm:p-6 lg:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-            {/* Avatar with upload */}
-            <div className="relative group h-24 w-24 flex-shrink-0 self-start sm:h-28 sm:w-28 lg:h-32 lg:w-32">
+            {/* Avatar (display only — change it in Settings) */}
+            <div className="h-24 w-24 flex-shrink-0 self-start sm:h-28 sm:w-28 lg:h-32 lg:w-32">
               <div className="h-full w-full rounded-full bg-[#1a1a1a] flex items-center justify-center font-mono font-bold text-3xl text-amber-400 ring-4 ring-amber-100 sm:text-4xl">
-                {profile?.profilePictureUrl
-                  ? <img src={profile.profilePictureUrl} alt="" className="w-full h-full rounded-full object-cover" />
-                  : initials}
+                <AvatarImage src={profile?.profilePictureUrl} className="h-full w-full rounded-full object-cover" fallbackSize={64} fallbackClassName="!text-amber-400" />
               </div>
-              {/* Upload overlay */}
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploadingImage}
-                aria-label="Change profile picture"
-                className="absolute bottom-0 right-0 flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-white bg-slate-900 shadow-md transition-opacity cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 sm:inset-0 sm:h-auto sm:w-auto sm:rounded-full sm:border-0 sm:bg-black/60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                title="Change profile picture"
-              >
-                {uploadingImage ? (
-                  <svg className="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                ) : (
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                )}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-              />
             </div>
             {/* Info */}
             <div className="flex-1 min-w-0">
@@ -233,189 +195,60 @@ const ProfilePage = () => {
                 <span className="inline-flex min-h-9 items-center gap-1 bg-[#1a1a1a] text-amber-400 font-mono text-sm px-3 py-1 rounded">
                   {<AppIcon glyph="★" />} {role}
                 </span>
-                <span className="inline-flex min-h-9 items-center gap-1 border border-gray-300 text-gray-600 font-mono text-sm px-3 py-1 rounded">
-                  {<AppIcon glyph="★" />} rank —
-                </span>
                 {profile?.college && (
                   <span className="inline-flex min-h-9 items-center font-mono text-sm text-gray-600 border border-gray-200 px-3 py-1 rounded">{profile.college}</span>
                 )}
               </div>
-              <p className="font-mono text-sm text-gray-500">
-                joined {joinedStr} · member for {memberDays}d
-              </p>
+              <p className="text-sm text-gray-500">Member since {joinedStr}</p>
               {profile?.linkedinUrl && (
                 <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer"
                   className="font-mono text-sm text-blue-600 hover:underline mt-2 inline-flex min-h-10 items-center">
-                  linkedin {<AppIcon glyph="↗" />}
+                  View LinkedIn profile <AppIcon glyph="↗" />
                 </a>
               )}
             </div>
-            {/* Edit button */}
+            {/* All editing lives in Settings — this page is display + learning record */}
             <div className="flex w-full gap-2 sm:ml-auto sm:w-auto sm:flex-shrink-0">
-              <button onClick={() => { setShowEdit(!showEdit); setShowSecurity(false); }}
-                className="min-h-[44px] flex-1 font-mono text-sm border border-gray-300 text-gray-700 hover:border-gray-500 hover:text-gray-900 px-4 py-2 rounded-lg transition-colors sm:flex-none">
-                {showEdit ? 'cancel' : 'edit profile'}
-              </button>
-              <button onClick={() => { setShowSecurity(!showSecurity); setShowEdit(false); }}
-                className="min-h-[44px] flex-1 font-mono text-sm border border-gray-300 text-gray-700 hover:border-gray-500 hover:text-gray-900 px-4 py-2 rounded-lg transition-colors sm:flex-none">
-                {showSecurity ? 'cancel' : 'security'}
-              </button>
+              <Link to="/settings" className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 font-mono text-sm border border-gray-300 text-gray-700 hover:border-gray-500 hover:text-gray-900 px-4 py-2 rounded-lg transition-colors sm:flex-none">
+                <Settings size={15} /> Account settings
+              </Link>
             </div>
           </div>
 
-          {/* Edit form */}
-          {showEdit && (
-            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-              className="mt-5 pt-5 border-t border-gray-100">
-              <form onSubmit={handleSubmit((d) => updateMutation.mutate(d))} className="grid sm:grid-cols-2 gap-4">
-                <Input label="Full Name" error={errors.name?.message}
-                  {...register('name', { required: 'Required', minLength: { value: 2, message: 'Min 2 chars' } })} />
-                <Input label="College / Institution" placeholder="e.g. IIT Bombay" {...register('college')} />
-                <Input label="LinkedIn URL" placeholder="https://linkedin.com/in/..." {...register('linkedinUrl')} />
-                <div className="flex items-end">
-                  <Button type="submit" variant="primary" isLoading={updateMutation.isPending} className="w-full">save changes</Button>
-                </div>
-              </form>
-            </motion.div>
-          )}
-
-          {/* Security form */}
-          {showSecurity && (
-            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-              className="mt-5 pt-5 border-t border-gray-100">
-              <form onSubmit={handlePwd((d) => {
-                if (d.newPassword !== d.confirmPassword) { toast.error("Passwords don't match"); return; }
-                passwordMutation.mutate(d);
-              })} className="grid sm:grid-cols-3 gap-4">
-                <Input label="Current Password" type="password" showPasswordToggle error={pwdErrors.currentPassword?.message}
-                  {...regPwd('currentPassword', { required: 'Required' })} />
-                <Input label="New Password" type="password" showPasswordToggle error={pwdErrors.newPassword?.message}
-                  {...regPwd('newPassword', { required: 'Required', minLength: { value: 8, message: 'Min 8 chars' } })} />
-                <Input label="Confirm Password" type="password" showPasswordToggle error={pwdErrors.confirmPassword?.message}
-                  {...regPwd('confirmPassword', { required: 'Required', validate: v => v === watch('newPassword') || "No match" })} />
-                <div className="sm:col-span-3">
-                  <Button type="submit" variant="primary" isLoading={passwordMutation.isPending}>update password</Button>
-                </div>
-              </form>
-            </motion.div>
-          )}
         </div>
 
-        {/* ── MAIN GRID ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-          {/* ── LEFT COLUMN ── */}
-          <div className="space-y-4">
-            {/* Activity */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <p className="font-mono text-xs text-gray-400 uppercase tracking-widest mb-4">activity</p>
-              <div className="space-y-3">
-                {[
-                  { dot: '#ef4444', label: 'streak', value: `${profile?.currentStreak ?? 0}d` },
-                  { dot: '#f59e0b', label: 'best streak', value: `${profile?.longestStreak ?? 0}d` },
-                  { dot: '#22c55e', label: 'badges', value: String(profile?.badges?.length ?? 0) },
-                  { dot: '#3b82f6', label: 'solutions', value: String(totalSolved) },
-                ].map(({ dot, label, value }) => (
-                  <div key={label} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: dot }} />
-                      <span className="font-mono text-sm text-gray-600">{label}</span>
-                    </div>
-                    <span className="font-mono text-sm text-gray-800 font-semibold">{value}</span>
-                  </div>
-                ))}
-              </div>
+        {/* Personal learning activity is the main focus of this page. */}
+        <section className="rounded-xl border border-[#E8DFCF] bg-[#FFFEFA] p-4 shadow-sm sm:p-6">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Learning activity</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Each square represents one day. More completed lessons or tests make a square darker.</p>
             </div>
-
-            {/* Heatmap */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <p className="font-mono text-xs text-gray-400 uppercase tracking-widest mb-3">submission heatmap</p>
-              <Heatmap testHistory={testHistory} />
-            </div>
-
-            {/* Teacher: top performers */}
-            {role === 'teacher' && teacherAnalytics?.topPerformers && teacherAnalytics.topPerformers.length > 0 && (
-              <div className="bg-white border border-gray-200 rounded-xl p-5">
-                <p className="font-mono text-xs text-gray-400 uppercase tracking-widest mb-4">top performers</p>
-                <div className="space-y-2">
-                  {teacherAnalytics.topPerformers.map((s, i) => (
-                    <div key={s.id} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-gray-400 w-4">{i + 1}.</span>
-                        <span className="font-mono text-sm text-gray-700">{s.name}</span>
-                      </div>
-                      <span className="font-mono text-sm font-bold text-emerald-600">{s.avgScore}%</span>
-                    </div>
-                  ))}
-                </div>
+            <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+              <div className="flex gap-4 rounded-lg bg-amber-50/80 px-4 py-2.5 text-sm">
+                <div><span className="block text-xs text-slate-500">Current streak</span><strong className="text-slate-900">{profile.currentStreak} {profile.currentStreak === 1 ? 'day' : 'days'}</strong></div>
+                <div className="border-l border-amber-200 pl-4"><span className="block text-xs text-slate-500">Personal best</span><strong className="text-slate-900">{profile.longestStreak} {profile.longestStreak === 1 ? 'day' : 'days'}</strong></div>
               </div>
-            )}
+              <label className="flex min-h-10 items-center gap-2 self-start text-sm font-medium text-slate-600 sm:self-end">
+                Year
+                <select aria-label="Activity year" value={activityYear} onChange={(event) => setActivityYear(Number(event.target.value))}
+                  className="min-h-10 rounded-lg border border-[#E8DFCF] bg-[#FFFEFC] px-3 text-sm font-semibold text-slate-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                  {activityYears.map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </label>
+            </div>
           </div>
+          <Heatmap key={activityYear} year={activityYear} activities={activityData?.activities ?? []} isLoading={activityLoading} isError={activityError} onRetry={() => { void retryActivity(); }} />
+        </section>
 
-          {/* ── RIGHT COLUMN ── */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Stat boxes */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {(() => {
-                const boxes = role === 'student'
-                  ? [
-                      { value: profile?.stats?.totalTests ?? 0, label: 'tests\ntaken' },
-                      { value: profile?.stats?.completedLessons ?? 0, label: 'lessons\ndone' },
-                      { value: analytics?.averageScore ? Math.round(analytics.averageScore) + '%' : '—', label: 'avg score' },
-                      { value: analytics?.highestScore ? Math.round(analytics.highestScore) + '%' : '—', label: 'best score' },
-                    ]
-                  : role === 'teacher'
-                  ? [
-                      { value: teacherAnalytics?.totalStudents ?? 0, label: 'students' },
-                      { value: teacherAnalytics?.totalTests ?? 0, label: 'tests\ncreated' },
-                      { value: teacherAnalytics?.totalSubmissions ?? 0, label: 'submissions' },
-                      { value: teacherAnalytics?.avgScore ? Math.round(teacherAnalytics.avgScore) + '%' : '—', label: 'avg score' },
-                    ]
-                  : [
-                      { value: profile?.stats?.totalTests ?? 0, label: 'total tests' },
-                      { value: profile?.stats?.completedLessons ?? 0, label: 'lessons' },
-                      { value: '—', label: 'avg score' },
-                      { value: '—', label: 'best score' },
-                    ];
-                return boxes.map(({ value, label }) => (
-                  <div key={label} className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-                    <p className="font-mono text-2xl font-bold text-gray-900">{value}</p>
-                    <p className="font-mono text-xs text-gray-400 mt-1 whitespace-pre-line">{label}</p>
-                  </div>
-                ));
-              })()}
-            </div>
-
-            {/* Problem solving rings */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <p className="font-mono text-xs text-gray-400 uppercase tracking-widest mb-5">
-                {role === 'teacher' ? 'score distribution' : 'problem solving'}
-              </p>
-              {role === 'student' ? (
-                <div className="flex items-center justify-around">
-                  <Ring value={easy} max={Math.max(totalSolved, 1)} label="easy" color="#22c55e" />
-                  <Ring value={medium} max={Math.max(totalSolved, 1)} label="medium" color="#f59e0b" />
-                  <Ring value={hard} max={Math.max(totalSolved, 1)} label="hard" color="#ef4444" />
-                </div>
-              ) : role === 'teacher' && teacherAnalytics ? (
-                <div className="flex items-center justify-around">
-                  <Ring value={teacherAnalytics.scoreDistribution.excellent} max={Math.max(teacherAnalytics.totalSubmissions, 1)} label="excellent" color="#22c55e" />
-                  <Ring value={teacherAnalytics.scoreDistribution.good} max={Math.max(teacherAnalytics.totalSubmissions, 1)} label="good" color="#f59e0b" />
-                  <Ring value={teacherAnalytics.scoreDistribution.needHelp} max={Math.max(teacherAnalytics.totalSubmissions, 1)} label="needs help" color="#ef4444" />
-                </div>
-              ) : (
-                <p className="font-mono text-sm text-gray-400 text-center py-4">no data yet</p>
-              )}
-            </div>
-
-            {/* Tabbed content */}
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        {/* Personal records: test history, completed lessons and earned badges. */}
+        <div className="overflow-hidden rounded-xl border border-[#E8DFCF] bg-[#FFFEFA] shadow-sm">
               {/* Tab bar */}
               <div className="flex overflow-x-auto border-b border-gray-100">
-                {contentTabs.map(t => (
-                  <button key={t} onClick={() => setContentTab(t)}
-                    className={`min-h-[44px] shrink-0 px-3 sm:px-4 py-3 font-mono text-sm transition-colors ${contentTab === t ? 'text-gray-900 font-bold border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
-                    {t}
+                {contentTabs.map(({ id, label }) => (
+                  <button key={id} onClick={() => setContentTab(id)}
+                    className={`min-h-[48px] shrink-0 px-4 py-3 text-sm transition-colors ${contentTab === id ? 'text-slate-900 font-semibold border-b-2 border-amber-700' : 'text-slate-500 hover:text-slate-800'}`}>
+                    {label}
                   </button>
                 ))}
               </div>
@@ -423,76 +256,103 @@ const ProfilePage = () => {
               {/* Tab content */}
               <div className="p-5 min-h-[200px]">
                 {contentTab === 'test history' && (
-                  testHistory.length === 0 ? (
+                  testHistoryLoading ? (
+                    <p className="py-12 text-center text-sm text-gray-500">Loading your test history…</p>
+                  ) : testHistoryError ? (
+                    <p className="py-12 text-center text-sm text-gray-600">Test history could not be loaded. <button type="button" onClick={() => { void retryTestHistory(); }} className="font-semibold text-amber-700 hover:underline">Try again</button></p>
+                  ) : testHistory.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 gap-3">
                       <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
-                      <p className="font-mono text-sm text-gray-400">no test history yet</p>
-                      <button onClick={() => navigate('/test')} className="font-mono text-xs text-amber-500 hover:underline">take a test →</button>
+                      <p className="font-mono text-sm text-gray-500">No completed tests yet.</p>
+                      <button onClick={() => navigate('/test')} className="font-mono text-sm font-semibold text-amber-700 hover:underline">Choose a test →</button>
                     </div>
                   ) : (
                     <div className="space-y-2">
                       {testHistory.map((t) => {
                         const pct = Math.round(t.score);
-                        return (
-                          <div key={t.id} className="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
+                        const content = (
+                          <>
                             <div className={`w-10 h-10 rounded flex items-center justify-center font-mono text-xs font-bold flex-shrink-0 ${pct >= 75 ? 'bg-emerald-50 text-emerald-700' : pct >= 50 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600'}`}>
                               {pct}%
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="font-mono text-sm text-gray-800 truncate">{t.testType.toLowerCase()}{t.subject ? ` · ${t.subject}` : ''}</p>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-mono text-sm text-gray-800">{t.isClassTest ? 'Class test' : `${t.testType.toLowerCase()} test`}{t.scopeName ? ` · ${t.scopeName}` : t.chapter ? ` · ${t.chapter}` : t.subject ? ` · ${t.subject}` : ''}</p>
+                              {t.topicNames && t.topicNames.length > 0 && <p className="truncate font-mono text-xs text-slate-500">Topics: {t.topicNames.join(', ')}</p>}
                               <p className="font-mono text-xs text-gray-400">{t.correctAnswers}/{t.totalQuestions} correct · {t.completedAt ? new Date(t.completedAt).toLocaleDateString() : ''}</p>
                             </div>
-                          </div>
+                            {!t.isClassTest && <AppIcon glyph="↗" size={17} />}
+                          </>
                         );
+                        const itemClass = 'flex min-h-16 w-full items-center gap-3 rounded-lg border-b border-gray-50 px-2 py-2 text-left last:border-0';
+                        return t.isClassTest
+                          ? <div key={t.id} className={itemClass}>{content}</div>
+                          : <button key={t.id} type="button" onClick={() => navigate(`/test/${t.id}/results`)} className={`${itemClass} transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}>{content}</button>;
                       })}
                     </div>
                   )
                 )}
 
                 {contentTab === 'lessons' && (
-                  <div className="flex flex-col items-center justify-center py-12 gap-3">
-                    <p className="font-mono text-2xl font-bold text-gray-800">{profile?.stats?.completedLessons ?? 0}</p>
-                    <p className="font-mono text-sm text-gray-400">lessons completed</p>
-                    <button onClick={() => navigate('/subjects')} className="font-mono text-xs text-amber-500 hover:underline">continue learning →</button>
-                  </div>
-                )}
-
-                {contentTab === 'achievements' && (
-                  profile?.badges && profile.badges.length > 0 ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-                      {profile.badges.map((b) => (
-                        <div key={b.id} title={`${b.name}: ${b.description}`}
-                          className="aspect-square flex flex-col items-center justify-center gap-1 bg-gray-50 rounded-lg hover:bg-amber-50 transition-colors cursor-default p-2">
-                          <span className="text-2xl"><AppIcon glyph={b.icon} /></span>
-                          <span className="font-mono text-xs text-gray-500 text-center leading-tight truncate w-full text-center">{b.name}</span>
-                        </div>
-                      ))}
+                  lessonHistoryLoading ? (
+                    <p className="py-12 text-center text-sm text-gray-500">Loading completed lessons…</p>
+                  ) : lessonHistoryError ? (
+                    <p className="py-12 text-center text-sm text-gray-600">Completed lessons could not be loaded. <button type="button" onClick={() => { void retryLessonHistory(); }} className="font-semibold text-amber-700 hover:underline">Try again</button></p>
+                  ) : lessonHistory.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-3 py-12">
+                      <p className="font-mono text-sm text-gray-500">No completed lessons yet.</p>
+                      <button onClick={() => navigate('/subjects')} className="font-mono text-sm font-semibold text-amber-700 hover:underline">Browse lessons →</button>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center py-12 gap-3">
-                      <p className="font-mono text-sm text-gray-400">no badges yet</p>
-                      <button onClick={() => navigate('/test')} className="font-mono text-xs text-amber-500 hover:underline">earn your first badge →</button>
+                    <div className="space-y-2">
+                      <p className="mb-3 font-mono text-xs text-gray-500">Recently completed · {profile?.stats?.completedLessons ?? lessonHistory.length} total</p>
+                      {lessonHistory.map((lesson) => (
+                        <button key={`${lesson.id}-${lesson.completedAt}`} type="button" onClick={() => navigate(`/lessons/${lesson.id}`)}
+                          className="flex min-h-16 w-full items-center gap-3 rounded-lg border-b border-gray-100 px-2 py-2 text-left transition-colors last:border-0 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50"><AppIcon glyph="book-check" size={18} /></span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-mono text-sm font-semibold text-gray-800">{lesson.name}</span>
+                            <span className="block truncate font-mono text-xs text-gray-500">{lesson.subject} · {lesson.chapter}</span>
+                          </span>
+                          <span className="shrink-0 text-right font-mono text-[11px] text-gray-400">{new Date(lesson.completedAt).toLocaleDateString()}</span>
+                        </button>
+                      ))}
+                      <button onClick={() => navigate('/subjects')} className="mt-2 min-h-10 font-mono text-sm font-semibold text-amber-700 hover:underline">Continue learning →</button>
                     </div>
                   )
                 )}
 
-                {contentTab === 'solutions' && (
-                  <div className="flex flex-col items-center justify-center py-12 gap-3">
-                    <p className="font-mono text-2xl font-bold text-gray-800">{totalSolved}</p>
-                    <p className="font-mono text-sm text-gray-400">problems solved</p>
-                    <div className="flex gap-4 mt-2">
-                      <span className="font-mono text-xs text-emerald-600">{easy} easy</span>
-                      <span className="font-mono text-xs text-amber-500">{medium} medium</span>
-                      <span className="font-mono text-xs text-red-500">{hard} hard</span>
+                {contentTab === 'achievements' && (
+                  profile?.badges && profile.badges.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {profile.badges.map((b, index) => {
+                        const tones = [
+                          'bg-amber-100 text-amber-800 ring-amber-200',
+                          'bg-sky-100 text-sky-800 ring-sky-200',
+                          'bg-violet-100 text-violet-800 ring-violet-200',
+                          'bg-emerald-100 text-emerald-800 ring-emerald-200',
+                        ];
+                        return <article key={b.id} className="flex min-h-28 items-center gap-4 rounded-xl border border-[#EEE7DB] bg-[#FFFEFC] p-4 transition-colors hover:bg-amber-50/70">
+                          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ring-4 ${tones[index % tones.length]}`}><AppIcon glyph={b.icon} size={26} /></span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold text-slate-900">{b.name}</span>
+                            <span className="mt-1 block line-clamp-2 text-xs leading-5 text-slate-600">{b.description}</span>
+                            <span className="mt-1 block text-[11px] text-slate-500">Earned {new Date(b.earnedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                          </span>
+                        </article>;
+                      })}
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 gap-3">
+                      <p className="font-mono text-sm text-gray-500">No achievements yet.</p>
+                      <button onClick={() => navigate('/test')} className="font-mono text-sm font-semibold text-amber-700 hover:underline">Take a test to earn your first badge →</button>
+                    </div>
+                  )
                 )}
+
               </div>
             </div>
-          </div>
-        </div>
       </div>
     </div>
   );

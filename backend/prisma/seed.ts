@@ -215,54 +215,33 @@ async function main() {
   }
   console.log('✅ Sample questions created');
 
-  // Create badges
-  await Promise.all([
-    prisma.badge.upsert({
-      where: { id: 'badge-first-test' },
-      update: {},
-      create: { id: 'badge-first-test', name: 'First Steps', description: 'Complete your first test', icon: '🎯', criteriaType: 'FIRST_TEST' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-perfect' },
-      update: {},
-      create: { id: 'badge-perfect', name: 'Perfect Score', description: 'Score 100% on any test', icon: '💯', criteriaType: 'PERFECT_SCORE' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-streak-7' },
-      update: {},
-      create: { id: 'badge-streak-7', name: 'Week Warrior', description: 'Maintain a 7-day activity streak', icon: '🔥', criteriaType: 'STREAK_7' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-streak-30' },
-      update: {},
-      create: { id: 'badge-streak-30', name: 'Monthly Master', description: 'Maintain a 30-day activity streak', icon: '🌟', criteriaType: 'STREAK_30' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-tests-10' },
-      update: {},
-      create: { id: 'badge-tests-10', name: 'Test Taker', description: 'Complete 10 tests', icon: '📝', criteriaType: 'TESTS_10' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-tests-50' },
-      update: {},
-      create: { id: 'badge-tests-50', name: 'Test Champion', description: 'Complete 50 tests', icon: '🏆', criteriaType: 'TESTS_50' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-high-scorer' },
-      update: {},
-      create: { id: 'badge-high-scorer', name: 'High Achiever', description: 'Score 90% or above on any test', icon: '⭐', criteriaType: 'HIGH_SCORER' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-subject-mastery' },
-      update: {},
-      create: { id: 'badge-subject-mastery', name: 'Subject Master', description: 'Complete all lessons in a subject', icon: '📐', criteriaType: 'SUBJECT_MASTERY' },
-    }),
-    prisma.badge.upsert({
-      where: { id: 'badge-fast-learner' },
-      update: {},
-      create: { id: 'badge-fast-learner', name: 'Fast Learner', description: 'Complete 10 lessons', icon: '⚡', criteriaType: 'FAST_LEARNER' },
-    }),
-  ]);
+  // Distinct, one-time achievements backed by independent criteria.
+  const badgeSeeds = [
+    { id: 'badge-first-test', name: 'First Attempt', description: 'Complete your first test', icon: 'target', criteriaType: 'FIRST_TEST' },
+    { id: 'badge-perfect', name: 'Flawless Run', description: 'Score 100% on any test', icon: 'sparkles', criteriaType: 'PERFECT_SCORE' },
+    { id: 'badge-streak-7', name: 'Weekly Rhythm', description: 'Study on seven consecutive days', icon: 'calendar', criteriaType: 'STREAK_7' },
+    { id: 'badge-streak-30', name: 'Month of Momentum', description: 'Study on thirty consecutive days', icon: 'rocket', criteriaType: 'STREAK_30' },
+    { id: 'badge-tests-10', name: 'Practice Builder', description: 'Complete ten practice or class tests', icon: 'chart-bars', criteriaType: 'TESTS_10' },
+    { id: 'badge-tests-50', name: 'Test Marathon', description: 'Complete fifty practice or class tests', icon: 'trophy', criteriaType: 'TESTS_50' },
+    { id: 'badge-high-scorer', name: '90% Club', description: 'Score 90% or above on any test', icon: 'gauge', criteriaType: 'HIGH_SCORER' },
+    { id: 'badge-subject-mastery', name: 'Subject Finisher', description: 'Complete all lessons in a subject', icon: 'graduation', criteriaType: 'SUBJECT_MASTERY' },
+    { id: 'badge-fast-learner', name: '10-Lesson Run', description: 'Complete ten learning lessons', icon: 'book-check', criteriaType: 'FAST_LEARNER' },
+    { id: 'badge-first-lesson', name: 'First Page', description: 'Complete your first learning lesson', icon: 'book', criteriaType: 'FIRST_LESSON' },
+    { id: 'badge-lessons-25', name: 'Learning Cartographer', description: 'Complete twenty-five learning lessons', icon: 'map', criteriaType: 'LESSONS_25' },
+    { id: 'badge-domain-explorer', name: 'Three-Domain Explorer', description: 'Complete lessons in quantitative, reasoning, and verbal learning', icon: 'brain-circuit', criteriaType: 'DOMAIN_EXPLORER' },
+    { id: 'badge-streak-3', name: 'Three-Day Rhythm', description: 'Study on three consecutive days', icon: 'clock', criteriaType: 'STREAK_3' },
+    { id: 'badge-streak-14', name: 'Fortnight Focus', description: 'Study on fourteen consecutive days', icon: 'flame', criteriaType: 'STREAK_14' },
+    { id: 'badge-streak-100', name: 'Century of Study', description: 'Study on one hundred consecutive days', icon: 'crown', criteriaType: 'STREAK_100' },
+    { id: 'badge-tests-5', name: 'Five-Test Foundation', description: 'Complete five practice or class tests', icon: 'clipboard', criteriaType: 'TESTS_5' },
+    { id: 'badge-tests-25', name: 'Test Strategist', description: 'Complete twenty-five practice or class tests', icon: 'chart-combined', criteriaType: 'TESTS_25' },
+    { id: 'badge-difficulty-climber', name: 'Hard-Question Climber', description: 'Answer twenty hard questions correctly', icon: 'chart-down', criteriaType: 'DIFFICULTY_CLIMBER' },
+    { id: 'badge-improvement-20', name: 'Personal Best Lift', description: 'Improve your test score by twenty percentage points', icon: 'trending-up', criteriaType: 'IMPROVEMENT_20' },
+  ] as const;
+  await Promise.all(badgeSeeds.map((badge) => prisma.badge.upsert({
+    where: { id: badge.id },
+    update: { name: badge.name, description: badge.description, icon: badge.icon, criteriaType: badge.criteriaType },
+    create: badge,
+  })));
   console.log('✅ Badges created');
 
   // Create sample tournaments

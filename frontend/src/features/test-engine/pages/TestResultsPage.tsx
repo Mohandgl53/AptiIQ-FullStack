@@ -7,6 +7,7 @@ import { api } from '../../../services/api';
 import { getErrorMessage } from '../../../shared/utils/errors';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
+import { MathText } from '../../../shared/ui/MathText';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 const OPTION_KEYS = ['optionA', 'optionB', 'optionC', 'optionD'] as const;
@@ -82,6 +83,22 @@ const TestResultsPage = () => {
   const pct = Math.round(score);
   const timeTaken = result.durationSeconds ? Math.ceil(result.durationSeconds / 60) : null;
   const label = scoreLabel(pct);
+  const scopeLabels: Record<string, string> = {
+    TOPIC: 'Topic Test',
+    TOPICS: 'Multi-Topic Test',
+    UNIT: 'Unit Test',
+    DOMAIN: 'Domain Test',
+    LEGACY_CHAPTER: 'Chapter Test',
+    ALL: 'Full-Length Test',
+  };
+  const topicMap: Record<string, { correct: number; total: number }> = {};
+  for (const ans of result.testAnswers) {
+    const topicName = ans.topicNameSnapshot || ans.topic?.name;
+    if (!topicName) continue;
+    if (!topicMap[topicName]) topicMap[topicName] = { correct: 0, total: 0 };
+    topicMap[topicName].total++;
+    if (ans.isCorrect) topicMap[topicName].correct++;
+  }
 
   // Subject breakdown from answers
   const subjectMap: Record<string, { correct: number; total: number }> = {};
@@ -109,7 +126,7 @@ const TestResultsPage = () => {
           </motion.div>
           <p className={`text-lg font-bold mb-1 ${label.color}`}>{label.text}</p>
           <p className="text-sm text-gray-600">
-            {result.subject?.name || result.testType} Test
+            {result.scopeNameSnapshot ? `${result.scopeNameSnapshot}${result.scopeType && scopeLabels[result.scopeType] ? ` · ${scopeLabels[result.scopeType]}` : ''}` : `${result.subject?.name || result.testType} Test`}
             {timeTaken && ` · ${timeTaken} min`}
           </p>
         </Card>
@@ -163,6 +180,37 @@ const TestResultsPage = () => {
         </motion.div>
       )}
 
+      {Object.keys(topicMap).length > 0 && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}>
+          <Card>
+            <h2 className="text-base font-bold text-primary mb-4">{<AppIcon glyph="🎯" />} Topic Breakdown</h2>
+            <div className="space-y-3">
+              {Object.entries(topicMap).map(([topicName, data]) => {
+                const topicPct = Math.round((data.correct / data.total) * 100);
+                return (
+                  <div key={topicName}>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-gray-700">{topicName}</span>
+                      <span className={`text-sm font-bold ${scoreColor(topicPct)}`}>
+                        {data.correct}/{data.total} ({topicPct}%)
+                      </span>
+                    </div>
+                    <div className="bg-gray-100 rounded-full h-2">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${topicPct}%` }}
+                        transition={{ duration: 0.8, delay: 0.2 }}
+                        className={`h-2 rounded-full ${topicPct >= 70 ? 'bg-emerald-500' : topicPct >= 50 ? 'bg-amber-400' : 'bg-red-400'}`}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        </motion.div>
+      )}
+
       {/* Question review toggle */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <Card>
@@ -204,7 +252,7 @@ const TestResultsPage = () => {
                         <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ${
                           isCorrect ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
                         }`}>{isCorrect ? '✓' : '✕'}</span>
-                        <p className="text-sm font-medium text-gray-800">{q.questionText}</p>
+                        <p className="text-sm font-medium text-gray-800"><MathText text={q.questionText} /></p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         {q.difficulty && (
@@ -233,7 +281,7 @@ const TestResultsPage = () => {
                               isUserOpt && !isCorrect ? 'bg-red-500 text-white' :
                               'bg-gray-200 text-gray-600'
                             }`}>{letter}</span>
-                            <span className="flex-1">{text}</span>
+                            <span className="flex-1"><MathText text={text} /></span>
                             {isCorrectOpt && <span className="text-emerald-600 text-xs">✓ Correct</span>}
                             {isUserOpt && !isCorrect && <span className="text-red-600 text-xs">Your answer</span>}
                           </div>
@@ -248,7 +296,7 @@ const TestResultsPage = () => {
                     {q.explanation && (
                       <div className="mt-2 p-3 bg-white rounded-lg border border-gray-200">
                         <p className="text-xs font-semibold text-gray-500 mb-1">{<AppIcon glyph="💡" />} Explanation</p>
-                        <p className="text-sm text-gray-700">{q.explanation}</p>
+                        <p className="text-sm text-gray-700"><MathText text={q.explanation} /></p>
                       </div>
                     )}
                   </motion.div>

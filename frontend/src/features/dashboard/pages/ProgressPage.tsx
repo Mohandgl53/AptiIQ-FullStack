@@ -1,12 +1,11 @@
-import { AppIcon } from '../../../shared/ui/AppIcon';
-import { subjectIconName } from '../../../shared/ui/subjectIconName';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Card } from '../../../shared/ui/Card';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, Brain, Calculator, CheckCircle2, Layers, TrendingUp } from 'lucide-react';
 import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
+import { Card } from '../../../shared/ui/Card';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
-import { useNavigate } from 'react-router-dom';
 import { DashboardNav } from '../components/DashboardNav';
 import { api } from '../../../services/api';
 
@@ -17,6 +16,7 @@ interface LessonProgressEntry {
   lesson: {
     id: string;
     name: string;
+    topicId?: string | null;
     orderIndex: number;
     chapter: {
       id: string;
@@ -25,94 +25,56 @@ interface LessonProgressEntry {
       subject: {
         id: string;
         name: string;
-        icon: string | null;
       };
     };
   };
 }
 
-interface SubjectProgress {
-  id: string;
-  name: string;
-  icon: string;
-  completedLessons: number;
-  totalLessons: number;
-  progress: number;
-  chapters: ChapterProgress[];
-}
-
-interface ChapterProgress {
-  id: string;
-  name: string;
-  completedLessons: number;
-  totalLessons: number;
-  progress: number;
-}
+const getDomainIcon = (key?: string | null) => {
+  if (key?.includes('quantitative')) return Calculator;
+  if (key?.includes('logical')) return Brain;
+  return BookOpen;
+};
 
 const ProgressPage = () => {
   const navigate = useNavigate();
 
-  // Get completed lessons from the progress endpoint
+  const { data: domains = [], isLoading: curriculumLoading } = useQuery({
+    queryKey: ['curriculum'],
+    queryFn: api.curriculum.getAll,
+  });
+
   const { data: progressData = [], isLoading: progressLoading } = useQuery({
     queryKey: ['learning-progress'],
     queryFn: () => api.lessons.getProgress() as Promise<LessonProgressEntry[]>,
   });
 
-  // Get all subjects to know total lessons
-  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
-    queryKey: ['subjects'],
-    queryFn: () => api.subjects.getAll(),
-  });
+  const isLoading = curriculumLoading || progressLoading;
 
-  const isLoading = progressLoading || subjectsLoading;
-
-  // Build subject progress from completed lessons
-  const subjectProgressMap: Record<string, SubjectProgress> = {};
-  const chapterLessonTotals: Record<string, number> = {};
-
-  for (const entry of progressData) {
-    const subject = entry.lesson.chapter.subject;
-    const chapter = entry.lesson.chapter;
-
-    if (!subjectProgressMap[subject.id]) {
-      subjectProgressMap[subject.id] = {
-        id: subject.id,
-        name: subject.name,
-        icon: subjectIconName(subject.name) || subject.icon || 'book',
-        completedLessons: 0,
-        totalLessons: 0,
-        progress: 0,
-        chapters: [],
-      };
-    }
-
-    const subj = subjectProgressMap[subject.id];
-    subj.completedLessons++;
-
-    let chap = subj.chapters.find(c => c.id === chapter.id);
-    if (!chap) {
-      chap = { id: chapter.id, name: chapter.name, completedLessons: 0, totalLessons: 0, progress: 0 };
-      subj.chapters.push(chap);
-    }
-    chap.completedLessons++;
-    chapterLessonTotals[chapter.id] = (chapterLessonTotals[chapter.id] || 0);
-  }
-
-  const detailedProgress = Object.values(subjectProgressMap);
-
-  const totalCompletedLessons = progressData.length;
-  const overallProgress = detailedProgress.length > 0
-    ? Math.round(detailedProgress.reduce((acc, s) => acc + s.progress, 0) / detailedProgress.length)
+  const totalCurriculumLessons = domains.reduce((sum, d) => sum + d.lessonCount, 0);
+  const completedCurriculumLessons = domains.reduce((sum, d) => sum + d.completedLessons, 0);
+  const overallProgress = totalCurriculumLessons > 0
+    ? Math.round((completedCurriculumLessons / totalCurriculumLessons) * 100)
     : 0;
+
+  const populatedTopics = domains.flatMap((d) =>
+    d.units.flatMap((u) =>
+      u.topics
+        .filter((t) => t.lessonCount > 0)
+        .map((t) => ({ ...t, domainName: d.name, domainKey: d.key, unitName: u.name }))
+    )
+  );
+  const completedTopicsCount = populatedTopics.filter((t) => t.completedLessons === t.lessonCount).length;
+  const legacyCompleted = progressData.filter((entry) => !entry.lesson.topicId);
 
   if (isLoading) {
     return (
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
         <DashboardNav />
         <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0">
-          <div className="h-10 w-48 bg-gray-200 rounded animate-pulse" />
+          <div className="h-10 w-48 bg-slate-200 rounded animate-pulse" />
           <SkeletonCard />
-          {[...Array(3)].map((_, i) => <SkeletonCard key={i} />)}
+          {[0, 1, 2].map((i) => <SkeletonCard key={i} />)}
         </div>
       </div>
     );
@@ -121,126 +83,162 @@ const ProgressPage = () => {
   return (
     <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
       <DashboardNav />
-      <div className="flex-1 space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+
+      <div className="flex-1 space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary mb-1 sm:mb-2"><AppIcon glyph="book-check" /> Learning Progress</h1>
-          <p className="text-xs sm:text-sm text-gray-600">Track your subject and lesson completion</p>
-        </motion.div>
-
-        {/* Overall Progress */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card className="bg-gradient-to-br from-primary/5 to-secondary/5">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-4">
+          <div className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-[#FFFDF9] to-indigo-50/70 p-6 sm:p-8 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-primary mb-2">Overall Learning Progress</h2>
-                <p className="text-sm sm:text-base text-gray-600">Your cumulative progress across all subjects</p>
+                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-800">
+                  <TrendingUp size={14} /> Learning Progress
+                </p>
+                <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900">Your Curriculum Mastery</h1>
+                <p className="mt-1 text-sm text-slate-600">
+                  Real-time completion across Domains, Units, and Topics.
+                </p>
               </div>
-              <div className="text-center">
-                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3, type: 'spring' }} className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary">
-                  {overallProgress}%
-                </motion.div>
-                <p className="text-xs sm:text-sm text-gray-600 mt-2">Complete</p>
+              <div className="rounded-2xl border border-indigo-200/70 bg-white/90 px-5 py-3 text-center shadow-sm">
+                <p className="text-3xl sm:text-4xl font-extrabold text-indigo-700 tabular-nums">{overallProgress}%</p>
+                <p className="text-xs font-semibold text-slate-500">Overall Complete</p>
               </div>
             </div>
 
-            <div className="bg-gray-200 rounded-full h-3 sm:h-4 mb-4 sm:mb-6">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${overallProgress}%` }} transition={{ duration: 1.5, delay: 0.5 }} className="bg-gradient-to-r from-primary to-secondary h-3 sm:h-4 rounded-full" />
+            <div className="h-3 overflow-hidden rounded-full bg-slate-200/80 mb-5">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${overallProgress}%` }}
+                transition={{ duration: 0.8 }}
+                className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-amber-500"
+              />
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div className="text-center p-3 sm:p-4 bg-white rounded-lg">
-                <p className="text-2xl sm:text-3xl font-bold text-primary">{subjects.length}</p>
-                <p className="text-xs sm:text-sm text-gray-600">Subjects</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-3.5 text-center">
+                <p className="text-2xl font-bold text-slate-900 tabular-nums">{domains.length}</p>
+                <p className="text-xs text-slate-600">Domains</p>
               </div>
-              <div className="text-center p-3 sm:p-4 bg-white rounded-lg">
-                <p className="text-2xl sm:text-3xl font-bold text-green-600">{detailedProgress.reduce((a, s) => a + s.chapters.length, 0)}</p>
-                <p className="text-xs sm:text-sm text-gray-600">Chapters Started</p>
+              <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-3.5 text-center">
+                <p className="text-2xl font-bold text-indigo-700 tabular-nums">{populatedTopics.length}</p>
+                <p className="text-xs text-slate-600">Active Topics</p>
               </div>
-              <div className="text-center p-3 sm:p-4 bg-white rounded-lg">
-                <p className="text-2xl sm:text-3xl font-bold text-blue-600">{totalCompletedLessons}</p>
-                <p className="text-xs sm:text-sm text-gray-600">Lessons Done</p>
+              <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-3.5 text-center">
+                <p className="text-2xl font-bold text-emerald-700 tabular-nums">
+                  {completedCurriculumLessons}<span className="text-sm font-medium text-slate-400">/{totalCurriculumLessons}</span>
+                </p>
+                <p className="text-xs text-slate-600">Topic Lessons Done</p>
               </div>
-              <div className="text-center p-3 sm:p-4 bg-white rounded-lg">
-                <p className="text-2xl sm:text-3xl font-bold text-purple-600">{overallProgress}%</p>
-                <p className="text-xs sm:text-sm text-gray-600">Completion Rate</p>
+              <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-3.5 text-center">
+                <p className="text-2xl font-bold text-amber-700 tabular-nums">{completedTopicsCount}</p>
+                <p className="text-xs text-slate-600">Topics Mastered</p>
               </div>
             </div>
-          </Card>
+          </div>
         </motion.div>
 
-        {/* Subject Progress */}
-        <div>
-          <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-primary mb-4 sm:mb-6">Subject-wise Progress</h2>
+        {/* Domain Progress */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Layers size={18} className="text-indigo-700" /> Domain Breakdown
+            </h2>
+            <Link to="/subjects" className="text-sm font-semibold text-indigo-700 hover:underline">
+              Browse Syllabus →
+            </Link>
+          </div>
 
-          {detailedProgress.length === 0 ? (
-            <Card className="text-center py-12">
-              <p className="text-5xl mb-4">{<AppIcon glyph="📚" />}</p>
-              <h3 className="text-xl font-bold text-primary mb-2">No lessons completed yet</h3>
-              <p className="text-gray-600 mb-6">Start learning to track your progress here</p>
-              <Button variant="primary" onClick={() => navigate('/subjects')}>Browse Subjects</Button>
+          <div className="grid gap-4 md:grid-cols-3">
+            {domains.map((domain) => {
+              const Icon = getDomainIcon(domain.key);
+              return (
+                <Card key={domain.id} hover className="border border-slate-200/90 bg-[#FFFDF9] !p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="rounded-xl bg-indigo-50 p-2.5 text-indigo-700">
+                        <Icon size={20} />
+                      </span>
+                      <Badge variant={domain.progress >= 75 ? 'success' : domain.progress > 0 ? 'warning' : 'default'}>
+                        {domain.progress}%
+                      </Badge>
+                    </div>
+                    <h3 className="mt-3 text-base font-bold text-slate-900">{domain.name}</h3>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {domain.completedLessons} of {domain.lessonCount} lessons · {domain.units.length} units
+                    </p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200/80">
+                      <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${domain.progress}%` }} />
+                    </div>
+                  </div>
+                  <Link to={`/learn/${domain.key}`} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900">
+                    Open Domain <ArrowRight size={13} />
+                  </Link>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Active Topics Progress */}
+        <section className="space-y-3">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900">Active Topics in Study</h2>
+          {populatedTopics.length === 0 ? (
+            <Card className="border border-slate-200 bg-[#FFFDF9] text-center py-8">
+              <p className="text-sm text-slate-600 mb-4">No topic lessons are populated yet.</p>
+              <Button variant="primary" onClick={() => navigate('/subjects')}>Browse Learning</Button>
             </Card>
           ) : (
-            <div className="space-y-4 sm:space-y-6">
-              {detailedProgress.map((subject, index) => (
-                <motion.div key={subject.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + index * 0.1 }}>
-                  <Card hover className="cursor-pointer" onClick={() => navigate(`/subjects/${subject.id}/chapters`)}>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 mb-4">
-                      <div className="text-4xl sm:text-5xl flex-shrink-0"><AppIcon glyph={subjectIconName(subject.name)} /></div>
-                      <div className="flex-1 w-full">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                          <div>
-                            <h3 className="text-lg sm:text-xl font-bold text-primary">{subject.name}</h3>
-                            <p className="text-xs sm:text-sm text-gray-600">{subject.chapters.length} chapters started • {subject.completedLessons} lessons done</p>
-                          </div>
-                          <Badge variant={subject.progress >= 75 ? 'success' : subject.progress >= 50 ? 'warning' : 'default'} className="text-base sm:text-lg px-3 sm:px-4 py-1 sm:py-2">
-                            {subject.progress}%
-                          </Badge>
-                        </div>
-                        <div className="bg-gray-200 rounded-full h-2 sm:h-3 mb-4">
-                          <motion.div initial={{ width: 0 }} animate={{ width: `${subject.progress}%` }} transition={{ duration: 1, delay: 0.3 + index * 0.1 }} className={`h-2 sm:h-3 rounded-full ${subject.progress >= 75 ? 'bg-green-500' : subject.progress >= 50 ? 'bg-yellow-500' : 'bg-blue-500'}`} />
-                        </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {populatedTopics.map((topic) => (
+                <Link key={topic.id} to={`/learn/topics/${topic.id}/lessons`} className="block">
+                  <Card hover className="border border-slate-200/90 bg-[#FFFDF9] !p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">{topic.domainName} · {topic.unitName}</p>
+                        <h3 className="mt-0.5 text-base font-bold text-slate-900">{topic.name}</h3>
                       </div>
+                      <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 tabular-nums">
+                        {topic.completedLessons}/{topic.lessonCount}
+                      </span>
                     </div>
-
-                    {subject.chapters.length > 0 && (
-                      <div className="border-t border-gray-200 pt-4">
-                        <p className="text-xs sm:text-sm font-semibold text-gray-600 mb-3">Chapters in Progress:</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                          {subject.chapters.map((chapter) => (
-                            <div key={chapter.id} className="p-2 sm:p-3 bg-gray-50 rounded-lg">
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs sm:text-sm font-medium text-primary truncate pr-2">{chapter.name}</span>
-                                <Badge variant="default" size="sm">{chapter.completedLessons} done</Badge>
-                              </div>
-                              <div className="bg-gray-200 rounded-full h-1.5">
-                                <div className="h-1.5 rounded-full bg-blue-500" style={{ width: '100%' }} />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <Button variant="primary" size="sm" className="w-full sm:w-auto">Continue Learning →</Button>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200/80">
+                      <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${topic.progress}%` }} />
                     </div>
                   </Card>
-                </motion.div>
+                </Link>
               ))}
             </div>
           )}
-        </div>
+        </section>
+
+        {/* Legacy Chapter Progress (if any completed) */}
+        {legacyCompleted.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-slate-800">Legacy Chapter Completions ({legacyCompleted.length})</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {legacyCompleted.map((entry) => (
+                <Link key={entry.id} to={`/lessons/${entry.lesson.id}`}>
+                  <Card hover className="border border-slate-200/80 bg-slate-50/70 !p-3 flex items-center gap-3">
+                    <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-900">{entry.lesson.name}</p>
+                      <p className="truncate text-xs text-slate-500">{entry.lesson.chapter.subject.name} · {entry.lesson.chapter.name}</p>
+                    </div>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Quick Actions */}
-        <Card className="bg-gradient-to-r from-blue-50 to-purple-50">
+        <Card className="border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 via-[#FFFDF9] to-amber-50/70">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-2">Ready to continue learning?</h3>
-              <p className="text-sm sm:text-base text-gray-600">Pick up where you left off or explore new topics</p>
+              <h3 className="text-lg font-bold text-slate-900">Continue your momentum</h3>
+              <p className="text-sm text-slate-600">Jump back into lessons or test your mastery on a topic quiz.</p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-              <Button variant="outline" onClick={() => navigate('/subjects')} className="w-full sm:w-auto">Browse Subjects</Button>
-              <Button variant="primary" onClick={() => navigate('/test')} className="w-full sm:w-auto">Test Your Knowledge</Button>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={() => navigate('/subjects')}>Browse Curriculum</Button>
+              <Button variant="primary" onClick={() => navigate('/test')}>Take a Topic Test</Button>
             </div>
           </div>
         </Card>

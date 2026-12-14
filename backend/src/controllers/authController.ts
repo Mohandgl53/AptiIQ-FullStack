@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { authService } from '../services/authService.js';
 import { googleAuth } from '../services/googleAuthService.js';
+import { GoogleAccountNotFoundError } from '../utils/errors.js';
 import { successResponse } from '../utils/response.js';
 
 export class AuthController {
@@ -50,13 +51,29 @@ export class AuthController {
 
   async googleLogin(req: Request, res: Response, next: NextFunction) {
     try {
-      const { idToken } = req.body;
+      const { idToken, role, intent } = req.body;
       if (!idToken) {
         return res.status(400).json({ success: false, error: 'idToken is required' });
       }
-      const result = await googleAuth(idToken);
+      // Default to 'login' (never auto-create). Only an explicit 'register'
+      // intent from the create-account page may create a new account, and
+      // only with an explicitly selected student/teacher role.
+      const googleIntent = typeof intent === 'string' && intent.toLowerCase() === 'register' ? 'register' : 'login';
+      const result = await googleAuth(
+        idToken,
+        typeof role === 'string' ? role : undefined,
+        googleIntent,
+      );
       res.json(successResponse(result, 'Google login successful'));
     } catch (error) {
+      if (error instanceof GoogleAccountNotFoundError) {
+        return res.status(error.statusCode).json({
+          success: false,
+          error: error.message,
+          code: error.code,
+          timestamp: new Date().toISOString(),
+        });
+      }
       next(error);
     }
   }

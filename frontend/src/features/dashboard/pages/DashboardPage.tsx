@@ -1,109 +1,87 @@
-import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  ClipboardList,
+  Flame,
+  PieChart,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from 'lucide-react';
 import { api } from '../../../services/api';
 import { QUERY_KEYS } from '../../../shared/constants';
-import { StatCard } from '../../../shared/ui/StatCard';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { Badge } from '../../../shared/ui/Badge';
+import { AppIcon } from '../../../shared/ui/AppIcon';
 import { DashboardNav } from '../components/DashboardNav';
 import { useAuthStore } from '../../auth/store/authStore';
-
 import type { DashboardStats } from '../../../shared/types';
-
-const ActivityIcon = ({ type }: { type: string }) => {
-  const icons = {
-    test: '📝',
-    lesson: '📖',
-    achievement: '🏆',
-  };
-  return <span className="text-2xl"><AppIcon glyph={icons[type as keyof typeof icons] || '📌'} /></span>;
-};
 
 const getRelativeTime = (timestamp: string) => {
   const now = new Date();
   const past = new Date(timestamp);
   const diffInDays = Math.floor((now.getTime() - past.getTime()) / (1000 * 60 * 60 * 24));
-  
   if (diffInDays === 0) return 'Today';
   if (diffInDays === 1) return 'Yesterday';
   if (diffInDays < 7) return `${diffInDays} days ago`;
   return past.toLocaleDateString();
 };
 
-// Smart recommendation engine
 const getRecommendation = (stats: DashboardStats | undefined) => {
-  const weakestSubject = stats?.weakestSubject || 'Verbal Ability';
+  const weakestSubject = stats?.weakestSubject || 'Quantitative Aptitude';
   const accuracy = stats?.accuracy || 0;
   const streak = stats?.currentStreak || 0;
   const totalTests = stats?.totalTests || 0;
 
-  // Priority 1: Maintain streak
   if (streak > 0 && streak < 30) {
     return {
-      type: 'streak',
       title: `Keep your ${streak}-day streak alive`,
-      description: 'Practice for 10 minutes today to maintain momentum',
-      action: 'Quick Practice',
+      description: 'Complete one lesson or a quick topic quiz today to maintain momentum.',
+      action: 'Continue Learning',
       actionUrl: '/subjects',
-      icon: '🔥',
-      urgency: 'high',
     };
   }
-
-  // Priority 2: Improve weakness
-  if (accuracy < 75) {
+  if (accuracy < 75 && totalTests > 0) {
     return {
-      type: 'improvement',
-      title: `Improve ${weakestSubject}`,
-      description: `You're at ${accuracy}% accuracy. Complete 3 lessons to reach mastery.`,
-      action: `Practice ${weakestSubject}`,
+      title: `Strengthen ${weakestSubject}`,
+      description: `Your current accuracy is ${accuracy}%. Review core concepts and practice topic questions.`,
+      action: `Study ${weakestSubject}`,
       actionUrl: '/subjects',
-      icon: '📚',
-      urgency: 'medium',
     };
   }
-
-  // Priority 3: Take test
   if (totalTests < 5) {
     return {
-      type: 'test',
-      title: 'Take your next test',
-      description: 'Build confidence with regular practice tests',
-      action: 'Start Test',
+      title: 'Test your aptitude skills',
+      description: 'Take a focused topic test or full practice session to establish your baseline.',
+      action: 'Go to Tests',
       actionUrl: '/test',
-      icon: '🎯',
-      urgency: 'medium',
     };
   }
-
-  // Default: General improvement
   return {
-    type: 'general',
-    title: 'Continue your progress',
-    description: 'You\'re doing great! Keep practicing to improve further.',
-    action: 'Start Learning',
+    title: 'Stay consistent and sharpen speed',
+    description: 'Explore new lessons or challenge yourself with timed practice.',
+    action: 'Browse Curriculum',
     actionUrl: '/subjects',
-    icon: '✨',
-    urgency: 'low',
   };
 };
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  
-  // Redirect teachers to their dashboard
+
   useEffect(() => {
     if (user?.role === 'teacher') {
       navigate('/teacher/dashboard', { replace: true });
     }
   }, [user, navigate]);
-  
+
   const { data: stats, isLoading, isError } = useQuery({
     queryKey: [QUERY_KEYS.DASHBOARD],
     queryFn: api.dashboard.getStats,
@@ -114,22 +92,25 @@ export const DashboardPage = () => {
     queryFn: api.analytics.get,
     enabled: !isLoading,
   });
-  
-  // Don't render student dashboard for teachers
-  if (user?.role === 'teacher') {
-    return null;
-  }
+
+  const { data: curriculum = [] } = useQuery({
+    queryKey: ['curriculum'],
+    queryFn: api.curriculum.getAll,
+    enabled: !isLoading,
+  });
+
+  if (user?.role === 'teacher') return null;
+
   if (isLoading) {
     return (
-      <div className="space-y-8">
-        <div className="h-10 w-48 bg-gray-200 rounded animate-pulse" />
-        <SkeletonCard />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+        <DashboardNav />
+        <div className="flex-1 space-y-6">
+          <div className="h-10 w-48 bg-slate-200 rounded animate-pulse" />
           <SkeletonCard />
-          <SkeletonCard />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[0, 1, 2].map((i) => <SkeletonCard key={i} />)}
+          </div>
         </div>
       </div>
     );
@@ -138,353 +119,234 @@ export const DashboardPage = () => {
   if (isError) {
     return (
       <Card className="text-center py-12">
-        <p className="text-xl text-gray-600 mb-4">Unable to load dashboard</p>
+        <p className="text-xl text-slate-600 mb-4">Unable to load dashboard</p>
         <Button onClick={() => window.location.reload()}>Retry</Button>
       </Card>
     );
   }
 
-  const hasActivity = Boolean(stats?.recentActivity?.length);
   const recommendation = getRecommendation(stats);
-  
-  // Derive percentile from leaderboard rank if available, otherwise null
-  const userPercentile: number | null = null;
+  const totalLessons = curriculum.reduce((s, d) => s + d.lessonCount, 0);
+  const completedLessons = curriculum.reduce((s, d) => s + d.completedLessons, 0);
+  const overallProgress = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const earnedBadges = stats?.badges ?? [];
+  const hasActivity = Boolean(stats?.recentActivity?.length);
+  const subjectPerf = analytics?.subjectPerformance ?? [];
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
-      {/* Left Navigation - Sidebar hidden on mobile, but floating button always visible */}
       <DashboardNav />
 
-      {/* Main Content */}
-      <div className="flex-1 space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
-      {/* Header - Calm, disciplined tone */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">Dashboard</h1>
-        <p className="text-xs sm:text-sm text-gray-600 mt-1">Your daily improvement starts here</p>
-      </motion.div>
-
-      {/* 🎯 STRATEGIC SECTION 1: SMART RECOMMENDATION (Behavior Engine) */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-      >
-        <Card className={`border-l-4 ${
-          recommendation.urgency === 'high' ? 'border-orange-500 bg-orange-50/30' :
-          recommendation.urgency === 'medium' ? 'border-blue-500 bg-blue-50/30' :
-          'border-green-500 bg-green-50/30'
-        }`}>
-          <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
-            <div className="text-3xl sm:text-4xl lg:text-5xl flex-shrink-0"><AppIcon glyph={recommendation.icon} /></div>
-            <div className="flex-1">
-              <div className="flex items-start justify-between mb-2">
-                <div>
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                    Recommended For You
-                  </p>
-                  <h3 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-2">
-                    {recommendation.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4">
-                    {recommendation.description}
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={() => navigate(recommendation.actionUrl)}
-                className="shadow-md w-full sm:w-auto text-sm"
-              >
-                {recommendation.action} →
+      <div className="flex-1 space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+        {/* Welcome & Next Step Hero */}
+        <motion.header
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-[#FFFDF9] to-indigo-50/70 p-6 sm:p-8 shadow-sm"
+        >
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-800">
+                <Sparkles size={14} /> Welcome back{user?.name ? `, ${user.name}` : ''}
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{recommendation.title}</h1>
+              <p className="max-w-2xl text-sm text-slate-600">{recommendation.description}</p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Button variant="primary" size="md" onClick={() => navigate(recommendation.actionUrl)}>
+                {recommendation.action} <ArrowRight size={16} />
+              </Button>
+              <Button variant="outline" size="md" onClick={() => navigate('/test')}>
+                <ClipboardList size={16} /> Practice Test
               </Button>
             </div>
           </div>
-        </Card>
-      </motion.div>
+        </motion.header>
 
-      {/* 🎯 STRATEGIC SECTION 2: PERFORMANCE SNAPSHOT (Tier-based hierarchy) */}
-      <div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
-          <h2 className="text-base sm:text-lg lg:text-xl font-semibold text-primary">Performance Snapshot</h2>
-          {userPercentile && (
-            <motion.p
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3 }}
-              className="text-xs sm:text-sm text-secondary font-medium"
-            >
-              {<AppIcon glyph="⭐" />} Top {userPercentile}% this week
-            </motion.p>
-          )}
-        </div>
-        
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Tier 1: Streak - Emotional anchor with protective messaging */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <div className="relative">
-              <Card hover className="border-2 border-orange-200">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <p className="text-xs sm:text-sm text-gray-600 mb-1">Current Streak</p>
-                    <motion.p
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.4 }}
-                      className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-1 sm:mb-2"
-                    >
-                      {stats?.currentStreak || 0}
-                      <span className="text-base sm:text-lg lg:text-xl text-gray-600"> days</span>
-                    </motion.p>
-                    {(stats?.currentStreak || 0) > 0 && (
-                      <p className="text-xs text-orange-600 font-medium">
-                        {<AppIcon glyph="🔥" />} Keep it alive today
-                      </p>
-                    )}
-                  </div>
-                  <span className="text-2xl sm:text-3xl lg:text-4xl">{<AppIcon glyph="🔥" />}</span>
-                </div>
-              </Card>
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-100 to-transparent rounded-lg -z-10 opacity-40" />
+        {/* Key Snapshot Stats */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Performance snapshot">
+          <Card hover className="border border-orange-200/80 bg-gradient-to-br from-orange-50/70 to-[#FFFDF9] !p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Current Streak</span>
+              <Flame size={18} className="text-orange-600" />
             </div>
-          </motion.div>
-
-          {/* Tier 1: Accuracy */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-          >
-            <StatCard
-              title="Accuracy"
-              value={`${stats?.accuracy || 0}%`}
-              icon="🎯"
-              trend="up"
-              trendValue="+3.2%"
-            />
-          </motion.div>
-
-          {/* Tier 2: Total Tests */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <StatCard
-              title="Tests Completed"
-              value={stats?.totalTests || 0}
-              icon="📝"
-            />
-          </motion.div>
-
-          {/* Tier 2: Improvement Opportunity (not "weakness") */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-          >
-            <Card hover>
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <p className="text-xs sm:text-sm text-gray-600 mb-1">Improvement Focus</p>
-                  <p className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-1 sm:mb-2">
-                    {stats?.weakestSubject || 'N/A'}
-                  </p>
-                  {(() => {
-                    const subjectPerf = analytics?.subjectPerformance?.find(
-                      s => s.subject === stats?.weakestSubject
-                    );
-                    const pct = subjectPerf?.avgScore ?? stats?.accuracy ?? 0;
-                    return (
-                      <>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-sm sm:text-base lg:text-lg font-bold text-accent">{pct}%</span>
-                          <span className="text-xs text-gray-600">{subjectPerf?.tests ?? 0} tests</span>
-                        </div>
-                        <div className="bg-gray-200 rounded-full h-2">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${pct}%` }}
-                            transition={{ duration: 1, delay: 0.6 }}
-                            className="bg-accent h-2 rounded-full"
-                          />
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-                <span className="text-xl sm:text-2xl lg:text-3xl">{<AppIcon glyph="📚" />}</span>
-              </div>
-            </Card>
-          </motion.div>
-        </div>
-      </div>
-
-      {/* 🎯 NEW SECTION: AREAS TO IMPROVE (Based on real analytics) */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <h2 className="text-base sm:text-lg lg:text-xl font-semibold text-primary mb-2 sm:mb-3">{<AppIcon glyph="📊" />} Areas to Improve</h2>
-        <p className="text-xs sm:text-sm text-gray-600 mb-4">Based on your recent test performance</p>
-
-        {!analytics || analytics.subjectPerformance.length === 0 ? (
-          <Card className="text-center py-8">
-            <p className="text-3xl mb-3">{<AppIcon glyph="📊" />}</p>
-            <p className="text-sm text-gray-600 mb-2">No test data yet</p>
-            <p className="text-xs text-gray-500 mb-4">Complete some tests to see your subject-wise performance here</p>
-            <Button variant="primary" size="sm" onClick={() => navigate('/test')}>Take a Test</Button>
+            <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
+              {stats?.currentStreak || 0} <span className="text-sm font-medium text-slate-500">days</span>
+            </p>
           </Card>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-            {[...analytics.subjectPerformance]
-              .sort((a, b) => a.avgScore - b.avgScore)
-              .map((subj) => {
-                const isWeak = subj.avgScore < 60;
-                const isMedium = subj.avgScore >= 60 && subj.avgScore < 80;
-                const isStrong = subj.avgScore >= 80;
-                return (
-                  <Card
-                    key={subj.subject}
-                    className={`border-l-4 ${isWeak ? 'border-red-400' : isMedium ? 'border-orange-400' : 'border-green-400'}`}
-                  >
-                    <div className="flex flex-col sm:flex-row items-start gap-3">
-                      <div className="text-2xl sm:text-3xl"><AppIcon glyph={isWeak ? '⚠️' : isMedium ? '📉' : '✅'} /></div>
-                      <div className="flex-1 w-full">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                          <h3 className="text-sm sm:text-base lg:text-lg font-bold text-primary">{subj.subject}</h3>
-                          <Badge
-                            variant={isWeak ? 'danger' : isMedium ? 'warning' : 'success'}
-                            className="text-xs"
-                          >
-                            {subj.avgScore}% Avg Score
-                          </Badge>
-                        </div>
-                        <div className="space-y-1.5 mb-3">
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-600">Tests taken</span>
-                            <span className="font-medium">{subj.tests}</span>
-                          </div>
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-600">Best score</span>
-                            <span className={`font-medium ${isStrong ? 'text-green-600' : isMedium ? 'text-orange-600' : 'text-red-600'}`}>
-                              {subj.bestScore}%
-                            </span>
-                          </div>
-                          <div className="bg-gray-200 rounded-full h-1.5 mt-2">
-                            <div
-                              className={`h-1.5 rounded-full ${isWeak ? 'bg-red-400' : isMedium ? 'bg-orange-400' : 'bg-green-400'}`}
-                              style={{ width: `${subj.avgScore}%` }}
-                            />
-                          </div>
-                        </div>
-                        <Button
-                          variant={isStrong ? 'outline' : 'primary'}
-                          size="sm"
-                          onClick={() => navigate('/subjects')}
-                          className="w-full text-xs sm:text-sm"
-                        >
-                          {isStrong ? 'Continue Practicing →' : `Improve ${subj.subject} →`}
-                        </Button>
+
+          <Card hover className="border border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 to-[#FFFDF9] !p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Test Accuracy</span>
+              <Target size={18} className="text-indigo-700" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">{stats?.accuracy || 0}%</p>
+          </Card>
+
+          <Card hover className="border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-[#FFFDF9] !p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Tests Completed</span>
+              <ClipboardList size={18} className="text-emerald-700" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">{stats?.totalTests || 0}</p>
+          </Card>
+
+          <Card hover className="border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-[#FFFDF9] !p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Lessons Done</span>
+              <BookOpen size={18} className="text-amber-700" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
+              {completedLessons}<span className="text-sm font-medium text-slate-400">/{totalLessons}</span>
+            </p>
+          </Card>
+        </section>
+
+        {/* Three Explicit Pillars: Progress, Analytics, Badges */}
+        <section aria-label="Progress, Analytics, and Badges" className="grid gap-5 lg:grid-cols-3">
+          {/* 1. PROGRESS */}
+          <Card className="border border-slate-200/90 bg-[#FFFDF9] !p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <span className="rounded-lg bg-indigo-50 p-2 text-indigo-700"><TrendingUp size={17} /></span>
+                  Progress
+                </span>
+                <Badge variant="primary">{overallProgress}%</Badge>
+              </div>
+              <p className="text-xs text-slate-600 mb-3">
+                {completedLessons} of {totalLessons} topic lessons completed across {curriculum.length} domains.
+              </p>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 mb-4">
+                <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${overallProgress}%` }} />
+              </div>
+              <div className="space-y-2">
+                {curriculum.map((d) => (
+                  <div key={d.id} className="flex items-center justify-between text-xs">
+                    <span className="truncate text-slate-700 font-medium">{d.name}</span>
+                    <span className="tabular-nums text-slate-500">{d.completedLessons}/{d.lessonCount}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Link to="/progress" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+              View Full Progress <ArrowRight size={15} />
+            </Link>
+          </Card>
+
+          {/* 2. ANALYTICS */}
+          <Card className="border border-slate-200/90 bg-[#FFFDF9] !p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <span className="rounded-lg bg-emerald-50 p-2 text-emerald-700"><PieChart size={17} /></span>
+                  Analytics
+                </span>
+                <Badge variant="default">{stats?.weakestSubject || 'Balanced'}</Badge>
+              </div>
+              {subjectPerf.length === 0 ? (
+                <p className="text-xs text-slate-600 leading-5">
+                  Take a practice test to unlock subject-level accuracy, score trends, and focus areas.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {subjectPerf.slice(0, 3).map((subj) => (
+                    <div key={subj.subject}>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="font-medium text-slate-700 truncate">{subj.subject}</span>
+                        <span className="font-bold text-slate-900 tabular-nums">{subj.avgScore}%</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80">
+                        <div
+                          className={`h-full rounded-full ${subj.avgScore >= 75 ? 'bg-emerald-500' : subj.avgScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                          style={{ width: `${subj.avgScore}%` }}
+                        />
                       </div>
                     </div>
-                  </Card>
-                );
-              })}
-
-            {/* Study Plan — always shown */}
-            <Card className="border-l-4 border-blue-400 bg-blue-50/30">
-              <div className="flex flex-col sm:flex-row items-start gap-3">
-                <div className="text-2xl sm:text-3xl">{<AppIcon glyph="📝" />}</div>
-                <div className="flex-1 w-full">
-                  <h3 className="text-sm sm:text-base lg:text-lg font-bold text-primary mb-2">Recommended Study Plan</h3>
-                  <p className="text-xs sm:text-sm text-gray-700 mb-3">
-                    Based on your performance, focus on these areas:
-                  </p>
-                  <div className="space-y-2">
-                    {[...analytics.subjectPerformance]
-                      .sort((a, b) => a.avgScore - b.avgScore)
-                      .slice(0, 3)
-                      .map((subj, i) => (
-                        <div key={subj.subject} className="flex items-start gap-2 p-2 bg-white rounded-lg">
-                          <span className="text-base">{['1️⃣', '2️⃣', '3️⃣'][i]}</span>
-                          <div className="flex-1">
-                            <p className="font-medium text-primary text-xs sm:text-sm">{subj.subject}</p>
-                            <p className="text-xs text-gray-600">Current avg: {subj.avgScore}% — aim for 80%+</p>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
+                  ))}
                 </div>
-              </div>
-            </Card>
-          </div>
-        )}
-      </motion.div>
+              )}
+            </div>
+            <Link to="/analytics" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+              Open Analytics <ArrowRight size={15} />
+            </Link>
+          </Card>
 
-      {/* 🎯 STRATEGIC SECTION 3: RECENT ACTIVITY */}
-      <div>
+          {/* 3. BADGES */}
+          <Card className="border border-slate-200/90 bg-[#FFFDF9] !p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <span className="rounded-lg bg-amber-50 p-2 text-amber-700"><Award size={17} /></span>
+                  Badges & Streaks
+                </span>
+                <Badge variant="warning">{earnedBadges.length} earned</Badge>
+              </div>
+              {earnedBadges.length === 0 ? (
+                <p className="text-xs text-slate-600 leading-5">
+                  Complete your first lesson or score well in a test to earn achievement badges.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {earnedBadges.slice(0, 3).map((b) => (
+                    <div key={b.id} className="flex items-center gap-2.5 rounded-xl border border-amber-100 bg-amber-50/50 px-3 py-2">
+                      <span className="text-lg"><AppIcon glyph={b.icon} /></span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-slate-900">{b.name}</p>
+                        <p className="truncate text-[11px] text-slate-500">{b.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <Link to="/badges" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+              View All Badges <ArrowRight size={15} />
+            </Link>
+          </Card>
+        </section>
+
         {/* Recent Activity */}
-        <Card>
-          <h2 className="text-base sm:text-lg lg:text-xl font-semibold text-primary mb-4 sm:mb-6">Recent Activity</h2>
-          
+        <Card className="border border-slate-200/90 bg-[#FFFDF9]">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-slate-900">Recent Activity</h2>
+            <Link to="/profile" className="text-xs font-semibold text-indigo-700 hover:underline">Test History →</Link>
+          </div>
           {hasActivity ? (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <AnimatePresence>
-                {stats?.recentActivity?.slice(0, 4).map((activity, i) => (
+                {stats?.recentActivity?.slice(0, 5).map((activity, i) => (
                   <motion.div
                     key={activity.id}
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                    transition={{ delay: 0.4 + i * 0.1 }}
-                    className="flex items-center gap-3 sm:gap-4 p-2.5 sm:p-3 bg-gray-50 rounded-lg hover:bg-gray-100 hover:shadow-sm transition-smooth cursor-pointer group active:scale-98"
-                    onClick={() => {
-                      if (activity.type === 'test') navigate('/test');
-                      if (activity.type === 'lesson') navigate('/subjects');
-                    }}
+                    transition={{ delay: 0.05 * i }}
+                    onClick={() => navigate(activity.type === 'test' ? '/test' : '/subjects')}
+                    className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 p-3 cursor-pointer hover:border-indigo-200 hover:bg-indigo-50/30 transition-colors"
                   >
-                    <div className="flex-shrink-0">
-                      <ActivityIcon type={activity.type} />
+                    <span className="text-xl">
+                      <AppIcon glyph={activity.type === 'test' ? '📝' : activity.type === 'lesson' ? '📖' : '🏆'} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-900">{activity.title}</p>
+                      <p className="text-xs text-slate-500">{getRelativeTime(activity.timestamp)}</p>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-primary text-sm group-hover:text-secondary transition-smooth truncate">
-                        {activity.title}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        {getRelativeTime(activity.timestamp)}
-                      </p>
-                    </div>
-                    {activity.score && (
-                      <Badge variant="success" size="sm" className="flex-shrink-0">{activity.score}%</Badge>
+                    {activity.score !== undefined && (
+                      <Badge variant="success" size="sm">{activity.score}%</Badge>
                     )}
                   </motion.div>
                 ))}
               </AnimatePresence>
             </div>
           ) : (
-            <div className="text-center py-8 sm:py-12">
-              <p className="text-3xl sm:text-4xl mb-4">{<AppIcon glyph="📝" />}</p>
-              <p className="text-sm sm:text-base text-gray-700 font-medium mb-2">No activity yet</p>
-              <p className="text-xs sm:text-sm text-gray-600 mb-6">
-                Your learning journey starts here
-              </p>
-              <Button variant="secondary" onClick={() => navigate('/subjects')} className="w-full sm:w-auto">
-                Start Learning
-              </Button>
+            <div className="text-center py-8">
+              <p className="text-sm font-medium text-slate-700 mb-1">No activity yet</p>
+              <p className="text-xs text-slate-500 mb-4">Start with Percentages or take a quick diagnostic test.</p>
+              <Button variant="primary" size="sm" onClick={() => navigate('/subjects')}>Start Learning</Button>
             </div>
           )}
         </Card>
       </div>
-    </div>
     </div>
   );
 };

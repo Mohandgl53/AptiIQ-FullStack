@@ -16,6 +16,7 @@ model User {
   name                String
   college             String?
   profilePictureUrl   String?   @map("profile_picture_url")
+    profilePicturePublicId String? @map("profile_picture_public_id")
   linkedinUrl         String?   @map("linkedin_url")
   timezone            String    @default("UTC")
   createdAt           DateTime  @default(now()) @map("created_at")
@@ -26,6 +27,7 @@ model User {
   version             Int       @default(0)
   failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
   lockedUntil         DateTime? @map("locked_until") @db.Timestamptz
+  notificationPreferences Json? @map("notification_preferences")
   
   tests            Test[]
   lessonProgress   LessonProgress[]
@@ -79,16 +81,19 @@ model RefreshToken {
 
 // SUBJECTS TABLE
 model Subject {
-  id          String    @id @default(uuid())
-  name        String
-  description String?
-  icon        String?
-  orderIndex  Int       @map("order_index")
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  id            String    @id @default(uuid())
+  name          String
+  description   String?
+  icon          String?
+  orderIndex    Int       @map("order_index")
+  curriculumKey String?   @unique @map("curriculum_key")
+  displayName   String?   @map("display_name")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   
   chapters  Chapter[]
   questions Question[]
   tests     Test[]
+  units     CurriculumUnit[]
   
   @@map("subjects")
 }
@@ -106,6 +111,7 @@ model Chapter {
   lessons   Lesson[]
   questions Question[]
   tests     Test[]
+  topicMaps ChapterTopic[]
   
   @@index([subjectId])
   @@map("chapters")
@@ -113,17 +119,22 @@ model Chapter {
 
 // LESSONS TABLE
 model Lesson {
-  id         String   @id @default(uuid())
-  chapterId  String   @map("chapter_id")
-  name       String
-  content    String   @db.Text
-  orderIndex Int      @map("order_index")
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  id             String   @id @default(uuid())
+  chapterId      String   @map("chapter_id")
+  name           String
+  content        String   @db.Text
+  orderIndex     Int      @map("order_index")
+  topicId        String?  @map("topic_id")
+  topicOrderIndex Int?    @map("topic_order_index")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   
   chapter        Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   lessonProgress LessonProgress[]
+  topic          Topic?           @relation(fields: [topicId], references: [id], onDelete: Restrict)
   
   @@index([chapterId])
+  @@index([topicId, topicOrderIndex])
+  @@unique([topicId, topicOrderIndex])
   @@map("lessons")
 }
 
@@ -142,13 +153,16 @@ model Question {
   explanation   String?    @db.Text
   createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  topicId       String?    @map("topic_id")
   
   subject     Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   chapter     Chapter?     @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic       Topic?       @relation(fields: [topicId], references: [id], onDelete: Restrict)
   testAnswers TestAnswer[]
   
   @@index([subjectId])
   @@index([chapterId])
+  @@index([topicId])
   @@map("questions")
 }
 
@@ -165,6 +179,9 @@ model Test {
   testType         TestType   @map("test_type")
   subjectId        String?    @map("subject_id")
   chapterId        String?    @map("chapter_id")
+  scopeType        TestScopeType? @map("scope_type")
+  scopeNameSnapshot String?   @map("scope_name_snapshot")
+  scopeUnitId      String?    @map("scope_unit_id")
   startedAt        DateTime   @map("started_at") @db.Timestamptz
   completedAt      DateTime?  @map("completed_at") @db.Timestamptz
   durationSeconds  Int?       @map("duration_seconds")
@@ -179,6 +196,8 @@ model Test {
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   subject     Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   chapter     Chapter?     @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  scopeUnit   CurriculumUnit? @relation(fields: [scopeUnitId], references: [id], onDelete: Restrict)
+  scopeTopics TestScopeTopic[]
   testAnswers TestAnswer[]
   violations  Violation[]
   
@@ -209,13 +228,140 @@ model TestAnswer {
   markedForReview  Boolean   @default(false) @map("marked_for_review")
   timeSpentSeconds Int?      @map("time_spent_seconds")
   answeredAt       DateTime? @map("answered_at") @db.Timestamptz
+  topicId          String?   @map("topic_id")
+  topicNameSnapshot String?  @map("topic_name_snapshot")
   
   test     Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  topic    Topic?   @relation(fields: [topicId], references: [id], onDelete: Restrict)
   
   @@unique([testId, questionId])
   @@index([testId])
   @@map("test_answers")
+}
+
+enum TopicPriority {
+  CORE
+  NEXT
+  EXAM_SPECIFIC
+}
+
+enum TopicLinkType {
+  CROSS_REFERENCE
+  RELATED
+  PREREQUISITE
+}
+
+enum TestScopeType {
+  DOMAIN
+  UNIT
+  TOPIC
+  TOPICS
+  LEGACY_CHAPTER
+  ALL
+}
+
+model CurriculumUnit {
+  id          String   @id @default(uuid())
+  subjectId   String   @map("subject_id")
+  key         String
+  name        String
+  description String?  @db.Text
+  orderIndex  Int      @map("order_index")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  subject     Subject          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  topics      Topic[]
+  tests       Test[]
+
+  @@unique([subjectId, key])
+  @@unique([subjectId, orderIndex])
+  @@index([subjectId, isActive, orderIndex])
+  @@map("curriculum_units")
+}
+
+model Topic {
+  id          String        @id @default(uuid())
+  unitId      String        @map("unit_id")
+  key         String
+  name        String
+  description String?       @db.Text
+  priority    TopicPriority
+  orderIndex  Int           @map("order_index")
+  isOptional  Boolean       @default(false) @map("is_optional")
+  isActive    Boolean       @default(true) @map("is_active")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  unit          CurriculumUnit   @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  aliases       TopicAlias[]
+  linksFrom     TopicLink[]      @relation("TopicLinkSource")
+  linksTo       TopicLink[]      @relation("TopicLinkTarget")
+  chapterMaps   ChapterTopic[]
+  lessons       Lesson[]
+  questions     Question[]
+  testScopes    TestScopeTopic[]
+  testAnswers   TestAnswer[]
+
+  @@unique([unitId, key])
+  @@unique([unitId, orderIndex])
+  @@index([unitId, isActive, orderIndex])
+  @@map("topics")
+}
+
+model TopicAlias {
+  id        String   @id @default(uuid())
+  topicId   String   @map("topic_id")
+  alias     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([topicId, alias])
+  @@index([alias])
+  @@map("topic_aliases")
+}
+
+model TopicLink {
+  fromTopicId String        @map("from_topic_id")
+  toTopicId   String        @map("to_topic_id")
+  linkType    TopicLinkType @map("link_type")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  fromTopic Topic @relation("TopicLinkSource", fields: [fromTopicId], references: [id], onDelete: Restrict)
+  toTopic   Topic @relation("TopicLinkTarget", fields: [toTopicId], references: [id], onDelete: Restrict)
+
+  @@id([fromTopicId, toTopicId, linkType])
+  @@index([toTopicId])
+  @@map("topic_links")
+}
+
+model ChapterTopic {
+  chapterId String   @map("chapter_id")
+  topicId   String   @map("topic_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  topic   Topic   @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@id([chapterId, topicId])
+  @@index([topicId])
+  @@map("chapter_topics")
+}
+
+model TestScopeTopic {
+  testId    String   @map("test_id")
+  topicId   String   @map("topic_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  test  Test  @relation(fields: [testId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@id([testId, topicId])
+  @@index([topicId])
+  @@map("test_scope_topics")
 }
 
 // VIOLATIONS TABLE
@@ -238,6 +384,7 @@ enum ViolationType {
   TAB_SWITCH
   EXIT_FULLSCREEN
   RIGHT_CLICK
+  COPY_PASTE
 }
 
 // LESSON PROGRESS TABLE
@@ -272,14 +419,24 @@ model Badge {
 
 enum CriteriaType {
   FIRST_TEST
+  FIRST_LESSON
   PERFECT_SCORE
+  STREAK_3
   STREAK_7
+  STREAK_14
   STREAK_30
+  STREAK_100
+  TESTS_5
   TESTS_10
+  TESTS_25
   TESTS_50
   HIGH_SCORER
   SUBJECT_MASTERY
   FAST_LEARNER
+  LESSONS_25
+  DOMAIN_EXPLORER
+  DIFFICULTY_CLIMBER
+  IMPROVEMENT_20
 }
 
 // USER BADGES TABLE
@@ -397,6 +554,9 @@ model TestSubmission {
   answers         Json      // Store answers as JSON
   isGraded        Boolean   @default(false) @map("is_graded")
   feedback        String?   @db.Text
+  violationCount  Int       @default(0) @map("violation_count")
+  autoSubmitted   Boolean   @default(false) @map("auto_submitted")
+  violations      Json?
   
   test    TeacherTest @relation(fields: [testId], references: [id], onDelete: Cascade)
   student User        @relation("StudentSubmissions", fields: [studentId], references: [id], onDelete: Cascade)

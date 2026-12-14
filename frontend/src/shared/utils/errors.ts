@@ -3,6 +3,19 @@ import { isAxiosError } from 'axios';
 interface ApiErrorBody {
   error?: unknown;
   message?: unknown;
+  code?: unknown;
+}
+
+/**
+ * Extracts a machine-readable error code (e.g. GOOGLE_ACCOUNT_NOT_FOUND)
+ * from an unknown thrown value, when the API provides one.
+ */
+export function getApiErrorCode(error: unknown): string | undefined {
+  if (isAxiosError(error)) {
+    const body = error.response?.data as ApiErrorBody | undefined;
+    if (typeof body?.code === 'string' && body.code.trim()) return body.code;
+  }
+  return undefined;
 }
 
 /**

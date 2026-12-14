@@ -1,8 +1,19 @@
-import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  Download,
+  ExternalLink,
+  FileText,
+  Megaphone,
+} from 'lucide-react';
 import { Card } from '../../../shared/ui/Card';
 import { Button } from '../../../shared/ui/Button';
 import { Badge } from '../../../shared/ui/Badge';
@@ -11,8 +22,6 @@ import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { api } from '../../../services/api';
 
 type Tab = 'tests' | 'materials' | 'announcements';
-
-const TYPE_ICONS: Record<string, string> = { NOTE: '📝', DOCUMENT: '📄', LINK: '🔗', VIDEO: '🎥' };
 
 export const ClassTestsPage = () => {
   const navigate = useNavigate();
@@ -38,12 +47,18 @@ export const ClassTestsPage = () => {
     enabled: !!classId,
   });
 
-  const materials = allMaterials.filter(m => m.category === 'NOTE');
-  const announcements = allMaterials.filter(m => m.category === 'ANNOUNCEMENT');
+  const materials = allMaterials.filter((m) => m.category === 'NOTE');
+  const announcements = allMaterials.filter((m) => m.category === 'ANNOUNCEMENT');
 
   const handleStartTest = (test: typeof tests[0]) => {
-    if (!test.isAvailable) { toast.error('This test is not available yet or has ended'); return; }
-    if (test.submission) { toast.error('You have already submitted this test'); return; }
+    if (!test.isAvailable) {
+      toast.error('This test is not available yet or has ended');
+      return;
+    }
+    if (test.submission) {
+      toast.error('You have already submitted this test');
+      return;
+    }
     sessionStorage.setItem('teacherTestId', test.id);
     sessionStorage.setItem('teacherTestDuration', String(test.duration));
     sessionStorage.setItem('teacherClassId', classId!);
@@ -63,108 +78,150 @@ export const ClassTestsPage = () => {
   const isLoading = classLoading || testsLoading;
   const className = classData?.name || 'Class';
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'tests', label: `Tests (${tests.length})` },
-    { key: 'materials', label: `Materials (${materials.length})` },
-    { key: 'announcements', label: `Announcements (${announcements.length})` },
+  const tabs: { key: Tab; label: string; count: number; Icon: typeof ClipboardList }[] = [
+    { key: 'tests', label: 'Tests', count: tests.length, Icon: ClipboardList },
+    { key: 'materials', label: 'Materials', count: materials.length, Icon: BookOpen },
+    { key: 'announcements', label: 'Announcements', count: announcements.length, Icon: Megaphone },
   ];
 
-  if (isLoading) return (
-    <div className="space-y-6">
-      <div className="h-10 w-64 bg-gray-200 rounded animate-pulse" />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}</div>
-    </div>
-  );
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-5">
+        <div className="h-10 w-64 bg-slate-200 rounded animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-6">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">{<AppIcon glyph="📚" />} {className}</h1>
-            <p className="text-sm text-gray-600">Class materials, tests, and announcements</p>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => navigate('/my-classes')}>← Back to Classes</Button>
-        </div>
-      </motion.div>
+      <button
+        type="button"
+        onClick={() => navigate('/my-classes')}
+        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-slate-900"
+      >
+        <ArrowLeft size={16} /> Back to My Classes
+      </button>
 
-      {/* Tabs */}
-      <div className="flex gap-1 border-b border-gray-200 overflow-x-auto">
-        {tabs.map(t => (
-          <button key={t.key} onClick={() => setActiveTab(t.key)}
-            className={`pb-3 px-4 text-sm font-medium whitespace-nowrap transition-all ${activeTab === t.key ? 'text-secondary border-b-2 border-secondary' : 'text-gray-600 hover:text-primary'}`}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <motion.header
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-[#FFFDF9] to-indigo-50/70 p-6 sm:p-8 shadow-sm"
+      >
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-800">Classroom Workspace</p>
+        <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900">{className}</h1>
+        <p className="mt-1 text-sm text-slate-600">
+          {classData?.subject ? `${classData.subject} · ` : ''}Assigned tests, study notes, and teacher announcements.
+        </p>
+
+        {/* Pill Tabs */}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {tabs.map(({ key, label, count, Icon }) => {
+            const active = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveTab(key)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
+                  active
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'border border-slate-200 bg-white/90 text-slate-700 hover:border-indigo-300 hover:text-slate-900'
+                }`}
+              >
+                <Icon size={15} className={active ? 'text-amber-300' : 'text-slate-500'} />
+                <span>{label}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                  active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                }`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </motion.header>
 
       {/* TESTS TAB */}
       {activeTab === 'tests' && (
         <>
           {tests.length === 0 ? (
-            <Card className="text-center py-12">
-              <p className="text-4xl mb-4">{<AppIcon glyph="📋" />}</p>
-              <h3 className="text-lg font-bold text-primary mb-2">No Tests Yet</h3>
-              <p className="text-sm text-gray-600 mb-4">Your teacher hasn't assigned any tests yet</p>
-              <Button variant="outline" size="sm" onClick={() => navigate('/my-classes')}>Back to Classes</Button>
+            <Card className="border border-slate-200/90 bg-[#FFFDF9] text-center py-12">
+              <ClipboardList size={32} className="mx-auto mb-3 text-slate-400" />
+              <h2 className="text-lg font-bold text-slate-900 mb-1">No Tests Assigned Yet</h2>
+              <p className="text-sm text-slate-600">Your teacher hasn’t assigned any tests to this class yet.</p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {tests.map((test, index) => (
-                <motion.div key={test.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
-                  <Card className={`${!test.isAvailable && !test.submission ? 'opacity-60' : 'hover:shadow-lg'} transition-all`}>
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1">
-                        <h3 className="text-base sm:text-lg font-bold text-primary mb-1">{test.title}</h3>
-                        <p className="text-sm text-gray-600">{test.subject || 'General'}</p>
+                <motion.div
+                  key={test.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.06 }}
+                >
+                  <Card className={`border border-slate-200/90 bg-[#FFFDF9] !p-5 flex h-full flex-col justify-between ${!test.isAvailable && !test.submission ? 'opacity-70' : 'hover:shadow-md'}`}>
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-4">
+                        <div className="min-w-0 flex-1">
+                          <h2 className="text-lg font-bold text-slate-900 truncate">{test.title}</h2>
+                          <p className="text-sm text-slate-600">{test.subject || 'General Aptitude'}</p>
+                        </div>
+                        <div className="shrink-0">
+                          {test.submission ? (
+                            <Badge variant="success">Submitted</Badge>
+                          ) : test.isScheduled ? (
+                            <Badge variant={test.isAvailable ? 'success' : 'warning'}>
+                              {test.isAvailable ? 'Available' : 'Scheduled'}
+                            </Badge>
+                          ) : (
+                            <Badge variant="primary">Open</Badge>
+                          )}
+                        </div>
                       </div>
-                      <div className="shrink-0">
-                        {test.submission ? (
-                          <Badge variant="success">{<AppIcon glyph="✅" />} Submitted</Badge>
-                        ) : test.isScheduled ? (
-                          <Badge variant={test.isAvailable ? 'success' : 'warning'}>
-                            {test.isAvailable ? 'Available' : 'Scheduled'}
-                          </Badge>
-                        ) : (
-                          <Badge variant="primary">Open</Badge>
-                        )}
+
+                      <div className="grid grid-cols-3 gap-2.5 mb-4 text-xs">
+                        <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 p-2.5 text-center">
+                          <p className="font-bold text-slate-900 text-sm inline-flex items-center gap-1"><Clock3 size={13} /> {test.duration}m</p>
+                          <p className="text-slate-500 mt-0.5">Duration</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 p-2.5 text-center">
+                          <p className="font-bold text-slate-900 text-sm">{test.questionsCount}</p>
+                          <p className="text-slate-500 mt-0.5">Questions</p>
+                        </div>
+                        <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 p-2.5 text-center">
+                          <p className="font-bold text-slate-900 text-sm">{test.totalMarks}</p>
+                          <p className="text-slate-500 mt-0.5">Marks</p>
+                        </div>
                       </div>
+
+                      {test.isScheduled && test.startDate && test.endDate && (
+                        <div className="mb-4 rounded-xl border border-indigo-200/70 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700 flex items-center gap-2">
+                          <Calendar size={14} className="shrink-0 text-indigo-700" />
+                          <span>{new Date(test.startDate).toLocaleString()} — {new Date(test.endDate).toLocaleString()}</span>
+                        </div>
+                      )}
+
+                      {test.submission && (
+                        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex items-center justify-between">
+                          <div>
+                            <p className="text-xs font-medium text-emerald-800">Your Score</p>
+                            <p className="text-lg font-bold text-emerald-900">{test.submission.score} / {test.totalMarks}</p>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-xs text-emerald-700">
+                            <CheckCircle2 size={14} /> {new Date(test.submission.submittedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      )}
                     </div>
-
-                    <div className="grid grid-cols-3 gap-2 mb-3 text-xs text-gray-600">
-                      <div className="bg-gray-50 rounded-lg p-2 text-center">
-                        <p className="font-bold text-primary text-sm">{test.duration}m</p>
-                        <p>Duration</p>
-                      </div>
-                      <div className="bg-gray-50 rounded-lg p-2 text-center">
-                        <p className="font-bold text-primary text-sm">{test.questionsCount}</p>
-                        <p>Questions</p>
-                      </div>
-                      <div className="bg-gray-50 rounded-lg p-2 text-center">
-                        <p className="font-bold text-primary text-sm">{test.totalMarks}</p>
-                        <p>Marks</p>
-                      </div>
-                    </div>
-
-                    {test.isScheduled && test.startDate && test.endDate && (
-                      <div className="mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200 text-xs">
-                        <p className="text-gray-600">{<AppIcon glyph="📅" />} {new Date(test.startDate).toLocaleString()} — {new Date(test.endDate).toLocaleString()}</p>
-                      </div>
-                    )}
-
-                    {test.submission && (
-                      <div className="mb-3 p-3 bg-green-50 rounded-lg border border-green-200">
-                        <p className="text-xs text-gray-600 mb-1">Your Score</p>
-                        <p className="text-lg font-bold text-green-700">{test.submission.score} / {test.totalMarks}</p>
-                        <p className="text-xs text-gray-500">Submitted {new Date(test.submission.submittedAt).toLocaleDateString()}</p>
-                      </div>
-                    )}
 
                     <Button
                       variant={test.submission ? 'outline' : test.isAvailable ? 'primary' : 'outline'}
                       className="w-full text-sm"
-                      onClick={() => test.submission ? navigate(`/student/tests/${test.id}/result`) : handleStartTest(test)}
+                      onClick={() => (test.submission ? navigate(`/student/tests/${test.id}/result`) : handleStartTest(test))}
                       disabled={!test.isAvailable && !test.submission}
                     >
                       {test.submission ? 'View Result' : test.isAvailable ? 'Start Test →' : 'Not Available Yet'}
@@ -181,46 +238,54 @@ export const ClassTestsPage = () => {
       {activeTab === 'materials' && (
         <>
           {materialsLoading ? (
-            <div className="space-y-3">{[...Array(3)].map((_, i) => <SkeletonCard key={i} />)}</div>
+            <div className="space-y-3">{[0, 1, 2].map((i) => <SkeletonCard key={i} />)}</div>
           ) : materials.length === 0 ? (
-            <Card className="text-center py-12">
-              <p className="text-4xl mb-4">{<AppIcon glyph="📚" />}</p>
-              <h3 className="text-lg font-bold text-primary mb-2">No Materials Yet</h3>
-              <p className="text-sm text-gray-600">Your teacher hasn't shared any study materials yet</p>
+            <Card className="border border-slate-200/90 bg-[#FFFDF9] text-center py-12">
+              <BookOpen size={32} className="mx-auto mb-3 text-slate-400" />
+              <h2 className="text-lg font-bold text-slate-900 mb-1">No Materials Yet</h2>
+              <p className="text-sm text-slate-600">Your teacher hasn’t shared any study materials yet.</p>
             </Card>
           ) : (
             <div className="space-y-3">
               {materials.map((material, index) => (
-                <motion.div key={material.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.06 }}>
-                  <Card className="hover:shadow-md transition-all">
-                    <div className="flex items-start gap-3">
-                      <span className="text-2xl flex-shrink-0"><AppIcon glyph={TYPE_ICONS[material.type] || '📝'} /></span>
+                <motion.div
+                  key={material.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card className="border border-slate-200/90 bg-[#FFFDF9] !p-5 hover:shadow-sm">
+                    <div className="flex items-start gap-3.5">
+                      <span className="rounded-xl bg-indigo-50 p-2.5 text-indigo-700 shrink-0">
+                        <FileText size={20} />
+                      </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2 mb-1">
-                          <h3 className="font-bold text-primary">{material.title}</h3>
+                          <h2 className="font-bold text-slate-900">{material.title}</h2>
                           <Badge variant="primary" size="sm">{material.type}</Badge>
                         </div>
-                        {material.description && (
-                          <p className="text-sm text-gray-600 mb-2">{material.description}</p>
-                        )}
-                        {material.content && (
-                          <p className="text-sm text-gray-700 mb-3 whitespace-pre-wrap">{material.content}</p>
-                        )}
+                        {material.description && <p className="text-sm text-slate-600 mb-2">{material.description}</p>}
+                        {material.content && <p className="text-sm text-slate-700 mb-3 whitespace-pre-wrap">{material.content}</p>}
                         {material.fileUrl && (
-                          <div className="flex items-center gap-3 mt-2">
+                          <div className="flex flex-wrap items-center gap-3 mt-2">
                             <button
+                              type="button"
                               onClick={() => handleDownload(material.fileUrl!, material.fileName)}
-                              className="inline-flex items-center gap-2 px-3 py-1.5 bg-secondary/10 text-secondary rounded-lg text-sm font-medium hover:bg-secondary/20 transition-colors"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-800 transition hover:bg-indigo-100"
                             >
-                              {<AppIcon glyph="⬇️" />} {material.fileName ? `Download ${material.fileName}` : 'Download File'}
+                              <Download size={14} /> {material.fileName ? `Download ${material.fileName}` : 'Download File'}
                             </button>
-                            <a href={material.fileUrl} target="_blank" rel="noopener noreferrer"
-                              className="text-xs text-gray-500 hover:text-secondary hover:underline">
-                              Open in browser {<AppIcon glyph="↗" />}
+                            <a
+                              href={material.fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-indigo-700 hover:underline"
+                            >
+                              Open in browser <ExternalLink size={12} />
                             </a>
                           </div>
                         )}
-                        <p className="text-xs text-gray-400 mt-2">
+                        <p className="text-xs text-slate-400 mt-3">
                           By {material.teacherName} · {new Date(material.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -237,24 +302,31 @@ export const ClassTestsPage = () => {
       {activeTab === 'announcements' && (
         <>
           {materialsLoading ? (
-            <div className="space-y-3">{[...Array(2)].map((_, i) => <SkeletonCard key={i} />)}</div>
+            <div className="space-y-3">{[0, 1].map((i) => <SkeletonCard key={i} />)}</div>
           ) : announcements.length === 0 ? (
-            <Card className="text-center py-12">
-              <p className="text-4xl mb-4">{<AppIcon glyph="📢" />}</p>
-              <h3 className="text-lg font-bold text-primary mb-2">No Announcements</h3>
-              <p className="text-sm text-gray-600">Your teacher hasn't posted any announcements yet</p>
+            <Card className="border border-slate-200/90 bg-[#FFFDF9] text-center py-12">
+              <Megaphone size={32} className="mx-auto mb-3 text-slate-400" />
+              <h2 className="text-lg font-bold text-slate-900 mb-1">No Announcements</h2>
+              <p className="text-sm text-slate-600">Your teacher hasn’t posted any announcements yet.</p>
             </Card>
           ) : (
             <div className="space-y-3">
               {announcements.map((ann, index) => (
-                <motion.div key={ann.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.06 }}>
-                  <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-orange-400">
+                <motion.div
+                  key={ann.id}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card className="border border-amber-200/80 bg-gradient-to-r from-amber-50/80 to-[#FFFDF9] border-l-4 border-l-amber-500">
                     <div className="flex items-start gap-3">
-                      <span className="text-2xl flex-shrink-0">{<AppIcon glyph="📢" />}</span>
+                      <span className="rounded-xl bg-amber-100 p-2 text-amber-800 shrink-0">
+                        <Megaphone size={18} />
+                      </span>
                       <div className="flex-1">
-                        <h3 className="font-bold text-primary mb-1">{ann.title}</h3>
-                        <p className="text-sm text-gray-800">{ann.content}</p>
-                        <p className="text-xs text-gray-500 mt-2">
+                        <h2 className="font-bold text-slate-900 mb-1">{ann.title}</h2>
+                        <p className="text-sm text-slate-800">{ann.content}</p>
+                        <p className="text-xs text-slate-500 mt-2">
                           By {ann.teacherName} · {new Date(ann.createdAt).toLocaleString()}
                         </p>
                       </div>

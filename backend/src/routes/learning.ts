@@ -6,6 +6,8 @@ const router = Router();
 
 router.use(authenticate);
 
+router.get('/curriculum', learningController.getCurriculum.bind(learningController));
+router.get('/curriculum/topics/:topicId/lessons', learningController.getTopicLessons.bind(learningController));
 router.get('/subjects', learningController.getSubjects.bind(learningController));
 router.get('/subjects/:subjectId/chapters', learningController.getChapters.bind(learningController));
 router.get('/chapters/:chapterId/lessons', learningController.getLessons.bind(learningController));

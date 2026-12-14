@@ -1,0 +1,1779 @@
+{
+  "version": 1,
+  "source": "content-review/phase-1-final-preflight-and-schema-review.md section 3; display names and ordering preserved from aptitudeSyllabus.ts",
+  "domains": [
+    {
+      "key": "quantitative-aptitude",
+      "subjectName": "Mathematics",
+      "displayName": "Quantitative Aptitude",
+      "description": "Build number sense and solve quantitative problems with accuracy and speed.",
+      "orderIndex": 1,
+      "units": [
+        {
+          "key": "number-system-and-fundamentals",
+          "name": "Number System and Fundamentals",
+          "description": null,
+          "orderIndex": 1,
+          "topics": [
+            {
+              "key": "number-systems",
+              "name": "Number systems",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "fractions-and-decimals",
+              "name": "Fractions and decimals",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "divisibility-rules",
+              "name": "Divisibility rules",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Divisibility and Remainders"
+              ]
+            },
+            {
+              "key": "factors-and-multiples",
+              "name": "Factors and multiples",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "LCM and HCF"
+              ]
+            },
+            {
+              "key": "hcf-and-lcm",
+              "name": "HCF and LCM",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": [
+                "LCM and HCF"
+              ]
+            },
+            {
+              "key": "simplification-and-bodmas",
+              "name": "Simplification and BODMAS",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "surds-and-indices",
+              "name": "Surds and indices",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "remainders",
+              "name": "Remainders",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 8,
+              "isOptional": false,
+              "aliases": [
+                "Divisibility and Remainders"
+              ]
+            },
+            {
+              "key": "unit-digit-and-cyclicity",
+              "name": "Unit digit and cyclicity",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 9,
+              "isOptional": false,
+              "aliases": [
+                "Divisibility and Remainders"
+              ]
+            },
+            {
+              "key": "factorials-and-trailing-zeros",
+              "name": "Factorials and trailing zeros",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 10,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "arithmetic",
+          "name": "Arithmetic",
+          "description": null,
+          "orderIndex": 2,
+          "topics": [
+            {
+              "key": "percentages",
+              "name": "Percentages",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Percentages & Profit/Loss"
+              ]
+            },
+            {
+              "key": "ratio-and-proportion",
+              "name": "Ratio and proportion",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Ratio, Proportion & Averages"
+              ]
+            },
+            {
+              "key": "averages",
+              "name": "Averages",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Ratio, Proportion & Averages"
+              ]
+            },
+            {
+              "key": "profit-loss-and-discount",
+              "name": "Profit, loss and discount",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Percentages & Profit/Loss"
+              ]
+            },
+            {
+              "key": "simple-interest",
+              "name": "Simple interest",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": [
+                "Simple and Compound Interest"
+              ]
+            },
+            {
+              "key": "compound-interest",
+              "name": "Compound interest",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": [
+                "Simple and Compound Interest"
+              ]
+            },
+            {
+              "key": "time-and-work",
+              "name": "Time and work",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": [
+                "Time & Work"
+              ]
+            },
+            {
+              "key": "pipes-and-cisterns",
+              "name": "Pipes and cisterns",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 8,
+              "isOptional": false,
+              "aliases": [
+                "Time & Work"
+              ]
+            },
+            {
+              "key": "time-speed-and-distance",
+              "name": "Time, speed and distance",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 9,
+              "isOptional": false,
+              "aliases": [
+                "Time, Speed & Distance"
+              ]
+            },
+            {
+              "key": "problems-on-trains",
+              "name": "Problems on trains",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 10,
+              "isOptional": false,
+              "aliases": [
+                "Trains and Boats"
+              ]
+            },
+            {
+              "key": "boats-and-streams",
+              "name": "Boats and streams",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 11,
+              "isOptional": false,
+              "aliases": [
+                "Trains and Boats"
+              ]
+            },
+            {
+              "key": "mixtures-and-alligation",
+              "name": "Mixtures and alligation",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 12,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "partnership",
+              "name": "Partnership",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 13,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "problems-on-ages",
+              "name": "Problems on ages",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 14,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "problems-on-numbers",
+              "name": "Problems on numbers",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 15,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "races-and-games",
+              "name": "Races and games",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 16,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "clocks-and-calendars",
+              "name": "Clocks and calendars",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 17,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "algebra",
+          "name": "Algebra",
+          "description": null,
+          "orderIndex": 3,
+          "topics": [
+            {
+              "key": "basic-algebra-and-expressions",
+              "name": "Basic algebra and expressions",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Algebra & Equations"
+              ]
+            },
+            {
+              "key": "algebraic-identities",
+              "name": "Algebraic identities",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Algebra & Equations"
+              ]
+            },
+            {
+              "key": "linear-equations",
+              "name": "Linear equations",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Algebra & Equations"
+              ]
+            },
+            {
+              "key": "simultaneous-equations",
+              "name": "Simultaneous equations",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Algebra & Equations"
+              ]
+            },
+            {
+              "key": "quadratic-equations",
+              "name": "Quadratic equations",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": [
+                "Algebra & Equations"
+              ]
+            },
+            {
+              "key": "inequalities",
+              "name": "Inequalities",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "polynomials",
+              "name": "Polynomials",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "sequences-and-series",
+              "name": "Sequences and series",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 8,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "logarithms",
+              "name": "Logarithms",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 9,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "functions-and-graphs",
+              "name": "Functions and graphs",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 10,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "geometry-and-mensuration",
+          "name": "Geometry and Mensuration",
+          "description": null,
+          "orderIndex": 4,
+          "topics": [
+            {
+              "key": "lines-and-angles",
+              "name": "Lines and angles",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "triangles",
+              "name": "Triangles",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "quadrilaterals-and-polygons",
+              "name": "Quadrilaterals and polygons",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "circles",
+              "name": "Circles",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "coordinate-geometry",
+              "name": "Coordinate geometry",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "two-dimensional-mensuration-area-and-perimeter",
+              "name": "Two-dimensional mensuration: area and perimeter",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "three-dimensional-mensuration-volume-and-surface-area",
+              "name": "Three-dimensional mensuration: volume and surface area",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "modern-mathematics",
+          "name": "Modern Mathematics",
+          "description": null,
+          "orderIndex": 5,
+          "topics": [
+            {
+              "key": "permutations",
+              "name": "Permutations",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Permutations and Combinations"
+              ]
+            },
+            {
+              "key": "combinations",
+              "name": "Combinations",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Permutations and Combinations"
+              ]
+            },
+            {
+              "key": "basic-probability",
+              "name": "Basic probability",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "conditional-probability",
+              "name": "Conditional probability",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "independent-and-mutually-exclusive-events",
+              "name": "Independent and mutually exclusive events",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "set-theory",
+              "name": "Set theory",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "binomial-theorem",
+              "name": "Binomial theorem",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "data-interpretation",
+          "name": "Data Interpretation",
+          "description": null,
+          "orderIndex": 6,
+          "topics": [
+            {
+              "key": "tables",
+              "name": "Tables",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Data Interpretation"
+              ]
+            },
+            {
+              "key": "bar-graphs",
+              "name": "Bar graphs",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Data Interpretation"
+              ]
+            },
+            {
+              "key": "line-graphs",
+              "name": "Line graphs",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Data Interpretation"
+              ]
+            },
+            {
+              "key": "pie-charts",
+              "name": "Pie charts",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Data Interpretation"
+              ]
+            },
+            {
+              "key": "caselet-data-interpretation",
+              "name": "Caselet data interpretation",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "mixed-graphs",
+              "name": "Mixed graphs",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "advanced-quantitative-topics",
+          "name": "Advanced Quantitative Topics",
+          "description": null,
+          "orderIndex": 7,
+          "topics": [
+            {
+              "key": "advanced-functions",
+              "name": "Advanced functions",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "advanced-sequences",
+              "name": "Advanced sequences",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "exam-specific-mathematical-problem-solving",
+              "name": "Exam-specific mathematical problem solving",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "logical-reasoning",
+      "subjectName": "Logical Reasoning",
+      "displayName": "Logical Reasoning",
+      "description": "Recognise patterns, interpret conditions and make sound deductions.",
+      "orderIndex": 2,
+      "units": [
+        {
+          "key": "series-and-patterns",
+          "name": "Series and Patterns",
+          "description": null,
+          "orderIndex": 1,
+          "topics": [
+            {
+              "key": "number-series",
+              "name": "Number series",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Series & Patterns"
+              ]
+            },
+            {
+              "key": "arithmetic-geometric-and-alternating-series",
+              "name": "Arithmetic, geometric and alternating series",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Series & Patterns"
+              ]
+            },
+            {
+              "key": "missing-and-wrong-number-series",
+              "name": "Missing and wrong number series",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Series & Patterns"
+              ]
+            },
+            {
+              "key": "alphabet-series",
+              "name": "Alphabet series",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Series & Patterns"
+              ]
+            },
+            {
+              "key": "alphanumeric-series",
+              "name": "Alphanumeric series",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": [
+                "Series & Patterns"
+              ]
+            },
+            {
+              "key": "figure-series-and-pattern-completion",
+              "name": "Figure series and pattern completion",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "analogy-and-classification",
+          "name": "Analogy and Classification",
+          "description": null,
+          "orderIndex": 2,
+          "topics": [
+            {
+              "key": "number-analogy",
+              "name": "Number analogy",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "alphabet-analogy",
+              "name": "Alphabet analogy",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "word-analogy",
+              "name": "Word analogy",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Analogy and Classification"
+              ]
+            },
+            {
+              "key": "figure-analogy",
+              "name": "Figure analogy",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "odd-one-out-and-classification",
+              "name": "Odd one out and classification",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": [
+                "Analogy and Classification"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "coding-and-decoding",
+          "name": "Coding and Decoding",
+          "description": null,
+          "orderIndex": 3,
+          "topics": [
+            {
+              "key": "letter-coding",
+              "name": "Letter coding",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Coding & Decoding"
+              ]
+            },
+            {
+              "key": "number-coding",
+              "name": "Number coding",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Number Coding and Substitution"
+              ]
+            },
+            {
+              "key": "substitution-coding",
+              "name": "Substitution coding",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Number Coding and Substitution"
+              ]
+            },
+            {
+              "key": "symbol-and-mixed-coding",
+              "name": "Symbol and mixed coding",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "matrix-and-conditional-coding",
+              "name": "Matrix and conditional coding",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "direction-and-distance",
+          "name": "Direction and Distance",
+          "description": null,
+          "orderIndex": 4,
+          "topics": [
+            {
+              "key": "basic-directions-and-turns",
+              "name": "Basic directions and turns",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Directions & Distance"
+              ]
+            },
+            {
+              "key": "distance-calculation",
+              "name": "Distance calculation",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Directions & Distance"
+              ]
+            },
+            {
+              "key": "final-direction",
+              "name": "Final direction",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Directions & Distance"
+              ]
+            },
+            {
+              "key": "shadow-based-problems",
+              "name": "Shadow-based problems",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "blood-relations",
+          "name": "Blood Relations",
+          "description": null,
+          "orderIndex": 5,
+          "topics": [
+            {
+              "key": "basic-family-relations",
+              "name": "Basic family relations",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Blood Relations & Ranking"
+              ]
+            },
+            {
+              "key": "generation-based-and-coded-relations",
+              "name": "Generation-based and coded relations",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "family-tree-problems",
+              "name": "Family tree problems",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Blood Relations & Ranking"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ranking-and-order",
+          "name": "Ranking and Order",
+          "description": null,
+          "orderIndex": 6,
+          "topics": [
+            {
+              "key": "position-and-comparative-ranking",
+              "name": "Position and comparative ranking",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Blood Relations & Ranking"
+              ]
+            },
+            {
+              "key": "total-number-from-rankings",
+              "name": "Total number from rankings",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Blood Relations & Ranking"
+              ]
+            },
+            {
+              "key": "height-weight-and-age-ordering",
+              "name": "Height, weight and age ordering",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "inequalities",
+              "name": "Inequalities",
+              "description": "Compare quantities with inequality symbols and chained or coded relations.",
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "syllogisms-and-logical-deductions",
+          "name": "Syllogisms and Logical Deductions",
+          "description": null,
+          "orderIndex": 7,
+          "topics": [
+            {
+              "key": "basic-syllogisms",
+              "name": "Basic syllogisms",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Syllogisms & Statements"
+              ]
+            },
+            {
+              "key": "all-some-and-none",
+              "name": "All, some and none",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Syllogisms & Statements"
+              ]
+            },
+            {
+              "key": "venn-diagram-method",
+              "name": "Venn diagram method",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Syllogisms & Statements"
+              ]
+            },
+            {
+              "key": "valid-and-invalid-conclusions",
+              "name": "Valid and invalid conclusions",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Syllogisms & Statements"
+              ]
+            },
+            {
+              "key": "possibility-cases",
+              "name": "Possibility cases",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "statement-and-conclusion",
+              "name": "Statement and conclusion",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": [
+                "Assumptions and Inferences"
+              ]
+            },
+            {
+              "key": "statement-and-assumption",
+              "name": "Statement and assumption",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": [
+                "Assumptions and Inferences"
+              ]
+            },
+            {
+              "key": "data-sufficiency",
+              "name": "Data sufficiency",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 8,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "seating-arrangements-and-puzzles",
+          "name": "Seating Arrangements and Puzzles",
+          "description": null,
+          "orderIndex": 8,
+          "topics": [
+            {
+              "key": "linear-arrangements",
+              "name": "Linear arrangements",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Seating Arrangements"
+              ]
+            },
+            {
+              "key": "circular-arrangements",
+              "name": "Circular arrangements",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Seating Arrangements"
+              ]
+            },
+            {
+              "key": "square-and-rectangular-arrangements",
+              "name": "Square and rectangular arrangements",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "floor-and-box-puzzles",
+              "name": "Floor and box puzzles",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Seating Arrangements"
+              ]
+            },
+            {
+              "key": "scheduling-comparison-and-distribution-puzzles",
+              "name": "Scheduling, comparison and distribution puzzles",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "input-output",
+              "name": "Input Output",
+              "description": "Track step-by-step machine arrangements of words and numbers.",
+              "priority": "CORE",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "non-verbal-and-spatial-reasoning",
+          "name": "Non-Verbal and Spatial Reasoning",
+          "description": null,
+          "orderIndex": 9,
+          "topics": [
+            {
+              "key": "figure-classification",
+              "name": "Figure classification",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "mirror-and-water-images",
+              "name": "Mirror and water images",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "paper-folding-and-cutting",
+              "name": "Paper folding and cutting",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "embedded-figures-and-figure-counting",
+              "name": "Embedded figures and figure counting",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "figure-completion",
+              "name": "Figure completion",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "cubes-and-dice",
+              "name": "Cubes and dice",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "3d-spatial-visualisation",
+              "name": "3D spatial visualisation",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "critical-reasoning-and-advanced",
+          "name": "Critical Reasoning and Advanced",
+          "description": null,
+          "orderIndex": 10,
+          "topics": [
+            {
+              "key": "statement-and-argument",
+              "name": "Statement and argument",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Critical Reasoning"
+              ]
+            },
+            {
+              "key": "cause-and-effect",
+              "name": "Cause and effect",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Critical Reasoning"
+              ]
+            },
+            {
+              "key": "course-of-action",
+              "name": "Course of action",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "assumptions-and-inferences",
+              "name": "Assumptions and inferences",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Critical Reasoning"
+              ]
+            },
+            {
+              "key": "strengthen-and-weaken-an-argument",
+              "name": "Strengthen and weaken an argument",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "data-sufficiency",
+              "name": "Data sufficiency",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "decision-making",
+              "name": "Decision Making",
+              "description": "Choose and defend the best course of action under constraints.",
+              "priority": "CORE",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "assertion-and-reason",
+              "name": "Assertion and Reason",
+              "description": "Judge whether a reason correctly explains a given assertion.",
+              "priority": "CORE",
+              "orderIndex": 8,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "verbal-ability",
+      "subjectName": "Verbal Ability",
+      "displayName": "Verbal Ability",
+      "description": "Improve grammar, vocabulary, reading comprehension and clear reasoning with language.",
+      "orderIndex": 3,
+      "units": [
+        {
+          "key": "grammar-fundamentals",
+          "name": "Grammar Fundamentals",
+          "description": null,
+          "orderIndex": 1,
+          "topics": [
+            {
+              "key": "parts-of-speech",
+              "name": "Parts of speech",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "sentence-structure",
+              "name": "Sentence structure",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "tenses",
+              "name": "Tenses",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "subject-verb-agreement",
+              "name": "Subject–verb agreement",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "articles-and-determiners",
+              "name": "Articles and determiners",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "prepositions-and-conjunctions",
+              "name": "Prepositions and conjunctions",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "pronouns-and-modifiers",
+              "name": "Pronouns and modifiers",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 7,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "active-and-passive-voice",
+              "name": "Active and passive voice",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 8,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "direct-and-indirect-speech",
+              "name": "Direct and indirect speech",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 9,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "vocabulary",
+          "name": "Vocabulary",
+          "description": null,
+          "orderIndex": 2,
+          "topics": [
+            {
+              "key": "synonyms-and-antonyms",
+              "name": "Synonyms and antonyms",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Vocabulary"
+              ]
+            },
+            {
+              "key": "word-meaning-in-context",
+              "name": "Word meaning in context",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Vocabulary"
+              ]
+            },
+            {
+              "key": "one-word-substitutions",
+              "name": "One-word substitutions",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Vocabulary"
+              ]
+            },
+            {
+              "key": "idioms-and-phrases",
+              "name": "Idioms and phrases",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "word-analogies",
+              "name": "Word analogies",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 5,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "roots-prefixes-and-suffixes",
+              "name": "Roots, prefixes and suffixes",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 6,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "error-spotting-and-sentence-correction",
+          "name": "Error Spotting and Sentence Correction",
+          "description": null,
+          "orderIndex": 3,
+          "topics": [
+            {
+              "key": "error-identification",
+              "name": "Error identification",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "sentence-improvement",
+              "name": "Sentence improvement",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Grammar & Sentence Correction"
+              ]
+            },
+            {
+              "key": "sentence-completion",
+              "name": "Sentence completion",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "common-usage-errors",
+              "name": "Common usage errors",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "reading-comprehension",
+          "name": "Reading Comprehension",
+          "description": null,
+          "orderIndex": 4,
+          "topics": [
+            {
+              "key": "main-idea-and-purpose",
+              "name": "Main idea and purpose",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Reading Comprehension"
+              ]
+            },
+            {
+              "key": "inference-and-tone",
+              "name": "Inference and tone",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Reading Comprehension"
+              ]
+            },
+            {
+              "key": "fact-based-questions",
+              "name": "Fact-based questions",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Reading Comprehension"
+              ]
+            },
+            {
+              "key": "passage-structure-and-vocabulary-in-context",
+              "name": "Passage structure and vocabulary in context",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "fill-in-the-blanks-and-cloze-tests",
+          "name": "Fill in the Blanks and Cloze Tests",
+          "description": null,
+          "orderIndex": 5,
+          "topics": [
+            {
+              "key": "single-and-double-blanks",
+              "name": "Single and double blanks",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Cloze Tests & Context"
+              ]
+            },
+            {
+              "key": "context-clues",
+              "name": "Context clues",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Cloze Tests & Context"
+              ]
+            },
+            {
+              "key": "cloze-passages",
+              "name": "Cloze passages",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": [
+                "Cloze Tests & Context"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "para-jumbles-and-verbal-reasoning",
+          "name": "Para Jumbles and Verbal Reasoning",
+          "description": null,
+          "orderIndex": 6,
+          "topics": [
+            {
+              "key": "sentence-ordering",
+              "name": "Sentence ordering",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 1,
+              "isOptional": false,
+              "aliases": [
+                "Para Jumbles & Sentence Order"
+              ]
+            },
+            {
+              "key": "para-jumbles",
+              "name": "Para jumbles",
+              "description": null,
+              "priority": "CORE",
+              "orderIndex": 2,
+              "isOptional": false,
+              "aliases": [
+                "Para Jumbles & Sentence Order"
+              ]
+            },
+            {
+              "key": "paragraph-completion",
+              "name": "Paragraph completion",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": false,
+              "aliases": []
+            },
+            {
+              "key": "logical-flow-and-coherence",
+              "name": "Logical flow and coherence",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "key": "verbal-enrichment",
+          "name": "Verbal Enrichment",
+          "description": null,
+          "orderIndex": 7,
+          "topics": [
+            {
+              "key": "summary-writing",
+              "name": "Summary writing",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 1,
+              "isOptional": true,
+              "aliases": []
+            },
+            {
+              "key": "listening-comprehension",
+              "name": "Listening comprehension",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 2,
+              "isOptional": true,
+              "aliases": []
+            },
+            {
+              "key": "spoken-communication",
+              "name": "Spoken communication",
+              "description": null,
+              "priority": "NEXT",
+              "orderIndex": 3,
+              "isOptional": true,
+              "aliases": []
+            },
+            {
+              "key": "assessment-specific-communication-tasks",
+              "name": "Assessment-specific communication tasks",
+              "description": null,
+              "priority": "EXAM_SPECIFIC",
+              "orderIndex": 4,
+              "isOptional": false,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": {
+        "domainKey": "quantitative-aptitude",
+        "unitKey": "modern-mathematics",
+        "topicKey": "set-theory"
+      },
+      "to": {
+        "domainKey": "logical-reasoning",
+        "unitKey": "syllogisms-and-logical-deductions",
+        "topicKey": "venn-diagram-method"
+      },
+      "linkType": "CROSS_REFERENCE"
+    },
+    {
+      "from": {
+        "domainKey": "quantitative-aptitude",
+        "unitKey": "data-interpretation",
+        "topicKey": "caselet-data-interpretation"
+      },
+      "to": {
+        "domainKey": "logical-reasoning",
+        "unitKey": "critical-reasoning-and-advanced",
+        "topicKey": "data-sufficiency"
+      },
+      "linkType": "CROSS_REFERENCE"
+    },
+    {
+      "from": {
+        "domainKey": "logical-reasoning",
+        "unitKey": "syllogisms-and-logical-deductions",
+        "topicKey": "statement-and-conclusion"
+      },
+      "to": {
+        "domainKey": "logical-reasoning",
+        "unitKey": "critical-reasoning-and-advanced",
+        "topicKey": "data-sufficiency"
+      },
+      "linkType": "CROSS_REFERENCE"
+    },
+    {
+      "from": {
+        "domainKey": "verbal-ability",
+        "unitKey": "vocabulary",
+        "topicKey": "word-meaning-in-context"
+      },
+      "to": {
+        "domainKey": "logical-reasoning",
+        "unitKey": "analogy-and-classification",
+        "topicKey": "word-analogy"
+      },
+      "linkType": "CROSS_REFERENCE"
+    }
+  ]
+}

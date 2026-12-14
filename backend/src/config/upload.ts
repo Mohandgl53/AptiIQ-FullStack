@@ -151,4 +151,16 @@ export const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+const PROFILE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+export const profileImageUpload = multer({
+  storage,
+  fileFilter: (_req, file, cb) => {
+    const rule = FILE_RULES[file.mimetype];
+    const extension = path.extname(file.originalname).toLowerCase();
+    if (PROFILE_IMAGE_TYPES.has(file.mimetype) && rule?.extensions.includes(extension)) cb(null, true);
+    else cb(new Error('Profile images must be JPEG, PNG, GIF, or WebP files.'));
+  },
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
 export const UPLOADS_DIR_PATH = UPLOADS_DIR;

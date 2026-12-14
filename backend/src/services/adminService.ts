@@ -1,6 +1,7 @@
 import { prisma } from '../config/database.js';
-import { NotFoundError, AuthorizationError } from '../utils/errors.js';
+import { NotFoundError, AuthorizationError, ValidationError } from '../utils/errors.js';
 import { logger } from '../config/logger.js';
+import { deleteUserCompletely } from './userDeletionService.js';
 
 export class AdminService {
   // ── Platform Stats ──────────────────────────────────────────────────────────
@@ -81,9 +82,9 @@ export class AdminService {
   }
 
   async deleteUser(userId: string) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new NotFoundError('User');
-    await prisma.user.delete({ where: { id: userId } });
+    // Same complete, permanent deletion as self-service account deletion:
+    // the user row and every cascaded record are removed from the database.
+    await deleteUserCompletely(userId);
     logger.info('User deleted by admin', { userId });
   }
 
@@ -97,16 +98,20 @@ export class AdminService {
   }
 
   // ── Questions ────────────────────────────────────────────────────────────────
-  async getQuestions(subjectId?: string, chapterId?: string, difficulty?: string) {
+  async getQuestions(filters: { subjectId?: string; chapterId?: string; difficulty?: string; unitId?: string; topicId?: string; unclassified?: boolean } = {}) {
     return prisma.question.findMany({
       where: {
-        ...(subjectId && { subjectId }),
-        ...(chapterId && { chapterId }),
-        ...(difficulty && difficulty !== 'all' && { difficulty: difficulty.toUpperCase() as any }),
+        ...(filters.subjectId && { subjectId: filters.subjectId }),
+        ...(filters.chapterId && { chapterId: filters.chapterId }),
+        ...(filters.difficulty && filters.difficulty !== 'all' && { difficulty: filters.difficulty.toUpperCase() as any }),
+        ...(filters.unitId && { topic: { unitId: filters.unitId } }),
+        ...(filters.topicId && { topicId: filters.topicId }),
+        ...(filters.unclassified && { topicId: null }),
       },
       include: {
-        subject: { select: { name: true } },
-        chapter: { select: { name: true } },
+        subject: { select: { id: true, name: true } },
+        chapter: { select: { id: true, name: true } },
+        topic: { select: { id: true, name: true, unit: { select: { id: true, name: true } } } },
       },
       orderBy: { createdAt: 'desc' },
       take: 500,
@@ -124,7 +129,9 @@ export class AdminService {
     correctAnswer: string;
     difficulty: string;
     explanation?: string;
+      topicId?: string | null;
   }) {
+    await this.validateTopicAssignment(data.subjectId, data.chapterId, data.topicId);
     return prisma.question.create({
       data: {
         subjectId: data.subjectId,
@@ -137,10 +144,12 @@ export class AdminService {
         correctAnswer: data.correctAnswer.toUpperCase(),
         difficulty: data.difficulty.toUpperCase() as any,
         explanation: data.explanation,
+        topicId: data.topicId || null,
       },
       include: {
-        subject: { select: { name: true } },
-        chapter: { select: { name: true } },
+        subject: { select: { id: true, name: true } },
+        chapter: { select: { id: true, name: true } },
+        topic: { select: { id: true, name: true, unit: { select: { id: true, name: true } } } },
       },
     });
   }
@@ -154,16 +163,76 @@ export class AdminService {
     correctAnswer: string;
     difficulty: string;
     explanation: string;
+    topicId: string | null;
   }>) {
     const question = await prisma.question.findUnique({ where: { id: questionId } });
     if (!question) throw new NotFoundError('Question');
+    if (data.topicId !== undefined) await this.validateTopicAssignment(question.subjectId, question.chapterId ?? undefined, data.topicId);
     return prisma.question.update({
       where: { id: questionId },
       data: {
         ...data,
         ...(data.difficulty && { difficulty: data.difficulty.toUpperCase() as any }),
         ...(data.correctAnswer && { correctAnswer: data.correctAnswer.toUpperCase() }),
+        ...(data.topicId !== undefined && { topicId: data.topicId }),
       },
+      include: { subject: { select: { name: true } }, chapter: { select: { name: true } }, topic: { select: { id: true, name: true, unit: { select: { id: true, name: true } } } } },
+    });
+  }
+
+  private async validateTopicAssignment(subjectId: string, chapterId: string | undefined, topicId?: string | null) {
+    if (!topicId) return;
+    const topic = await prisma.topic.findFirst({
+      where: { id: topicId, isActive: true, unit: { isActive: true, subjectId } },
+      select: { id: true },
+    });
+    if (!topic) throw new ValidationError('The selected Topic does not belong to this question’s Domain.');
+    if (chapterId) {
+      const chapter = await prisma.chapter.findUnique({ where: { id: chapterId }, select: { subjectId: true } });
+      if (!chapter || chapter.subjectId !== subjectId) throw new ValidationError('The selected legacy Chapter does not belong to this question’s Domain.');
+    }
+  }
+
+  async getLessonsForClassification(filters: { subjectId?: string; chapterId?: string; topicId?: string; unclassified?: boolean } = {}) {
+    return prisma.lesson.findMany({
+      where: {
+        ...(filters.chapterId && { chapterId: filters.chapterId }),
+        ...(filters.subjectId && { chapter: { subjectId: filters.subjectId } }),
+        ...(filters.topicId && { topicId: filters.topicId }),
+        ...(filters.unclassified && { topicId: null }),
+      },
+      include: {
+        chapter: { select: { id: true, name: true, subjectId: true, subject: { select: { id: true, name: true } } } },
+        topic: { select: { id: true, name: true, unitId: true, unit: { select: { name: true, subjectId: true } } } },
+        _count: { select: { lessonProgress: true } },
+      },
+      orderBy: [{ chapter: { orderIndex: 'asc' } }, { orderIndex: 'asc' }],
+      take: 500,
+    });
+  }
+
+  async setLessonTopic(lessonId: string, topicId: string | null, requestedTopicOrderIndex?: number) {
+    const lesson = await prisma.lesson.findUnique({
+      where: { id: lessonId }, include: { chapter: { select: { subjectId: true } } },
+    });
+    if (!lesson) throw new NotFoundError('Lesson');
+    if (!topicId) {
+      return prisma.lesson.update({ where: { id: lessonId }, data: { topicId: null, topicOrderIndex: null }, include: { chapter: true } });
+    }
+    const topic = await prisma.topic.findFirst({
+      where: { id: topicId, isActive: true, unit: { isActive: true, subjectId: lesson.chapter.subjectId } },
+      select: { id: true },
+    });
+    if (!topic) throw new ValidationError('The selected Topic does not belong to this lesson’s Domain.');
+    let topicOrderIndex = requestedTopicOrderIndex;
+    if (topicOrderIndex === undefined) {
+      if (lesson.topicId === topicId && lesson.topicOrderIndex !== null) topicOrderIndex = lesson.topicOrderIndex;
+      else topicOrderIndex = ((await prisma.lesson.aggregate({ where: { topicId }, _max: { topicOrderIndex: true } }))._max.topicOrderIndex ?? 0) + 1;
+    }
+    if (!Number.isInteger(topicOrderIndex) || topicOrderIndex < 1) throw new ValidationError('Topic lesson order must be a positive whole number.');
+    return prisma.lesson.update({
+      where: { id: lessonId }, data: { topicId, topicOrderIndex },
+      include: { chapter: true, topic: { include: { unit: true } } },
     });
   }
 

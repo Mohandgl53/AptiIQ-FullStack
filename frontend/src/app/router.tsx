@@ -1,15 +1,22 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { StudentLayout } from './layouts/StudentLayout';
-import { ProtectedRoute } from './layouts/ProtectedRoute';
+import { ProtectedRoute, PublicOnlyRoute } from './layouts/ProtectedRoute';
 import { LandingPage } from '../features/landing/LandingPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
+import ProgressPage from '../features/dashboard/pages/ProgressPage';
+import StudentAnalyticsPage from '../features/analytics/pages/AnalyticsPage';
+import BadgesStreaksPage from '../features/achievements/pages/BadgesStreaksPage';
 import { SkeletonCard } from '../shared/ui/Skeleton';
 
 // Lazy loaded routes
 const SubjectsPage = lazy(() => import('../features/learning/pages/SubjectsPage'));
+const StartHerePage = lazy(() => import('../features/learning/pages/StartHerePage'));
+const LearnDomainPage = lazy(() => import('../features/learning/pages/LearnDomainPage'));
+const TopicLessonsPage = lazy(() => import('../features/learning/pages/TopicLessonsPage'));
+const ExamPathsPage = lazy(() => import('../features/learning/pages/ExamPathsPage'));
 const ChaptersPage = lazy(() => import('../features/learning/pages/ChaptersPage'));
 const LessonsPage = lazy(() => import('../features/learning/pages/LessonsPage'));
 const LessonDetailPage = lazy(() => import('../features/learning/pages/LessonDetailPage'));
@@ -18,12 +25,13 @@ const TestInstructionsPage = lazy(() => import('../features/test-engine/pages/Te
 const TestPage = lazy(() => import('../features/test-engine/pages/TestPage'));
 const TestResultsPage = lazy(() => import('../features/test-engine/pages/TestResultsPage'));
 const LeaderboardPage = lazy(() => import('../features/leaderboard/pages/LeaderboardPage'));
-const StudentAnalyticsPage = lazy(() => import('../features/analytics/pages/StudentAnalyticsPage'));
+// Student hub routes imported eagerly to prevent layout jump on tab switch
 const ProfilePage = lazy(() => import('../features/profile/pages/ProfilePage'));
+const SettingsPage = lazy(() => import('../features/settings/pages/SettingsPage'));
 const AdminPage = lazy(() => import('../features/admin/pages/AdminPage'));
-const ProgressPage = lazy(() => import('../features/dashboard/pages/ProgressPage'));
+
 const TournamentsPage = lazy(() => import('../features/tournaments/pages/TournamentsPage'));
-const BadgesStreaksPage = lazy(() => import('../features/achievements/pages/BadgesStreaksPage'));
+
 const TeacherDashboard = lazy(() => import('../features/teacher/pages/TeacherDashboard'));
 const StudentsPage = lazy(() => import('../features/teacher/pages/StudentsPage'));
 const CreateTestPage = lazy(() => import('../features/teacher/pages/CreateTestPage'));
@@ -34,10 +42,13 @@ const NotesPage = lazy(() => import('../features/teacher/pages/NotesPage'));
 const ClassesPage = lazy(() => import('../features/teacher/pages/ClassesPage'));
 const ClassDetailPage = lazy(() => import('../features/teacher/pages/ClassDetailPage'));
 const GradeAssignmentsPage = lazy(() => import('../features/teacher/pages/GradeAssignmentsPage'));
+const TeacherProfilePage = lazy(() => import('../features/teacher/pages/TeacherProfilePage'));
 const MyClassesPage = lazy(() => import('../features/student/pages/MyClassesPage'));
 const ClassTestsPage = lazy(() => import('../features/student/pages/ClassTestsPage'));
 const ForgotPasswordPage = lazy(() => import('../features/auth/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('../features/auth/pages/ResetPasswordPage'));
+const BookFlipDemoPage = lazy(() => import('../features/demo/BookFlipDemoPage'));
+const AnimatedNavigation = lazy(() => import('../features/demo/AnimatedNavigation'));
 const StudentTeacherTestResultPage = lazy(() => import('../features/student/pages/StudentTeacherTestResultPage'));
 
 const LoadingFallback = () => (
@@ -50,14 +61,20 @@ export const AppRouter = () => {
   return (
     <Routes>
       {/* Public routes */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/" element={<PublicOnlyRoute><LandingPage /></PublicOnlyRoute>} />
+      <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
+      <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
       <Route path="/forgot-password" element={
         <Suspense fallback={<LoadingFallback />}><ForgotPasswordPage /></Suspense>
       } />
       <Route path="/reset-password" element={
         <Suspense fallback={<LoadingFallback />}><ResetPasswordPage /></Suspense>
+      } />
+      <Route path="/demo/book-flip" element={
+        <Suspense fallback={<LoadingFallback />}><BookFlipDemoPage /></Suspense>
+      } />
+      <Route path="/demo/animated-nav" element={
+        <Suspense fallback={<LoadingFallback />}><AnimatedNavigation /></Suspense>
       } />
 
       {/* Protected routes */}
@@ -171,6 +188,16 @@ export const AppRouter = () => {
           }
         />
         <Route
+          path="/teacher/profile"
+          element={
+            <ProtectedRoute requireTeacher>
+              <Suspense fallback={<LoadingFallback />}>
+                <TeacherProfilePage />
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/my-classes"
           element={
             <ProtectedRoute>
@@ -210,6 +237,10 @@ export const AppRouter = () => {
             </ProtectedRoute>
           }
         />
+        <Route path="/learn/start-here" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><StartHerePage /></Suspense></ProtectedRoute>} />
+        <Route path="/learn/exam-paths" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><ExamPathsPage /></Suspense></ProtectedRoute>} />
+        <Route path="/learn/:domainId" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><LearnDomainPage /></Suspense></ProtectedRoute>} />
+        <Route path="/learn/topics/:topicId/lessons" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><TopicLessonsPage /></Suspense></ProtectedRoute>} />
         <Route
           path="/subjects/:id/chapters"
           element={
@@ -326,6 +357,16 @@ export const AppRouter = () => {
             <ProtectedRoute>
               <Suspense fallback={<LoadingFallback />}>
                 <ProfilePage />
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Suspense fallback={<LoadingFallback />}>
+                <SettingsPage />
               </Suspense>
             </ProtectedRoute>
           }

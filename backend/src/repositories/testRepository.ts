@@ -10,8 +10,11 @@ export class TestRepository {
     return prisma.test.findUnique({
       where: { id },
       include: {
+        scopeUnit: true,
+        scopeTopics: { include: { topic: { include: { unit: { include: { subject: true } } } } } },
         testAnswers: {
           include: {
+            topic: true,
             question: {
               include: {
                 subject: { select: { name: true } },
@@ -40,23 +43,24 @@ export class TestRepository {
     score: number,
     correctAnswers: number,
     incorrectAnswers: number,
-    durationSeconds: number
+    durationSeconds: number,
+    status: TestStatus = 'COMPLETED'
   ): Promise<Test> {
     return prisma.$transaction(async (tx) => {
       const test = await tx.test.findUnique({
         where: { id: testId },
-        select: { status: true },
+        select: { status: true, completedAt: true },
       });
 
       if (!test) throw new Error('Test not found');
-      if (test.status !== 'IN_PROGRESS') {
+      if (test.status !== 'IN_PROGRESS' && !(test.status === 'AUTO_SUBMITTED' && !test.completedAt)) {
         throw new Error('Test already submitted');
       }
 
       return tx.test.update({
         where: { id: testId },
         data: {
-          status: 'COMPLETED',
+          status,
           completedAt: new Date(),
           score,
           correctAnswers,
@@ -100,7 +104,10 @@ export class TestRepository {
       where: { userId, status: 'COMPLETED' },
       orderBy: { completedAt: 'desc' },
       take: limit,
-      include: { subject: true, chapter: true },
+      include: {
+        subject: true, chapter: true, scopeUnit: true,
+        scopeTopics: { include: { topic: { include: { unit: true } } } },
+      },
     });
   }
 
@@ -112,8 +119,8 @@ export class TestRepository {
     });
   }
 
-  async recordViolation(testId: string, userId: string, violationType: string) {
-    await prisma.$transaction([
+  async recordViolation(testId: string, userId: string, violationType: string): Promise<number> {
+    const [, updatedTest] = await prisma.$transaction([
       prisma.violation.create({
         data: {
           testId,
@@ -126,8 +133,10 @@ export class TestRepository {
         data: {
           violationCount: { increment: 1 },
         },
+        select: { violationCount: true },
       }),
     ]);
+    return updatedTest.violationCount;
   }
 }
 

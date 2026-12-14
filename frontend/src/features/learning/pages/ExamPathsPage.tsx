@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Building2, ClipboardList, Info } from 'lucide-react';
+import { examPaths } from '../data/aptitudeSyllabus';
+import { Card } from '../../../shared/ui/Card';
+import { Button } from '../../../shared/ui/Button';
+
+const ExamPathsPage = () => <div className="mx-auto max-w-6xl space-y-7 px-4 py-5 sm:px-6 lg:py-8">
+  <Link to="/subjects" className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"><ArrowLeft size={17} /> Back to Learn</Link>
+  <header><p className="text-sm font-semibold uppercase tracking-wider text-indigo-700">Targeted preparation</p><h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Exam Paths</h1><p className="mt-3 max-w-2xl leading-7 text-slate-600">Choose a company to focus your preparation. These paths point back to shared lessons so the same topic is taught once, then reused.</p></header>
+  <Card className="border border-sky-100 bg-sky-50/70"><div className="flex gap-3"><Info className="mt-1 shrink-0 text-sky-700" /><p className="text-sm leading-6 text-slate-700">Recruitment formats, topics and timings can change by role and hiring cycle. The company names below are starting categories, not claims about current assessment patterns. Add verified format details and mock assessments as they are confirmed.</p></div></Card>
+  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{examPaths.map((company, index) => <Card key={company} className="border border-slate-100"><div className="flex items-start justify-between"><span className="rounded-xl bg-violet-50 p-3 text-violet-700"><Building2 size={21} /></span><span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Path {String(index + 1).padStart(2, '0')}</span></div><h2 className="mt-4 text-xl font-bold text-slate-900">{company}</h2><p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">Build readiness from shared quantitative, reasoning and verbal lessons.</p><div className="mt-4 flex flex-wrap gap-2">{['Quantitative', 'Reasoning', 'Verbal'].map(part => <span key={part} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{part}</span>)}</div><div className="mt-5 flex flex-wrap gap-2"><Link to="/learn/quantitative-aptitude" className="text-sm font-semibold text-indigo-700">Browse lessons <ArrowRight className="ml-1 inline" size={14} /></Link></div></Card>)}</div>
+  <section className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-5 sm:p-7"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-xl font-bold text-slate-900">Put your preparation into practice</h2><p className="mt-1 text-sm text-slate-600">Use the existing test area for available quizzes and timed practice.</p></div><Link to="/test"><Button variant="primary"><ClipboardList className="mr-2 h-4 w-4" />Go to Tests</Button></Link></div></section>
+</div>;
+
+export default ExamPathsPage;

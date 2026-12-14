@@ -1,145 +1,124 @@
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useRef, useMemo } from 'react';
+import { Float } from '@react-three/drei';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
-const symbols = ['+', '−', '×', '÷', '∑', '√', 'π', '∠'] as const;
 const stableRandom = (seed: number) => {
   const value = Math.sin(seed * 12.9898 + 78.233) * 43_758.5453;
   return value - Math.floor(value);
 };
 
-// Education-themed Particles Background
-function EducationParticles() {
-  const particlesRef = useRef<THREE.Group>(null);
-  const particleCount = 50;
+interface ShapeConfig {
+  position: [number, number, number];
+  scale: number;
+  color: string;
+  speed: number;
+  kind: 'icosahedron' | 'octahedron' | 'torus';
+  wireframe: boolean;
+}
 
-  const particles = useMemo(() => {
-    return Array.from({ length: particleCount }, (_, index) => {
-      const random = (offset: number) => stableRandom(index * 11 + offset);
-      return {
-      position: [
-        (random(1) - 0.5) * 20,
-        (random(2) - 0.5) * 20,
-        (random(3) - 0.5) * 10,
-      ] as [number, number, number],
-      velocity: [
-        (random(4) - 0.5) * 0.02,
-        (random(5) - 0.5) * 0.02,
-        (random(6) - 0.5) * 0.01,
-      ] as [number, number, number],
-      symbol: symbols[Math.floor(random(7) * symbols.length)],
-      rotation: random(8) * Math.PI * 2,
-      rotationSpeed: (random(9) - 0.5) * 0.02,
-      scale: 0.3 + random(10) * 0.4,
-    };
-    });
-  }, []);
+const SHAPES: ShapeConfig[] = [
+  { position: [-5.4, 2.5, -2.5], scale: 1.05, color: '#4f46e5', speed: 0.45, kind: 'icosahedron', wireframe: true },
+  { position: [5.2, 2.2, -3.0], scale: 1.25, color: '#d97706', speed: 0.38, kind: 'torus', wireframe: false },
+  { position: [-4.8, -2.6, -1.8], scale: 0.9, color: '#d97706', speed: 0.55, kind: 'octahedron', wireframe: true },
+  { position: [4.9, -2.4, -2.2], scale: 1.0, color: '#4f46e5', speed: 0.42, kind: 'icosahedron', wireframe: false },
+  { position: [0.4, 3.6, -4.5], scale: 0.85, color: '#059669', speed: 0.5, kind: 'octahedron', wireframe: true },
+  { position: [-0.8, -3.4, -4.0], scale: 0.95, color: '#6366f1', speed: 0.35, kind: 'torus', wireframe: true },
+];
 
-  useFrame(() => {
-    if (particlesRef.current) {
-      particlesRef.current.children.forEach((child, i) => {
-        const particle = particles[i];
-        
-        // Update position
-        child.position.x += particle.velocity[0];
-        child.position.y += particle.velocity[1];
-        child.position.z += particle.velocity[2];
+function FloatingPolyhedron({ shape }: { shape: ShapeConfig }) {
+  const meshRef = useRef<THREE.Mesh>(null);
 
-        // Boundary check - wrap around
-        if (Math.abs(child.position.x) > 10) particle.velocity[0] *= -1;
-        if (Math.abs(child.position.y) > 10) particle.velocity[1] *= -1;
-        if (Math.abs(child.position.z) > 5) particle.velocity[2] *= -1;
-
-        // Rotation
-        child.rotation.z += particle.rotationSpeed;
-      });
-    }
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
+    meshRef.current.rotation.x += delta * shape.speed * 0.45;
+    meshRef.current.rotation.y += delta * shape.speed * 0.65;
   });
 
   return (
-    <group ref={particlesRef}>
-      {particles.map((particle, i) => (
-        <Sprite
-          key={i}
-          position={particle.position}
-          scale={particle.scale}
-          symbol={particle.symbol}
+    <Float speed={1.4} rotationIntensity={0.4} floatIntensity={0.9}>
+      <mesh ref={meshRef} position={shape.position} scale={shape.scale}>
+        {shape.kind === 'icosahedron' && <icosahedronGeometry args={[1, 0]} />}
+        {shape.kind === 'octahedron' && <octahedronGeometry args={[1, 0]} />}
+        {shape.kind === 'torus' && <torusGeometry args={[0.85, 0.24, 16, 48]} />}
+        <meshStandardMaterial
+          color={shape.color}
+          wireframe={shape.wireframe}
+          transparent
+          opacity={shape.wireframe ? 0.38 : 0.18}
+          roughness={0.35}
+          metalness={0.25}
         />
-      ))}
-    </group>
+      </mesh>
+    </Float>
   );
 }
 
-// Sprite component for rendering mathematical notation
-function Sprite({ position, scale, symbol }: { position: [number, number, number]; scale: number; symbol: string }) {
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-    
-    if (ctx) {
-      // Clear canvas
-      ctx.clearRect(0, 0, 128, 128);
-      
-      // Draw a mathematical symbol
-      ctx.font = 'bold 80px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(symbol, 64, 64);
+function ConstellationParticles() {
+  const pointsRef = useRef<THREE.Points>(null);
+
+  const positions = useMemo(() => {
+    const count = 180;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = (stableRandom(i * 3 + 1) - 0.5) * 22;
+      arr[i * 3 + 1] = (stableRandom(i * 3 + 2) - 0.5) * 14;
+      arr[i * 3 + 2] = (stableRandom(i * 3 + 3) - 0.5) * 10 - 2;
     }
-    
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.needsUpdate = true;
-    return texture;
-  }, [symbol]);
+    return arr;
+  }, []);
+
+  useFrame((state, delta) => {
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y += delta * 0.025;
+      pointsRef.current.rotation.x += delta * 0.01;
+    }
+    // Smooth cursor-parallax camera motion
+    const targetX = state.pointer.x * 0.65;
+    const targetY = state.pointer.y * 0.45;
+    state.camera.position.x += (targetX - state.camera.position.x) * 0.04;
+    state.camera.position.y += (targetY - state.camera.position.y) * 0.04;
+    state.camera.lookAt(0, 0, 0);
+  });
 
   return (
-    <sprite position={position} scale={[scale, scale, 1]}>
-      <spriteMaterial map={texture} transparent opacity={0.6} />
-    </sprite>
-  );
-}
-
-// Main scene component
-function Scene() {
-  return (
-    <>
-      <ambientLight intensity={0.8} />
-      <EducationParticles />
-    </>
-  );
-}
-
-// Main component with notebook theme
-export function AuthBackground() {
-  return (
-    <div className="fixed inset-0 -z-10">
-      {/* Notebook paper background */}
-      <div 
-        className="absolute inset-0 bg-[#FFFEF7]"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(transparent, transparent 31px, #E8DCC4 31px, #E8DCC4 32px)',
-          backgroundSize: '100% 32px',
-        }}
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[positions, 3]}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.075}
+        color="#6366f1"
+        transparent
+        opacity={0.45}
+        sizeAttenuation
       />
-      
-      {/* Red margin line */}
-      <div className="absolute left-0 top-0 bottom-0 w-20 border-r-2 border-[#FFB6C1]" />
-      
-      {/* Hole punches */}
-      <div className="absolute left-10 top-20 w-4 h-4 rounded-full bg-white border-2 border-gray-300 shadow-inner" />
-      <div className="absolute left-10 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-gray-300 shadow-inner" />
-      <div className="absolute left-10 bottom-20 w-4 h-4 rounded-full bg-white border-2 border-gray-300 shadow-inner" />
-      
-      {/* Three.js particles overlay */}
+    </points>
+  );
+}
+
+export const AuthBackground = () => {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <Canvas
-        camera={{ position: [0, 0, 8], fov: 75 }}
-        className="absolute inset-0"
-        style={{ opacity: 0.7 }}
+        camera={{ position: [0, 0, 7.5], fov: 50 }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: true }}
+        style={{ background: 'transparent' }}
       >
-        <Scene />
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[6, 8, 6]} intensity={1.2} color="#fffbeb" />
+        <directionalLight position={[-6, -4, 4]} intensity={0.7} color="#c7d2fe" />
+        <ConstellationParticles />
+        {SHAPES.map((shape, idx) => (
+          <FloatingPolyhedron key={idx} shape={shape} />
+        ))}
       </Canvas>
     </div>
   );
-}
+};
+
+export default AuthBackground;

@@ -17,7 +17,7 @@ function resolveSecret(name: string, developmentFallback: string): string {
 const ACCESS_TOKEN_SECRET = resolveSecret('JWT_ACCESS_SECRET', 'dev-access-secret');
 const REFRESH_TOKEN_SECRET = resolveSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret');
 const ACCESS_TOKEN_EXPIRY = '15m';
-const REFRESH_TOKEN_EXPIRY = '7d';
+const AUTH_SESSION_DURATION_MS = 4 * 60 * 60 * 1000;
 
 export interface TokenPayload {
   userId: string;
@@ -51,7 +51,5 @@ export function verifyAccessToken(token: string): TokenPayload {
 }
 
 export function getRefreshTokenExpiry(): Date {
-  const expiry = new Date();
-  expiry.setDate(expiry.getDate() + 7);
-  return expiry;
+  return new Date(Date.now() + AUTH_SESSION_DURATION_MS);
 }

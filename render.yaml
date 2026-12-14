@@ -24,6 +24,12 @@ services:
         generateValue: true
       - key: UPLOADS_DIR
         value: /tmp/aptiq-uploads
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: CORS_ORIGIN

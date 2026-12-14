@@ -9,7 +9,6 @@ import { Input } from '../../../shared/ui/Input';
 import { useToast } from '../../../shared/hooks/useToast';
 import { Modal } from '../../../shared/ui/Modal';
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
-import { TeacherNav } from '../components/TeacherNav';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { FileDropZone } from '../../../shared/ui/FileDropZone';
 import { api } from '../../../services/api';
@@ -124,23 +123,17 @@ export const ClassDetailPage = () => {
   };
 
   if (classLoading) return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
-      <TeacherNav />
-      <div className="flex-1 space-y-6 px-3 sm:px-4 lg:px-0">
+    <div className="space-y-6 px-3 sm:px-4 lg:px-0">
         <div className="h-10 w-64 bg-gray-200 rounded animate-pulse" />
         <SkeletonCard /><SkeletonCard />
       </div>
-    </div>
   );
 
   if (!classData) return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
-      <TeacherNav />
-      <div className="flex-1 text-center py-12">
+    <div className="text-center py-12">
         <p className="text-gray-600">Class not found.</p>
         <Button variant="outline" onClick={() => navigate('/teacher/classes')} className="mt-4">← Back</Button>
       </div>
-    </div>
   );
 
   const tabs: { key: Tab; label: string }[] = [
@@ -150,18 +143,16 @@ export const ClassDetailPage = () => {
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
-      <TeacherNav />
-      <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+    <div className="space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
 
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+          <div className="flex items-start gap-3">
+            <Button variant="outline" size="sm" onClick={() => navigate('/teacher/classes')} className="shrink-0">← <span className="hidden sm:inline">Classes</span></Button>
+            <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">{classData.name}</h1>
               <p className="text-sm text-gray-500">{classData.subject}</p>
             </div>
-            <Button variant="outline" size="sm" onClick={() => navigate('/teacher/classes')}>← Back</Button>
           </div>
         </motion.div>
 
@@ -410,7 +401,6 @@ export const ClassDetailPage = () => {
         />
 
       </div>
-    </div>
   );
 };
 

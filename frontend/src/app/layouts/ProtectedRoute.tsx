@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '../../features/auth/store/authStore';
+import { getDashboardPath } from '../utils/getDashboardPath';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -23,6 +24,16 @@ export const ProtectedRoute = ({ children, requireAdmin = false, requireTeacher 
 
   if (requireTeacher && userRole !== 'TEACHER') {
     return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+export const PublicOnlyRoute = ({ children }: { children: React.ReactNode }) => {
+  const { isAuthenticated, user } = useAuthStore();
+
+  if (isAuthenticated) {
+    return <Navigate to={getDashboardPath(user?.role)} replace />;
   }
 
   return <>{children}</>;

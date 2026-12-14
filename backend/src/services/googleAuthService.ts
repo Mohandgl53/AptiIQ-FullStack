@@ -1,14 +1,31 @@
 import { OAuth2Client } from "google-auth-library";
 import { prisma } from "../config/database.js";
 import { generateAccessToken, generateRefreshToken, getRefreshTokenExpiry } from "../utils/jwt.js";
-import { AuthenticationError } from "../utils/errors.js";
+import { AuthenticationError, GoogleAccountNotFoundError, ValidationError } from "../utils/errors.js";
 import { logger } from "../config/logger.js";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-export async function googleAuth(idToken: string) {
+/**
+ * Google authentication with an explicit intent:
+ * - `login`: only succeeds for an existing account. A Google account with no
+ *   AptiIQ account raises GoogleAccountNotFoundError — never creates one.
+ * - `register`: creates the account with the explicitly selected role
+ *   (student/teacher). A role is mandatory; an existing account simply logs in.
+ */
+export async function googleAuth(idToken: string, requestedRole?: string, intent: "login" | "register" = "login") {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) throw new AuthenticationError("Google OAuth not configured");
+
+  // Role for a brand-new account. Only valid when explicitly selected.
+  const normalizedRole = requestedRole?.toLowerCase();
+  const newAccountRole =
+    normalizedRole === "teacher" ? "TEACHER" : normalizedRole === "student" ? "STUDENT" : null;
+
+  // Sign-up with Google is never allowed without an explicit Student/Teacher choice.
+  if (intent === "register" && !newAccountRole) {
+    throw new ValidationError("Please select Student or Teacher before signing up with Google");
+  }
 
   // Verify the ID token
   let payload: { sub: string; email: string; name: string; picture?: string } | undefined;
@@ -21,25 +38,40 @@ export async function googleAuth(idToken: string) {
     throw new AuthenticationError("Invalid Google token");
   }
 
-  // Upsert user
+  // Find the account by verified Google email
   let user = await prisma.user.findUnique({ where: { email: payload.email }, include: { userBadges: { include: { badge: true } } } });
 
   if (!user) {
+    if (intent !== "register") {
+      logger.info("Google sign-in with no existing account — directing to account creation", { email: payload.email });
+      throw new GoogleAccountNotFoundError();
+    }
+    if (!newAccountRole) {
+      throw new ValidationError("Please select Student or Teacher before signing up with Google");
+    }
     user = await prisma.user.create({
       data: {
         email: payload.email,
         name: payload.name,
         passwordHash: "GOOGLE_OAUTH_NO_PASSWORD",
-        role: "STUDENT",
+        role: newAccountRole,
         profilePictureUrl: payload.picture || null,
       },
       include: { userBadges: { include: { badge: true } } },
     });
-    logger.info("New user via Google OAuth", { userId: user.id, email: user.email });
+    logger.info("New user via Google OAuth", { userId: user.id, email: user.email, role: newAccountRole });
   } else {
-    // Update profile picture if changed
-    if (payload.picture && user.profilePictureUrl !== payload.picture) {
-      await prisma.user.update({ where: { id: user.id }, data: { profilePictureUrl: payload.picture } });
+    // Keep uploaded avatars, but refresh a Google-hosted avatar when Google
+    // returns a new URL. This prevents sign-in from replacing a user's upload.
+    const currentPictureIsGoogleHosted = user.profilePictureUrl
+      ? new URL(user.profilePictureUrl, 'https://aptiiq.local').hostname.endsWith('googleusercontent.com')
+      : false;
+    if (payload.picture && (!user.profilePictureUrl || currentPictureIsGoogleHosted) && user.profilePictureUrl !== payload.picture) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { profilePictureUrl: payload.picture },
+        include: { userBadges: { include: { badge: true } } },
+      });
     }
   }
 

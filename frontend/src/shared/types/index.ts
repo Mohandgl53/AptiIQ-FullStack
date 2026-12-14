@@ -15,6 +15,7 @@ export interface Badge {
   name: string;
   icon: string;
   description: string;
+  criteriaType?: string;
   earnedAt: string;
 }
 
@@ -41,12 +42,41 @@ export interface Subject {
   icon: string;
   description?: string | null;
   chaptersCount: number;
+  totalLessons: number;
+  completedLessons: number;
   progress: number;
+}
+
+export type CurriculumTestScope =
+  | { type: 'DOMAIN'; subjectId: string }
+  | { type: 'UNIT'; unitId: string }
+  | { type: 'TOPIC'; topicId: string }
+  | { type: 'TOPICS'; topicIds: string[] }
+  | { type: 'LEGACY_CHAPTER'; chapterId: string; subjectId?: string }
+  | { type: 'ALL' };
+
+export interface CurriculumTopic {
+  id: string; key: string; name: string; description: string | null;
+  priority: 'CORE' | 'NEXT' | 'EXAM_SPECIFIC'; orderIndex: number; isOptional: boolean;
+  aliases: string[]; lessonCount: number; completedLessons: number; progress: number;
+  questionCount: number; links: Array<{ type: string; topicId: string; topicName: string; unitName: string; domainKey: string | null; domainName: string }>;
+}
+export interface CurriculumUnit { id: string; key: string; name: string; description: string | null; orderIndex: number; topics: CurriculumTopic[]; }
+export interface CurriculumDomain {
+  id: string; key: string | null; name: string; subjectName: string; description: string | null; icon: string;
+  orderIndex: number; unclassifiedQuestionCount: number; questionCount: number; units: CurriculumUnit[];
+  topicCount: number; lessonCount: number; completedLessons: number; progress: number;
+  legacyChapters: Array<{ id: string; name: string; description: string | null; orderIndex: number; lessonCount: number; questionCount: number }>;
+}
+export interface CurriculumTopicLessons {
+  topic: { id: string; key: string; name: string; unitId: string; unitName: string; domainId: string; domainKey: string | null; domainName: string };
+  lessons: Lesson[];
 }
 
 export interface Chapter {
   id: string;
   subjectId: string;
+  subject?: { id: string; name: string };
   name: string;
   description?: string | null;
   lessonsCount: number;
@@ -62,13 +92,15 @@ export interface Lesson {
   duration: number;
   completed: boolean;
   order: number;
+  topicId?: string | null;
+  topicOrderIndex?: number | null;
   videoUrl?: string;
   quiz?: Quiz;
   chapter?: {
     name?: string;
     description?: string | null;
     subjectId: string;
-    subject?: { id: string };
+    subject?: { id?: string; name?: string };
   } | null;
 }
 
@@ -211,15 +243,24 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+export interface NotificationPreferences {
+  testActivity: boolean;
+  classUpdates: boolean;
+  achievements: boolean;
+  general: boolean;
+}
+
 export interface Profile {
   id: string;
   email: string;
   name: string;
   role: string;
+  hasPassword: boolean;
   college?: string;
   profilePictureUrl?: string;
   linkedinUrl?: string;
   timezone?: string;
+  notificationPreferences?: NotificationPreferences;
   currentStreak: number;
   longestStreak: number;
   createdAt: string;
@@ -227,15 +268,34 @@ export interface Profile {
   stats: { totalTests: number; completedLessons: number };
 }
 
+export interface ProfileActivityDay {
+  date: string;
+  count: number;
+  tests: number;
+  lessons: number;
+}
+
+export interface ProfileLessonHistoryItem {
+  id: string;
+  name: string;
+  chapter: string;
+  subject: string;
+  completedAt: string;
+}
+
 export interface TestHistoryItem {
   id: string;
   testType: string;
+  isClassTest?: boolean;
   subject: string | null;
   chapter: string | null;
   score: number;
   totalQuestions: number;
   correctAnswers: number;
   completedAt: string | null;
+  scopeType?: string | null;
+  scopeName?: string | null;
+  topicNames?: string[];
 }
 
 export interface TeacherAnalytics {

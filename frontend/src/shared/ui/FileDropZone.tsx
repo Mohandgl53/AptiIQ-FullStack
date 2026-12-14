@@ -1,6 +1,7 @@
 import { AppIcon } from './AppIcon';
 import { useState, useRef, useCallback } from 'react';
 import { api } from '../../services/api';
+import { API_BASE_URL } from '../constants';
 import { getErrorMessage } from '../utils/errors';
 
 interface UploadedFile {
@@ -105,6 +106,7 @@ export const FileDropZone = ({
 
   if (displayFile) {
     const icon = ICON_MAP[displayFile.mimeType] || '📎';
+    const previewUrl = new URL(displayFile.fileUrl, API_BASE_URL).toString();
     return (
       <div className="flex items-center gap-3 p-3 bg-green-50 border-2 border-green-300 rounded-xl">
         <span className="text-2xl"><AppIcon glyph={icon} /></span>
@@ -115,7 +117,7 @@ export const FileDropZone = ({
           )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <a href={`http://localhost:3000${displayFile.fileUrl}`} target="_blank" rel="noopener noreferrer"
+          <a href={previewUrl} target="_blank" rel="noopener noreferrer"
             className="text-xs text-secondary hover:underline">Preview</a>
           <button onClick={clear}
             className="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 transition-colors">

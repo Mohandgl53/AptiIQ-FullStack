@@ -20,6 +20,8 @@ router.get('/questions', adminController.getQuestions.bind(adminController));
 router.post('/questions', adminController.createQuestion.bind(adminController));
 router.put('/questions/:questionId', adminController.updateQuestion.bind(adminController));
 router.delete('/questions/:questionId', adminController.deleteQuestion.bind(adminController));
+router.get('/lessons/classification', adminController.getLessonsForClassification.bind(adminController));
+router.put('/lessons/:lessonId/topic', adminController.setLessonTopic.bind(adminController));
 
 // Subjects & chapters (read-only for now)
 router.get('/subjects', adminController.getSubjectsWithStats.bind(adminController));

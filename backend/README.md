@@ -55,6 +55,7 @@ Copy `.env.example` and fill in the values. Production startup validates the cri
 | `FRONTEND_URL` | `http://localhost:5173` | Origin used to build password-reset links. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | - | Required in production to deliver password-reset emails. Port defaults to `587`. |
 | `UPLOADS_DIR` | `./uploads` | Must be an absolute path to persistent storage in production. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | - | Cloudinary credentials required for profile photo uploads. Keep them only in the backend environment. |
 | `TRUST_PROXY_HOPS` | `0` | Set to the number of reverse proxies in front of the API. |
 | `PORT` | `3000` | HTTP port. |
 | `NODE_ENV` | `development` | Set to `production` on deployed environments. |
@@ -143,7 +144,7 @@ Do not use `prisma migrate reset` against a shared or production database.
 
 ## Uploads
 
-Files are validated by MIME type, extension, and file signature before being accepted. Store them on a persistent volume in production; hosted platforms with ephemeral disks lose uploads on restart.
+Files are validated by MIME type, extension, and file signature before being accepted. Profile photos are stored in Cloudinary and their secure URL/public ID are saved in PostgreSQL; configure the `CLOUDINARY_*` variables in the backend environment. Other uploaded files use `UPLOADS_DIR`, which must be persistent in production.
 
 ## Docker
 

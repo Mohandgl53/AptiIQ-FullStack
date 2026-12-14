@@ -7,6 +7,7 @@ import { Button } from '../../../shared/ui/Button';
 import { Badge } from '../../../shared/ui/Badge';
 import { useToast } from '../../../shared/hooks/useToast';
 import { api } from '../../../services/api';
+import type { CurriculumTestScope } from '../../../shared/types';
 import { getErrorMessage } from '../../../shared/utils/errors';
 import { MAX_VIOLATIONS } from '../../../shared/constants';
 
@@ -28,6 +29,7 @@ const TestInstructionsPage = () => {
   const testType = sessionStorage.getItem('testType') || 'practice';
   const testSubject = sessionStorage.getItem('testSubject');
   const testChapters = sessionStorage.getItem('testChapters');
+  const testScopeRaw = sessionStorage.getItem('testScope');
   const teacherTestId = sessionStorage.getItem('teacherTestId');
 
   const getTestTitle = () => {
@@ -84,13 +86,16 @@ const TestInstructionsPage = () => {
         };
         const backendType = typeMap[testType] || 'PRACTICE';
         const chapters = testChapters ? JSON.parse(testChapters) as string[] : [];
+        if (!testScopeRaw && chapters.length > 1) throw new Error('Choose a single chapter or select a curriculum scope before starting.');
+        const scope = testScopeRaw ? JSON.parse(testScopeRaw) as CurriculumTestScope : undefined;
         const chapterId = chapters.length === 1 ? chapters[0] : undefined;
 
         const test = await api.tests.start(
           backendType,
           testSubject || undefined,
           chapterId,
-          15
+          15,
+          scope
         ) as { id: string };
 
         testId = test.id;
@@ -113,8 +118,11 @@ const TestInstructionsPage = () => {
     <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 px-3 sm:px-4 lg:px-0">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-          <div>
+        <div className="flex items-start gap-3 mb-2">
+          <Button variant="outline" size="sm" onClick={() => navigate('/test')} className="shrink-0">
+            ← <span className="hidden sm:inline">Tests</span>
+          </Button>
+          <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-1">{getTestTitle()}</h1>
             <p className="text-sm text-gray-600">Please read all instructions carefully before starting</p>
             {testChapters && JSON.parse(testChapters).length > 0 && (
@@ -123,7 +131,6 @@ const TestInstructionsPage = () => {
               </p>
             )}
           </div>
-          <Button variant="outline" size="sm" onClick={() => navigate('/test')}>← Back</Button>
         </div>
       </motion.div>
 

@@ -1,0 +1,377 @@
+@font-face {
+  font-display: swap;
+  font-family: 'Mori';
+  font-weight: 400;
+  src: url('https://assets.codepen.io/16327/PPMori-Regular.woff') format('woff');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Mori';
+  font-weight: 600;
+  src: url('https://assets.codepen.io/16327/PPMori-SemiBold.woff') format('woff');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Fraktion Mono';
+  font-weight: 400;
+  src: url('https://assets.codepen.io/16327/PPFraktionMono-Bold.woff') format('woff');
+}
+
+.anav-root {
+  --anav-green: #0ae448;
+  --anav-lt: #abff84;
+  --anav-black: #0e100f;
+  --anav-white: #fffce1;
+  --anav-s75: #bbbaa6;
+  --anav-s50: #7c7c6f;
+  --anav-s25: #42433d;
+  font-family: 'Mori', system-ui, sans-serif;
+}
+
+.anav-root.anav-demo-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--anav-black);
+  color: var(--anav-white);
+}
+
+.anav-root .anav-panel,
+.anav-root .anav-item,
+.anav-root .anav-bg,
+.anav-root .anav-login,
+.anav-root .anav-bar {
+  transition: none !important;
+  animation: none !important;
+}
+
+.anav-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  pointer-events: none;
+}
+
+.anav-logo,
+.anav-toggle {
+  pointer-events: auto;
+}
+
+.anav-logo {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--anav-white);
+  z-index: 310;
+}
+
+.anav-logo img {
+  width: 60px;
+  height: auto;
+}
+
+.anav-toggle {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 310;
+  position: relative;
+  padding: 0;
+}
+
+/* ─── Demo Header ─── */
+.anav-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  gap: 16px;
+  padding: 80px 24px 24px;
+  text-align: center;
+}
+
+.anav-header h1 {
+  color: var(--anav-white);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.anav-header p {
+  color: var(--anav-s50);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-top: 8px;
+  max-width: 70ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.anav-root code {
+  font-family: 'Fraktion Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  background: rgba(10, 228, 72, 0.08);
+  color: var(--anav-green);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.anav-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: var(--anav-s50);
+}
+
+.anav-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.anav-controls input[type='checkbox'],
+.anav-controls input[type='range'] {
+  accent-color: var(--anav-green);
+}
+
+.anav-controls input[type='range'] {
+  width: 72px;
+}
+
+.anav-speed-val {
+  font-family: 'Fraktion Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  min-width: 2.2em;
+  color: var(--anav-white);
+}
+
+/* ─── Nav Overlay ─── */
+.anav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  padding: 1rem;
+  pointer-events: none;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.anav-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+}
+
+.anav-border {
+  border: 2px solid;
+  border-radius: 10px;
+}
+
+.anav-panel {
+  max-width: 700px;
+  width: 100%;
+}
+
+.anav-top {
+  flex: 1;
+  background: var(--anav-white);
+  color: var(--anav-black);
+  display: flex;
+  flex-direction: column;
+  padding: 50px 28px 28px;
+  overflow-y: auto;
+  position: relative;
+  z-index: 3;
+  border-color: var(--anav-black);
+}
+
+.anav-middle {
+  position: relative;
+  background: linear-gradient(135deg, #0ae448 0%, #abff84 40%, #6fdd8b 70%, #0ae448 100%);
+  color: var(--anav-black);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 28px;
+  z-index: 2;
+  border-color: #065a1e;
+  min-height: 170px;
+}
+
+.anav-middle-header {
+  font-family: 'Fraktion Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+  margin-bottom: 12px;
+}
+
+.anav-middle-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.anav-middle-badge {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.anav-middle-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.anav-middle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.anav-middle-title {
+  font-weight: 600;
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.anav-middle-desc {
+  font-size: 0.78rem;
+  opacity: 0.75;
+  line-height: 1.4;
+}
+
+.anav-middle-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.anav-middle-actions a {
+  font-family: 'Fraktion Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  text-decoration: none;
+  color: var(--anav-lt);
+  padding: 6px 14px;
+  border-radius: 100px;
+  background: var(--anav-black);
+  border: 1px solid var(--anav-black);
+}
+
+.anav-bottom {
+  position: relative;
+  height: 112px;
+  background: var(--anav-black);
+  color: var(--anav-s50);
+  display: flex;
+  align-items: center;
+  padding: 24px 28px;
+  z-index: 1;
+  border-color: var(--anav-s25);
+}
+
+.anav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.anav-item {
+  overflow: hidden;
+}
+
+.anav-link {
+  display: block;
+  text-decoration: none;
+  color: var(--anav-black);
+  padding: 8px 0;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.anav-login {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 0.82rem;
+  color: var(--anav-s50);
+  font-family: 'Fraktion Mono', ui-monospace, monospace;
+}
+
+.anav-socials {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.anav-socials a {
+  font-family: 'Fraktion Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--anav-s50);
+  text-decoration: none;
+}
+
+.anav-asset {
+  margin-left: auto;
+}
+
+.anav-asset img {
+  position: absolute;
+  bottom: 0;
+  right: 2rem;
+  width: 96px;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .anav-top {
+    padding: 44px 20px 20px;
+  }
+  .anav-middle {
+    padding: 18px 20px;
+    min-height: 140px;
+  }
+  .anav-bottom {
+    height: 96px;
+    padding: 16px 20px;
+  }
+  .anav-asset img {
+    width: 72px;
+    right: 1rem;
+  }
+}

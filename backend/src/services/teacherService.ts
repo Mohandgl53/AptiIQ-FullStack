@@ -202,6 +202,16 @@ export class TeacherService {
     });
 
     logger.info('Test created', { testId: test.id, teacherId });
+    if (classId && test.class) {
+      const classStudents = await prisma.classStudent.findMany({ where: { classId }, select: { studentId: true } });
+      await Promise.all(classStudents.map(({ studentId }) => notificationService.push(studentId, {
+        category: 'classUpdates',
+        title: 'New class test available',
+        message: `“${test.title}” is now available in ${test.class!.name}.`,
+        type: 'INFO',
+        icon: '📝',
+      })));
+    }
     return test;
   }
 
@@ -363,6 +373,7 @@ export class TeacherService {
 
     // Push notification to student
     await notificationService.push(submission.studentId, {
+      category: 'testActivity',
       title: 'Test Graded',
       message: `Your test "${submission.test.title}" has been graded. Score: ${score}/${updated.totalMarks}`,
       type: 'SUCCESS',
@@ -429,7 +440,7 @@ export class TeacherService {
   async createMaterial(teacherId: string, materialData: any) {
     const { title, description, content, fileUrl, fileName, type, classId, category } = materialData;
 
-    return prisma.material.create({
+    const material = await prisma.material.create({
       data: {
         teacherId,
         classId,
@@ -441,7 +452,30 @@ export class TeacherService {
         type,
         category: category || 'NOTE',
       },
+      include: {
+        class: { select: { name: true } },
+      },
     });
+
+    if (classId && material.class) {
+      const classStudents = await prisma.classStudent.findMany({
+        where: { classId },
+        select: { studentId: true },
+      });
+      await Promise.all(
+        classStudents.map(({ studentId }) =>
+          notificationService.push(studentId, {
+            category: 'classUpdates',
+            title: 'New Study Material',
+            message: `"${material.title}" was shared in ${material.class!.name}.`,
+            type: 'INFO',
+            icon: '📚',
+          }),
+        ),
+      ).catch((err) => logger.error('Failed to send material notifications', { err }));
+    }
+
+    return material;
   }
 
   async getMaterials(teacherId: string, classId?: string, category?: string) {

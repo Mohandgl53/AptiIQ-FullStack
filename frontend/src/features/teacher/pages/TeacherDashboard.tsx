@@ -123,14 +123,17 @@ export const TeacherDashboard = () => {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
       <TeacherNav />
-      <div className="flex-1 space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+      <div className="flex-1 min-w-0 space-y-5 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
             <div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="👨‍🏫" />} Teacher Dashboard</h1>
-              <p className="text-sm sm:text-base text-gray-600">Welcome back, {user?.name}!</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Teacher Workspace</p>
+              <h1 className="mt-0.5 text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2">
+                <AppIcon glyph="👨‍🏫" /> Teacher Dashboard
+              </h1>
+              <p className="text-sm text-slate-600 mt-0.5">Welcome back, {user?.name}!</p>
             </div>
             <div className="flex gap-2 sm:gap-3">
               <Button variant="outline" size="sm" onClick={() => navigate('/teacher/test-results')}>Test Results</Button>
@@ -154,42 +157,42 @@ export const TeacherDashboard = () => {
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {recentTests.length > 0 && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-              <Card className="bg-gradient-to-r from-green-50 to-teal-50 border-2 border-green-200">
-                <div className="flex items-center justify-between mb-4 sm:mb-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+              <Card className="border border-[#E5DDD0] bg-[#FFFDF9]">
+                <div className="flex items-center justify-between mb-4 border-b border-[#EFE7DA] pb-3">
                   <div>
-                    <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">{<AppIcon glyph="🧪" />} Your Created Tests</h2>
-                    <p className="text-xs sm:text-sm text-gray-600 mt-1">Share these codes with your students</p>
+                    <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><AppIcon glyph="🧪" /> Your Created Tests</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">Share these codes with your students</p>
                   </div>
                   <Badge variant="success">{recentTests.length} Recent</Badge>
                 </div>
                 <div className="space-y-3">
                   {recentTests.map((test) => (
-                    <div key={test.id} className="p-4 bg-white rounded-lg border border-green-200 hover:shadow-md transition-smooth">
+                    <div key={test.id} className="p-3.5 bg-white rounded-xl border border-[#E5DDD0] hover:border-amber-300 hover:shadow-xs transition-all">
                       <div className="flex items-start justify-between mb-2">
-                        <div className="flex-1">
-                          <p className="font-bold text-primary">{test.title}</p>
-                          <p className="text-sm text-gray-600">{test.subject}</p>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-slate-900 truncate">{test.title}</p>
+                          <p className="text-xs text-slate-500">{test.subject || 'General'}</p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-1.5 shrink-0">
                           <Badge variant="primary">{test._count?.questions || 0} Qs</Badge>
                           {test.status === 'ACTIVE' && <Badge variant="success">Active</Badge>}
                           {test.isScheduled && test.status !== 'ACTIVE' && <Badge variant="warning">Scheduled</Badge>}
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-gray-600 mt-3">
-                        <span>{<AppIcon glyph="⏱️" />} {test.duration} min</span>
-                        <span>{<AppIcon glyph="📊" />} {test.totalMarks} marks</span>
-                        <span>{<AppIcon glyph="👥" />} {test._count?.submissions || 0} submissions</span>
+                      <div className="flex items-center gap-4 text-xs text-slate-600 mt-2">
+                        <span className="inline-flex items-center gap-1"><AppIcon glyph="⏱️" /> {test.duration} min</span>
+                        <span className="inline-flex items-center gap-1"><AppIcon glyph="📊" /> {test.totalMarks} marks</span>
+                        <span className="inline-flex items-center gap-1"><AppIcon glyph="👥" /> {test._count?.submissions || 0} submissions</span>
                       </div>
-                      <div className="mt-3 p-2 bg-gray-50 rounded border border-dashed border-gray-300 flex items-center justify-between">
+                      <div className="mt-3 px-3 py-2 bg-amber-50/50 rounded-lg border border-dashed border-[#D8CEBE] flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-gray-500 mb-1">Test Code:</p>
-                          <p className="font-mono font-bold text-primary">{test.code}</p>
+                          <p className="text-[11px] text-slate-500">Test Code</p>
+                          <p className="font-mono text-sm font-bold text-slate-900">{test.code}</p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => copyTestCode(test.code)}>{<AppIcon glyph="📋" />} Copy</Button>
+                        <Button variant="outline" size="sm" onClick={() => copyTestCode(test.code)}><AppIcon glyph="📋" /> Copy</Button>
                       </div>
                     </div>
                   ))}
@@ -199,10 +202,10 @@ export const TeacherDashboard = () => {
             </motion.div>
           )}
 
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: recentTests.length > 0 ? 0.7 : 0.6 }}>
-            <Card>
-              <div className="flex items-center justify-between mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary">{<AppIcon glyph="📋" />} My Recent Activity</h2>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+            <Card className="border border-[#E5DDD0] bg-[#FFFDF9]">
+              <div className="flex items-center justify-between mb-4 border-b border-[#EFE7DA] pb-3">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><AppIcon glyph="📋" /> Recent Activity</h2>
               </div>
               <div className="space-y-3">
                 {recentActivity.length > 0 ? recentActivity.map((activity) => (

@@ -61,10 +61,26 @@ export class StudentController {
   async submitTeacherTest(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { testId } = req.params;
-      const { answers } = req.body;
+      const { answers, violationCount, autoSubmitted, violations } = req.body;
       const studentId = req.user!.userId;
-      const result = await studentService.submitTeacherTest(String(testId), studentId, answers);
+      const result = await studentService.submitTeacherTest(String(testId), studentId, answers, {
+        violationCount,
+        autoSubmitted,
+        violations,
+      });
       res.json(successResponse(result, 'Test submitted successfully'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async recordTeacherTestViolation(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { testId } = req.params;
+      const { violationType } = req.body;
+      const studentId = req.user!.userId;
+      const result = await studentService.recordTeacherTestViolation(String(testId), studentId, violationType);
+      res.json(successResponse(result));
     } catch (error) {
       next(error);
     }

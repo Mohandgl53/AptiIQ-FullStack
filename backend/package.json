@@ -16,7 +16,9 @@
     "prisma:studio": "prisma studio",
     "prisma:seed": "tsx prisma/seed.ts",
     "prisma:seed-lessons": "tsx prisma/seedLessons.ts",
-    "prisma:seed-content": "tsx prisma/seedContent.ts"
+    "prisma:seed-content": "tsx prisma/seedContent.ts",
+    "prisma:seed-curriculum": "tsx prisma/seedCurriculum.ts",
+    "test:curriculum": "npm run build && node scripts/run-curriculum-tests.mjs"
   },
   "keywords": [
     "aptitude",
@@ -28,6 +30,7 @@
   "dependencies": {
     "@prisma/client": "^6.2.0",
     "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
     "cors": "^2.8.5",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",

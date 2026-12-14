@@ -22,7 +22,7 @@ export const Badge = ({ children, variant = 'primary', size = 'md', className = 
   };
 
   return (
-    <span className={`inline-block rounded-full font-medium ${variants[variant]} ${sizes[size]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap ${variants[variant]} ${sizes[size]} ${className}`}>
       {children}
     </span>
   );

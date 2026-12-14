@@ -43,6 +43,11 @@ export const ViolationModal = ({
       description: 'Right-click is disabled during the test',
       icon: '🖱️',
     },
+    'copy-paste': {
+      title: 'Copy / Paste Blocked',
+      description: 'Copying, cutting, or pasting is not allowed during the test',
+      icon: '📋',
+    },
     'fullscreen-exit': {
       title: 'Fullscreen Exit Detected',
       description: 'You must remain in fullscreen mode',
@@ -56,8 +61,9 @@ export const ViolationModal = ({
     icon: '⚠️',
   };
 
-  const remainingViolations = MAX_VIOLATIONS - currentViolations;
-  const isLastViolation = remainingViolations === 0;
+  const remainingWarnings = Math.max(0, MAX_VIOLATIONS - currentViolations);
+  const hasExceeded = currentViolations > MAX_VIOLATIONS;
+  const isFinalWarning = currentViolations === MAX_VIOLATIONS;
 
   return (
     <AnimatePresence>
@@ -117,25 +123,25 @@ export const ViolationModal = ({
                   <div className="bg-orange-50 border-2 border-orange-200 rounded-lg p-4 mb-6">
                     <div className="flex items-center justify-center gap-3 mb-2">
                       <Badge variant="warning" className="text-lg px-4 py-2">
-                        Violation {currentViolations}/{MAX_VIOLATIONS}
+                        Warning {Math.min(currentViolations, MAX_VIOLATIONS)}/{MAX_VIOLATIONS}
                       </Badge>
                     </div>
-                    {!isLastViolation ? (
+                    {!hasExceeded ? (
                       <p className="text-sm text-gray-700">
                         <span className="font-bold text-orange-600">
-                          {remainingViolations} {remainingViolations === 1 ? 'violation' : 'violations'}
+                          {remainingWarnings} {remainingWarnings === 1 ? 'warning' : 'warnings'}
                         </span>{' '}
                         remaining before auto-submit
                       </p>
                     ) : (
                       <p className="text-sm font-bold text-red-600">
-                        {<AppIcon glyph="⚠️" />} This was your final violation. Test will be submitted.
+                        {<AppIcon glyph="⚠️" />} Maximum warnings exceeded. Test will be submitted.
                       </p>
                     )}
                   </div>
 
                   {/* Warning Message */}
-                  {!isLastViolation && remainingViolations <= 1 && (
+                  {isFinalWarning && (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -143,13 +149,13 @@ export const ViolationModal = ({
                       className="bg-red-50 border-2 border-red-200 rounded-lg p-3 mb-6"
                     >
                       <p className="text-sm font-bold text-red-600">
-                        {<AppIcon glyph="⚠️" />} Final Warning: One more violation will auto-submit your test!
+                        {<AppIcon glyph="⚠️" />} Final Warning: Exceeding {MAX_VIOLATIONS} warnings will auto-submit your test!
                       </p>
                     </motion.div>
                   )}
 
                   {/* Continue Button */}
-                  {!isLastViolation && (
+                  {!hasExceeded && (
                     <Button
                       variant="primary"
                       size="lg"

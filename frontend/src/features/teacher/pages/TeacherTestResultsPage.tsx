@@ -100,20 +100,23 @@ export const TeacherTestResultsPage = () => {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
       <TeacherNav />
-      <div className="flex-1 space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="📋" />} Test Results</h1>
-          <p className="text-xs sm:text-sm text-gray-600">View and analyze test results from all your classes</p>
+      <div className="flex-1 min-w-0 space-y-5 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Teaching Tools</p>
+            <h1 className="mt-0.5 text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2"><AppIcon glyph="📋" /> Test Results</h1>
+            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">View submissions and export reports across your classes</p>
+          </div>
         </motion.div>
 
-        <Card>
+        <Card className="border border-[#E5DDD0] bg-[#FFFDF9]">
           <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
             <div className="flex-1">
               <Input placeholder="Search by test name or class..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
             </div>
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0">
               {(['all', 'active', 'completed', 'scheduled'] as const).map((s) => (
                 <Button key={s} variant={filterStatus === s ? 'primary' : 'outline'} size="sm" onClick={() => setFilterStatus(s)}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -125,31 +128,31 @@ export const TeacherTestResultsPage = () => {
 
         <div className="space-y-3 sm:space-y-4">
           {filteredResults.map((result, index) => (
-            <motion.div key={result.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
-              <Card hover className="cursor-pointer">
+            <motion.div key={result.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
+              <Card hover className="border border-[#E5DDD0] bg-[#FFFDF9]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-primary">{result.testName}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600">{result.className}</p>
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900">{result.testName}</h3>
+                    <p className="text-xs sm:text-sm text-slate-500">{result.className}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {getStatusBadge(result.status)}
-                    <span className="text-xs sm:text-sm text-gray-600">{result.date}</span>
+                    <span className="text-xs text-slate-500">{result.date}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
-                  <div className="text-center p-2 sm:p-3 bg-gray-50 rounded-lg">
-                    <p className="text-lg sm:text-xl font-bold text-primary">{result.completed}</p>
-                    <p className="text-xs text-gray-600">Submissions</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                  <div className="text-center p-2.5 bg-white border border-[#E5DDD0] rounded-xl">
+                    <p className="text-lg sm:text-xl font-bold text-slate-900">{result.completed}</p>
+                    <p className="text-xs text-slate-500">Submissions</p>
                   </div>
-                  <div className="text-center p-2 sm:p-3 bg-blue-50 rounded-lg">
-                    <p className="text-lg sm:text-xl font-bold text-blue-600">{result.status}</p>
-                    <p className="text-xs text-gray-600">Status</p>
+                  <div className="text-center p-2.5 bg-indigo-50/60 border border-indigo-100 rounded-xl">
+                    <p className="text-lg sm:text-xl font-bold text-indigo-700 capitalize">{result.status}</p>
+                    <p className="text-xs text-slate-500">Status</p>
                   </div>
-                  <div className="text-center p-2 sm:p-3 bg-purple-50 rounded-lg">
-                    <p className="text-lg sm:text-xl font-bold text-purple-600">{result.date}</p>
-                    <p className="text-xs text-gray-600">Created</p>
+                  <div className="text-center p-2.5 bg-amber-50/60 border border-amber-100 rounded-xl">
+                    <p className="text-lg sm:text-xl font-bold text-amber-800">{result.date}</p>
+                    <p className="text-xs text-slate-500">Created</p>
                   </div>
                 </div>
 

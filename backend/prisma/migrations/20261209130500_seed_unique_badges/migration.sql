@@ -1,0 +1,25 @@
+INSERT INTO "badges" ("id", "name", "description", "icon", "criteria_type") VALUES
+  ('badge-first-test', 'First Attempt', 'Complete your first test', 'target', 'FIRST_TEST'),
+  ('badge-perfect', 'Flawless Run', 'Score 100% on any test', 'sparkles', 'PERFECT_SCORE'),
+  ('badge-streak-7', 'Weekly Rhythm', 'Study on seven consecutive days', 'calendar', 'STREAK_7'),
+  ('badge-streak-30', 'Month of Momentum', 'Study on thirty consecutive days', 'rocket', 'STREAK_30'),
+  ('badge-tests-10', 'Practice Builder', 'Complete ten practice or class tests', 'chart-bars', 'TESTS_10'),
+  ('badge-tests-50', 'Test Marathon', 'Complete fifty practice or class tests', 'trophy', 'TESTS_50'),
+  ('badge-high-scorer', '90% Club', 'Score 90% or above on any test', 'gauge', 'HIGH_SCORER'),
+  ('badge-subject-mastery', 'Subject Finisher', 'Complete all lessons in a subject', 'graduation', 'SUBJECT_MASTERY'),
+  ('badge-fast-learner', '10-Lesson Run', 'Complete ten learning lessons', 'book-check', 'FAST_LEARNER'),
+  ('badge-first-lesson', 'First Page', 'Complete your first learning lesson', 'book', 'FIRST_LESSON'),
+  ('badge-lessons-25', 'Learning Cartographer', 'Complete twenty-five learning lessons', 'map', 'LESSONS_25'),
+  ('badge-domain-explorer', 'Three-Domain Explorer', 'Complete lessons in quantitative, reasoning, and verbal learning', 'brain-circuit', 'DOMAIN_EXPLORER'),
+  ('badge-streak-3', 'Three-Day Rhythm', 'Study on three consecutive days', 'clock', 'STREAK_3'),
+  ('badge-streak-14', 'Fortnight Focus', 'Study on fourteen consecutive days', 'flame', 'STREAK_14'),
+  ('badge-streak-100', 'Century of Study', 'Study on one hundred consecutive days', 'crown', 'STREAK_100'),
+  ('badge-tests-5', 'Five-Test Foundation', 'Complete five practice or class tests', 'clipboard', 'TESTS_5'),
+  ('badge-tests-25', 'Test Strategist', 'Complete twenty-five practice or class tests', 'chart-combined', 'TESTS_25'),
+  ('badge-difficulty-climber', 'Hard-Question Climber', 'Answer twenty hard questions correctly', 'chart-down', 'DIFFICULTY_CLIMBER'),
+  ('badge-improvement-20', 'Personal Best Lift', 'Improve your test score by twenty percentage points', 'trending-up', 'IMPROVEMENT_20')
+ON CONFLICT ("id") DO UPDATE SET
+  "name" = EXCLUDED."name",
+  "description" = EXCLUDED."description",
+  "icon" = EXCLUDED."icon",
+  "criteria_type" = EXCLUDED."criteria_type";

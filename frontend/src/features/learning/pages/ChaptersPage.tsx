@@ -9,6 +9,7 @@ import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { LearningNav } from '../components/LearningNav';
+import { getLearningDomainName } from '../data/aptitudeSyllabus';
 
 const ChaptersPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -57,7 +58,7 @@ const ChaptersPage = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-3xl lg:text-4xl font-bold text-primary mb-2">
-              {currentSubject?.name || 'Chapters'}
+              {currentSubject ? getLearningDomainName(currentSubject.name) : 'Chapters'}
             </h1>
             <p className="text-sm lg:text-base text-gray-600">{currentSubject?.description}</p>
           </div>
@@ -97,7 +98,9 @@ const ChaptersPage = () => {
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs lg:text-sm font-medium text-gray-500">Chapter {chapter.order}</span>
+                        <span className="text-xs lg:text-sm font-medium text-gray-500">
+                          {chapter.subject?.name ? getLearningDomainName(chapter.subject.name) : getLearningDomainName(currentSubject?.name || 'Aptitude')} · Unit {chapter.order}
+                        </span>
                         {getStatusBadge(chapter.progress)}
                       </div>
                       <h2 className="text-xl lg:text-2xl font-bold text-primary">{chapter.name}</h2>

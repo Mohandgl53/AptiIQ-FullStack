@@ -9,6 +9,7 @@ import { Button } from '../../../shared/ui/Button';
 import { Badge } from '../../../shared/ui/Badge';
 import { SkeletonCard } from '../../../shared/ui/Skeleton';
 import { LearningNav } from '../components/LearningNav';
+import { getLearningDomainName } from '../data/aptitudeSyllabus';
 
 const LessonsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +26,7 @@ const LessonsPage = () => {
   const subjectId = firstLesson?.chapter?.subjectId || firstLesson?.chapterId;
   const currentChapterName = firstLesson?.chapter?.name || 'Lessons';
   const currentChapterDesc = firstLesson?.chapter?.description || '';
+  const currentDomainName = firstLesson?.chapter?.subject?.name ? getLearningDomainName(firstLesson.chapter.subject.name) : '';
 
   const completedLessons = lessons?.filter(l => l.completed).length || 0;
   const totalLessons = lessons?.length || 0;
@@ -55,6 +57,7 @@ const LessonsPage = () => {
             <h1 className="text-3xl lg:text-4xl font-bold text-primary mb-2">
               {currentChapterName}
             </h1>
+            {currentDomainName && <p className="mb-1 text-sm font-semibold text-indigo-700">{currentDomainName}</p>}
             <p className="text-sm lg:text-base text-gray-600">{currentChapterDesc}</p>
           </div>
           <Button variant="outline" onClick={() => window.history.back()} className="w-full sm:w-auto">

@@ -29,6 +29,28 @@ export class StudentService {
 
     logger.info('Student joined class', { studentId, classId: classData.id });
 
+    const student = await prisma.user.findUnique({
+      where: { id: studentId },
+      select: { name: true },
+    });
+
+    await Promise.all([
+      notificationService.push(classData.teacher.id, {
+        category: 'classUpdates',
+        title: 'New Student Joined',
+        message: `${student?.name || 'A student'} joined "${classData.name}" (${classData.subject}).`,
+        type: 'INFO',
+        icon: '👋',
+      }),
+      notificationService.push(studentId, {
+        category: 'classUpdates',
+        title: 'Class Joined',
+        message: `You are now enrolled in "${classData.name}" by ${classData.teacher.name}.`,
+        type: 'SUCCESS',
+        icon: '🏫',
+      }),
+    ]).catch((err) => logger.error('Failed to send class join notifications', { err }));
+
     return {
       id: classData.id,
       name: classData.name,
@@ -189,7 +211,12 @@ export class StudentService {
     }));
   }
 
-  async submitTeacherTest(testId: string, studentId: string, answers: Record<string, string>) {
+  async submitTeacherTest(
+    testId: string,
+    studentId: string,
+    answers: Record<string, string>,
+    violationMeta?: { violationCount?: number; autoSubmitted?: boolean; violations?: Array<{ type: string; timestamp?: string }> }
+  ) {
     const test = await prisma.teacherTest.findUnique({
       where: { id: testId },
       include: {
@@ -250,6 +277,9 @@ export class StudentService {
         totalMarks: test.totalMarks,
         answers: answerMap,
         isGraded: true, // Auto-graded for MCQ
+        violationCount: violationMeta?.violationCount ?? 0,
+        autoSubmitted: violationMeta?.autoSubmitted ?? false,
+        ...(violationMeta?.violations ? { violations: violationMeta.violations } : {}),
       },
     });
 
@@ -272,6 +302,7 @@ export class StudentService {
       select: { name: true },
     });
     await notificationService.push(test.teacherId, {
+      category: 'testActivity',
       title: 'New Test Submission',
       message: `${student?.name || 'A student'} submitted "${test.title}". Score: ${Math.round((correctCount / totalQuestions) * 100)}%`,
       type: 'INFO',
@@ -280,9 +311,11 @@ export class StudentService {
 
     // Award badges and update streak
     const scorePct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
-    badgeService.onActivity(studentId, { score: scorePct }).catch(err =>
-      logger.error('Badge/streak update failed after teacher test submit', { err })
-    );
+    badgeService.onActivity(studentId, { score: scorePct })
+      .then(({ newBadges }) => Promise.all(newBadges.map((name) => notificationService.push(studentId, {
+        title: 'Badge earned', message: `You earned the "${name}" badge.`, type: 'ACHIEVEMENT', category: 'achievements', icon: '🏅',
+      }))))
+      .catch(err => logger.error('Badge/streak update failed after teacher test submit', { err }));
 
     return {
       id: submission.id,
@@ -294,6 +327,23 @@ export class StudentService {
       answers: answerMap,
       submittedAt: submission.submittedAt.toISOString(),
     };
+  }
+
+  async recordTeacherTestViolation(testId: string, studentId: string, violationType: string) {
+    const test = await prisma.teacherTest.findUnique({
+      where: { id: testId },
+      select: {
+        id: true,
+        classId: true,
+        class: { select: { students: { where: { studentId }, select: { id: true } } } },
+      },
+    });
+    if (!test) throw new NotFoundError('Test');
+    if (test.classId && test.class && test.class.students.length === 0) {
+      throw new AuthorizationError('You are not enrolled in this class');
+    }
+    logger.warn('Teacher test violation recorded', { testId, studentId, violationType });
+    return { recorded: true, violationType };
   }
 
   async getTestResult(testId: string, studentId: string) {
@@ -404,7 +454,18 @@ export class StudentService {
         where: { userId: studentId, status: 'COMPLETED' },
         orderBy: { completedAt: 'desc' },
         take: 10,
-        include: { subject: { select: { name: true } } },
+        // The shared local database may still be on the pre-curriculum schema.
+        // Explicitly selecting the legacy fields avoids Prisma's default
+        // "all scalar fields" selection requesting tests.scope_type early.
+        select: {
+          id: true,
+          testType: true,
+          score: true,
+          startedAt: true,
+          completedAt: true,
+          subjectId: true,
+          subject: { select: { name: true } },
+        },
       }),
       prisma.testSubmission.findMany({
         where: { studentId },

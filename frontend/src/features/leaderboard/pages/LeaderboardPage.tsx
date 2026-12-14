@@ -39,18 +39,13 @@ const LeaderboardPage = () => {
     (e.college || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const getMedalIcon = (rank: number) => {
-    if (rank === 1) return '🥇';
-    if (rank === 2) return '🥈';
-    if (rank === 3) return '🥉';
-    return null;
-  };
-
   const getRankBadgeColor = (rank: number) => {
-    if (rank <= 3) return 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white';
-    if (rank <= 10) return 'bg-gradient-to-r from-purple-400 to-purple-600 text-white';
-    if (rank <= 50) return 'bg-gradient-to-r from-blue-400 to-blue-600 text-white';
-    return 'bg-gray-200 text-gray-700';
+    if (rank === 1) return 'bg-amber-100 text-amber-950 ring-amber-300';
+    if (rank === 2) return 'bg-slate-100 text-slate-800 ring-slate-300';
+    if (rank === 3) return 'bg-orange-100 text-orange-950 ring-orange-300';
+    if (rank <= 10) return 'bg-violet-50 text-violet-800 ring-violet-200';
+    if (rank <= 50) return 'bg-sky-50 text-sky-800 ring-sky-200';
+    return 'bg-gray-100 text-gray-700 ring-gray-200';
   };
 
   const getAccuracyColor = (accuracy: number) => {
@@ -76,7 +71,7 @@ const LeaderboardPage = () => {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold text-primary mb-2">{<AppIcon glyph="🏆" />} Leaderboard</h1>
+            <h1 className="flex items-center gap-2 text-4xl font-bold text-primary mb-2"><AppIcon glyph="leaderboard" /> Leaderboard</h1>
             <p className="text-gray-600">Compete with the best minds across the nation</p>
           </div>
           <div className="flex gap-3">
@@ -95,6 +90,11 @@ const LeaderboardPage = () => {
           </div>
         </div>
       </motion.div>
+
+      <div role="status" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <AppIcon glyph="help" size={18} />
+        <p><span className="font-semibold">In development.</span> Leaderboard rankings and related features are still being refined; displayed results may change.</p>
+      </div>
 
       {/* Stats Overview */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
@@ -135,13 +135,10 @@ const LeaderboardPage = () => {
           <Card className="border-4 border-secondary bg-gradient-to-br from-purple-50 to-blue-50 shadow-xl">
             <div className="flex flex-col md:flex-row items-center gap-6">
               <div className="flex-shrink-0">
-                {getMedalIcon(myEntry.rank) ? (
-                  <div className="text-8xl">{getMedalIcon(myEntry.rank) && <AppIcon glyph={getMedalIcon(myEntry.rank)!} />}</div>
-                ) : (
-                  <div className={`w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold ${getRankBadgeColor(myEntry.rank)}`}>
-                    #{myEntry.rank}
-                  </div>
-                )}
+                <div className={`flex h-24 w-24 flex-col items-center justify-center rounded-3xl ring-2 ring-inset ${getRankBadgeColor(myEntry.rank)}`}>
+                  <span className="text-[10px] font-bold uppercase tracking-[.18em] opacity-70">Your rank</span>
+                  <span className="mt-1 text-3xl font-extrabold">#{myEntry.rank}</span>
+                </div>
               </div>
               <div className="flex-1 text-center md:text-left">
                 <h3 className="text-2xl font-bold text-primary mb-1">{myEntry.name}</h3>
@@ -231,16 +228,12 @@ const LeaderboardPage = () => {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 20 }}
                         transition={{ delay: index * 0.02 }}
-                        className={`border-b border-gray-100 hover:bg-gray-50 transition-all ${entry.rank <= 3 ? 'bg-yellow-50/30' : ''}`}
+                        className={`border-b border-gray-100 transition-colors hover:bg-slate-50 ${entry.rank === 1 ? 'bg-amber-50/60' : entry.rank === 2 ? 'bg-slate-50/80' : entry.rank === 3 ? 'bg-orange-50/50' : ''}`}
                       >
                         <td className="py-4 px-4">
-                          {getMedalIcon(entry.rank) ? (
-                            <span className="text-3xl">{getMedalIcon(entry.rank) && <AppIcon glyph={getMedalIcon(entry.rank)!} />}</span>
-                          ) : (
-                            <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold text-sm ${getRankBadgeColor(entry.rank)}`}>
-                              {entry.rank}
-                            </span>
-                          )}
+                          <span className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl px-2 font-bold text-sm ring-1 ${getRankBadgeColor(entry.rank)}`}>
+                            #{entry.rank}
+                          </span>
                         </td>
                         <td className="py-4 px-4">
                           <div className="flex items-center gap-3">

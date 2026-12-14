@@ -215,18 +215,21 @@ export const CreateTestPage = () => {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
       <TeacherNav />
-      <div className="flex-1 max-w-4xl space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-primary mb-1 sm:mb-2">{<AppIcon glyph="🧪" />} Create Test for Students</h1>
-          <p className="text-xs sm:text-sm text-gray-600">Design a test and get a shareable code for your students</p>
+      <div className="flex-1 min-w-0 max-w-4xl space-y-5 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Teaching Tools</p>
+            <h1 className="mt-0.5 text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2"><AppIcon glyph="🧪" /> Create Test for Students</h1>
+            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">Design a class assessment and generate a shareable test code</p>
+          </div>
         </motion.div>
 
         <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-          <Card>
-            <h2 className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-3 sm:mb-4">Test Information</h2>
-            <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200 rounded-lg">
+          <Card className="border border-[#E5DDD0] bg-[#FFFDF9]">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-3 sm:mb-4">Test Information</h2>
+            <div className="mb-4 sm:mb-6 p-3.5 sm:p-4 bg-amber-50/50 border border-[#E5DDD0] rounded-xl">
               <label className="block text-xs sm:text-sm font-medium text-primary mb-2">Assign to Class <span className="text-red-500">*</span></label>
               {classes.length === 0 ? (
                 <div className="text-center py-3 sm:py-4">

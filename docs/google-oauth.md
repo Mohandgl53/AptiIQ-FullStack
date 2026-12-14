@@ -60,3 +60,6 @@ The API rejects Google sign-in when `GOOGLE_CLIENT_ID` is missing, so both sides
 - The client ID is public; the client secret is not needed by this application and must never be committed.
 - The backend verifies the ID token audience against `GOOGLE_CLIENT_ID` before creating a session.
 - Keep test users and production users separate while the consent screen is in testing mode.
+- Google auth always carries an explicit intent (`login` or `register`):
+  - **Login** never creates an account. If the Google email has no AptiIQ account, the API returns `404 GOOGLE_ACCOUNT_NOT_FOUND` and the app redirects to the create-account page with a notice.
+  - **Register** requires an explicitly selected role (`student` or `teacher`) — the API rejects sign-up requests without one, and the registration page only renders the Google button after a role is chosen. There is no default role.

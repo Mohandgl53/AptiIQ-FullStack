@@ -1,53 +1,54 @@
-import { AppIcon } from '../../../shared/ui/AppIcon';
 import { Link, useLocation } from 'react-router-dom';
-import { Card } from '../../../shared/ui/Card';
+import { Award, LayoutDashboard, PieChart, Sparkles, TrendingUp } from 'lucide-react';
 
 export const DashboardNav = () => {
   const location = useLocation();
 
   const navItems = [
-    { path: '/dashboard', label: 'Overview', icon: 'dashboard' },
-    { path: '/progress', label: 'Progress', icon: 'chart-spline' },
-    { path: '/analytics', label: 'Analytics', icon: 'chart-pie' },
-    { path: '/badges', label: 'Badges & Streaks', icon: 'award' },
-    { path: '/tournaments', label: 'Tournaments', icon: 'trophy' },
+    { path: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { path: '/progress', label: 'Progress', icon: TrendingUp },
+    { path: '/analytics', label: 'Analytics', icon: PieChart },
+    { path: '/badges', label: 'Badges & Streaks', icon: Award },
   ];
 
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <>
-      {/* Sidebar - Desktop Only */}
-      <div className="hidden lg:block lg:sticky lg:top-20 w-64">
-        <Card className="p-4 h-full lg:h-auto overflow-y-auto">
-          <h3 className="font-bold text-primary mb-4 text-base uppercase tracking-wide">
-            Quick Navigation
-          </h3>
-          <div className="space-y-1">
-            {navItems.map((item) => (
+    <aside className="hidden lg:block lg:sticky lg:top-20 w-64 shrink-0" aria-label="Dashboard navigation">
+      <div className="rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/80 via-[#FFFDF9] to-indigo-50/50 p-4 shadow-sm space-y-4">
+        <div className="px-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Workspace</p>
+          <h3 className="mt-0.5 text-sm font-bold text-slate-900">Student Hub</h3>
+        </div>
+
+        <nav className="space-y-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.path);
+            return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base transition-smooth ${
-                  isActive(item.path)
-                    ? 'bg-secondary text-white font-medium'
-                    : 'text-gray-700 hover:bg-gray-100'
+                className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-all ${
+                  active
+                    ? 'bg-slate-900 font-semibold text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-white/90 hover:text-slate-900'
                 }`}
               >
-                <span className="text-xl"><AppIcon glyph={item.icon} /></span>
-                <span>{item.label}</span>
+                <Icon size={16} className={active ? 'text-amber-300' : 'text-slate-500'} />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
+        </nav>
 
-          {/* Tips */}
-          <div className="mt-6 p-3 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg border border-blue-200">
-            <p className="text-sm text-gray-700">
-              {<AppIcon glyph="💡" />} <span className="font-medium">Tip:</span> Maintain your daily streak by practicing regularly!
-            </p>
-          </div>
-        </Card>
+        <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/70 p-3">
+          <p className="flex items-start gap-2 text-xs leading-5 text-slate-700">
+            <Sparkles size={15} className="mt-0.5 shrink-0 text-indigo-700" />
+            <span>Keep your daily streak alive by completing one lesson or topic quiz each day.</span>
+          </p>
+        </div>
       </div>
-    </>
+    </aside>
   );
 };

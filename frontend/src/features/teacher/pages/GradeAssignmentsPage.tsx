@@ -109,20 +109,23 @@ export const GradeAssignmentsPage = () => {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
       <TeacherNav />
-      <div className="flex-1 space-y-6 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-4xl font-bold text-primary mb-2">{<AppIcon glyph="✅" />} Grade Assignments</h1>
-          <p className="text-gray-600">Review and grade student submissions</p>
+      <div className="flex-1 min-w-0 space-y-5 px-3 sm:px-4 lg:px-0 pb-20 lg:pb-8">
+        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">Teaching Tools</p>
+            <h1 className="mt-0.5 text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2"><AppIcon glyph="✅" /> Grade Assignments</h1>
+            <p className="text-sm text-slate-600 mt-0.5">Review student test submissions and provide feedback</p>
+          </div>
         </motion.div>
 
-        <Card>
-          <h2 className="text-lg font-bold text-primary mb-3">Select a Test</h2>
+        <Card className="border border-[#E5DDD0] bg-[#FFFDF9]">
+          <h2 className="text-base font-bold text-slate-900 mb-3">Select a Test</h2>
           {tests.length === 0 ? (
-            <p className="text-sm text-gray-500">No tests created yet.</p>
+            <p className="text-sm text-slate-500">No tests created yet.</p>
           ) : (
-            <select value={selectedTestId} onChange={(e) => { setSelectedTestId(e.target.value); setSelectedAssignment(null); setGradeInput(''); setFeedback(''); }} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary">
+            <select value={selectedTestId} onChange={(e) => { setSelectedTestId(e.target.value); setSelectedAssignment(null); setGradeInput(''); setFeedback(''); }} className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D8CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="">Choose a test to view submissions...</option>
               {tests.map((test) => (<option key={test.id} value={test.id}>{test.title}{test.subject ? ` — ${test.subject}` : ''} ({test.code})</option>))}
             </select>
@@ -131,9 +134,9 @@ export const GradeAssignmentsPage = () => {
 
         {selectedTestId && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card><p className="text-sm text-gray-600 mb-1">Total Submissions</p><p className="text-3xl font-bold text-primary">{assignments.length}</p></Card>
-            <Card><p className="text-sm text-gray-600 mb-1">Pending</p><p className="text-3xl font-bold text-orange-600">{pendingCount}</p></Card>
-            <Card><p className="text-sm text-gray-600 mb-1">Graded</p><p className="text-3xl font-bold text-green-600">{assignments.length - pendingCount}</p></Card>
+            <Card className="border border-[#E5DDD0] bg-[#FFFDF9]"><p className="text-xs font-medium text-slate-500 mb-1">Total Submissions</p><p className="text-2xl sm:text-3xl font-bold text-slate-900">{assignments.length}</p></Card>
+            <Card className="border border-[#E5DDD0] bg-[#FFFDF9]"><p className="text-xs font-medium text-slate-500 mb-1">Pending</p><p className="text-2xl sm:text-3xl font-bold text-amber-700">{pendingCount}</p></Card>
+            <Card className="border border-[#E5DDD0] bg-[#FFFDF9]"><p className="text-xs font-medium text-slate-500 mb-1">Graded</p><p className="text-2xl sm:text-3xl font-bold text-emerald-700">{assignments.length - pendingCount}</p></Card>
           </div>
         )}
 

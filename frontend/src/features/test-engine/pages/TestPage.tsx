@@ -1,14 +1,16 @@
-import { AppIcon } from '../../../shared/ui/AppIcon';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Flag, LayoutGrid, ShieldAlert, X } from 'lucide-react';
 import { api } from '../../../services/api';
 import { useTestStore } from '../store/testStore';
 import { useToast } from '../../../shared/hooks/useToast';
 import { Button } from '../../../shared/ui/Button';
 import { Card } from '../../../shared/ui/Card';
+import { Modal } from '../../../shared/ui/Modal';
 import { DEFAULT_TEST_DURATION_MINUTES, MAX_VIOLATIONS } from '../../../shared/constants';
 import { ViolationModal } from '../components/ViolationModal';
+import { MathText } from '../../../shared/ui/MathText';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Question {
@@ -79,10 +81,14 @@ const TestPage = () => {  const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState(60 * 60); // 60 min default
   const [visited, setVisited] = useState<Set<string>>(new Set());
   const [violationModal, setViolationModal] = useState({ isOpen: false, type: '' });
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const isSubmitting = useRef(false);
   const isProcessingViolation = useRef(false);
+  const pendingViolationRef = useRef<Promise<unknown> | null>(null);
+  const violationLogRef = useRef<Array<{ type: string; timestamp: string }>>([]);
   const isModalOpen = useRef(false);
   isModalOpen.current = violationModal.isOpen;
 
@@ -91,7 +97,7 @@ const TestPage = () => {  const navigate = useNavigate();
 
   // ── Load test ──────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!activeTestId) { navigate('/test'); return; }
+    if (!activeTestId) { if (!isSubmitting.current) navigate('/test'); return; }
 
     const load = async () => {
       try {
@@ -167,7 +173,7 @@ const TestPage = () => {  const navigate = useNavigate();
   }, []);
 
   // ── Submit ─────────────────────────────────────────────────────────────────
-  const handleSubmit = useCallback(async (auto = false) => {
+  const handleSubmit = useCallback(async (dueToViolation = false) => {
     // Read latest session directly from store to avoid stale closure
     const currentSession = useTestStore.getState().session;
     if (!currentSession || isSubmitting.current) return;
@@ -182,6 +188,11 @@ const TestPage = () => {  const navigate = useNavigate();
     try {
       await exitFullscreen();
 
+      if (pendingViolationRef.current) {
+        await pendingViolationRef.current.catch(() => {});
+        pendingViolationRef.current = null;
+      }
+
       if (teacherTest) {
         const answersMap: Record<string, string> = {};
         // Use latest questions from state ref
@@ -189,25 +200,29 @@ const TestPage = () => {  const navigate = useNavigate();
           const letter = currentSession.answers[q.id];
           if (letter) answersMap[q.id] = letter;
         });
-        await api.student.submitTeacherTest(testId, answersMap);
+        await api.student.submitTeacherTest(testId, answersMap, {
+          violationCount: currentSession.violations,
+          autoSubmitted: dueToViolation,
+          violations: violationLogRef.current,
+        });
         endTest();
         sessionStorage.removeItem('activeTestId');
         sessionStorage.removeItem('activeTestIsTeacher');
         sessionStorage.removeItem('teacherTestId');
         sessionStorage.removeItem('teacherTestDuration');
         sessionStorage.removeItem('teacherClassId');
-        navigate(`/student/tests/${testId}/result`);
+        navigate(dueToViolation ? '/analytics' : `/student/tests/${testId}/result`);
       } else {
         // Self-practice test — send all answers in body to guarantee they're saved
         const result = await api.tests.submit(testId, currentSession.answers);
         endTest();
         sessionStorage.removeItem('activeTestId');
         sessionStorage.removeItem('activeTestIsTeacher');
-        navigate(`/test/${result?.id || testId}/results`);
+        navigate(dueToViolation ? '/analytics' : `/test/${result?.id || testId}/results`);
       }
     } catch (error: unknown) {
       const msg = (error as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      if (!auto) toast.error(msg || 'Failed to submit test. Please try again.');
+      toast.error(msg || 'Failed to submit test. Please try again.');
       isSubmitting.current = false;
     }
   }, [questions, exitFullscreen, endTest, navigate, toast]);
@@ -233,12 +248,35 @@ const TestPage = () => {  const navigate = useNavigate();
     clearAnswer(questionId);
   };
 
+  // ── Keyboard shortcuts (A-D answer, arrows navigate, M mark) ─────────────
+  useEffect(() => {
+    if (loading || !session || !questions.length || violationModal.isOpen || confirmSubmitOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const question = questions[currentIdx];
+      if (!question) return;
+      const key = event.key.toLowerCase();
+      if (key === 'arrowright') {
+        setCurrentIdx((i) => Math.min(questions.length - 1, i + 1));
+      } else if (key === 'arrowleft') {
+        setCurrentIdx((i) => Math.max(0, i - 1));
+      } else if (['a', 'b', 'c', 'd'].includes(key)) {
+        handleSelectAnswer(question.id, 'abcd'.indexOf(key));
+      } else if (key === 'm') {
+        toggleMarkForReview(question.id);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, session, questions, currentIdx, violationModal.isOpen, confirmSubmitOpen]);
+
   // ── Timer ──────────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!session || loading) return;
     const timer = setInterval(() => {
       setTimeLeft(prev => {
-        if (prev <= 1) { handleSubmit(true); return 0; }
+        if (prev <= 1) { handleSubmit(); return 0; }
         return prev - 1;
       });
     }, 1000);
@@ -253,68 +291,95 @@ const TestPage = () => {  const navigate = useNavigate();
   }, [currentIdx, questions]);
 
   // ── Anti-cheat ─────────────────────────────────────────────────────────────
+  const hasSession = Boolean(session);
   useEffect(() => {
-    if (!session || loading) return;
+    if (!hasSession || loading) return;
+
+    let monitoringReady = false;
+    const readyTimer = setTimeout(() => { monitoringReady = true; }, 1500);
 
     const triggerViolation = (type: string) => {
       if (isProcessingViolation.current || isSubmitting.current || isModalOpen.current) return;
       isProcessingViolation.current = true;
+      violationLogRef.current.push({ type, timestamp: new Date().toISOString() });
+      const currentViolations = useTestStore.getState().session?.violations ?? 0;
+      const nextViolations = currentViolations + 1;
       incrementViolations();
-      setViolationModal({ isOpen: true, type });
+      if (nextViolations <= MAX_VIOLATIONS) {
+        setViolationModal({ isOpen: true, type });
+      }
       const testId = sessionStorage.getItem('activeTestId');
       const teacherTest = sessionStorage.getItem('activeTestIsTeacher') === 'true';
-      if (testId && !teacherTest) {
-        api.tests.recordViolation(testId, type).catch(() => {});
+      if (testId) {
+        pendingViolationRef.current = (
+          teacherTest ? api.student.recordViolation(testId, type) : api.tests.recordViolation(testId, type)
+        ).catch(() => {});
       }
     };
 
     const handleVisibility = () => { if (document.hidden) triggerViolation('tab-switch'); };
+    const handleBlur = () => {
+      if (monitoringReady && !document.hidden) triggerViolation('window-blur');
+    };
     const handleContextMenu = (e: MouseEvent) => { e.preventDefault(); triggerViolation('right-click'); };
     const handleBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; return ''; };
     const handlePopState = () => { window.history.pushState(null, '', window.location.href); toast.warning('Navigation disabled during test'); };
-    const handleCopy = (e: ClipboardEvent) => e.preventDefault();
-    const handlePaste = (e: ClipboardEvent) => e.preventDefault();
+    const handleCopyLike = (e: ClipboardEvent) => { e.preventDefault(); triggerViolation('copy-paste'); };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (key === 'escape') {
+        e.preventDefault();
+        triggerViolation('fullscreen-exit');
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 'p'].includes(key)) {
+        e.preventDefault();
+        triggerViolation('copy-paste');
+      }
+    };
+    const handleFsChange = () => {
+      if (!monitoringReady) return;
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+      if (!inFs && !isModalOpen.current && !isSubmitting.current && !isProcessingViolation.current) {
+        triggerViolation('fullscreen-exit');
+      }
+    };
 
     window.history.pushState(null, '', window.location.href);
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('blur', handleBlur);
     document.addEventListener('contextmenu', handleContextMenu);
-    document.addEventListener('copy', handleCopy);
-    document.addEventListener('paste', handlePaste);
+    document.addEventListener('copy', handleCopyLike);
+    document.addEventListener('cut', handleCopyLike);
+    document.addEventListener('paste', handleCopyLike);
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
     window.addEventListener('beforeunload', handleBeforeUnload);
     window.addEventListener('popstate', handlePopState);
 
-    // Fullscreen monitoring (delayed to avoid false positives on load)
-    const fsTimer = setTimeout(() => {
-      const handleFsChange = () => {
-        const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-        if (!inFs && !isModalOpen.current && !isSubmitting.current && !isProcessingViolation.current) {
-          triggerViolation('fullscreen-exit');
-        }
-      };
-      document.addEventListener('fullscreenchange', handleFsChange);
-      document.addEventListener('webkitfullscreenchange', handleFsChange);
-      return () => {
-        document.removeEventListener('fullscreenchange', handleFsChange);
-        document.removeEventListener('webkitfullscreenchange', handleFsChange);
-      };
-    }, 1500);
-
     return () => {
-      clearTimeout(fsTimer);
+      clearTimeout(readyTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('blur', handleBlur);
       document.removeEventListener('contextmenu', handleContextMenu);
-      document.removeEventListener('copy', handleCopy);
-      document.removeEventListener('paste', handlePaste);
+      document.removeEventListener('copy', handleCopyLike);
+      document.removeEventListener('cut', handleCopyLike);
+      document.removeEventListener('paste', handleCopyLike);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
     };
-  }, [session, loading, incrementViolations, activeTestId, isTeacherTest, toast]);
+  }, [hasSession, loading, incrementViolations, activeTestId, isTeacherTest, toast]);
 
-  // ── Auto-submit on max violations ─────────────────────────────────────────
+  // ── Auto-submit on exceeding max warnings ─────────────────────────────────
   const violationCount = session?.violations ?? 0;
   useEffect(() => {
-    if (violationCount >= MAX_VIOLATIONS) {
-      toast.error('Maximum violations reached. Test auto-submitted.');
+    if (violationCount > MAX_VIOLATIONS) {
+      setViolationModal({ isOpen: false, type: '' });
+      toast.error('Exceeded 3 warnings. Test auto-submitted.');
       handleSubmit(true);
     }
   }, [violationCount, handleSubmit, toast]);
@@ -366,7 +431,14 @@ const TestPage = () => {  const navigate = useNavigate();
   const selectedLetter = session.answers[q.id] || '';
   const selectedIndex = selectedLetter ? letterToIndex(selectedLetter) : -1;
   const answeredCount = Object.keys(session.answers).length;
-  const isTimeCritical = timeLeft < 300;
+  const remainingCount = questions.length - answeredCount;
+  const timerState = timeLeft <= 60 ? 'critical' : timeLeft <= 300 ? 'warning' : 'normal';
+  const timerClass =
+    timerState === 'critical'
+      ? 'border-red-200 bg-red-50 text-red-600'
+      : timerState === 'warning'
+        ? 'border-amber-200 bg-amber-50 text-amber-700'
+        : 'border-slate-200 bg-slate-50 text-primary';
 
   return (
     <>
@@ -378,53 +450,90 @@ const TestPage = () => {  const navigate = useNavigate();
           setViolationModal({ isOpen: false, type: '' });
           setTimeout(() => { isProcessingViolation.current = false; }, 1500);
         }}
-        onReenterFullscreen={violationModal.type === 'fullscreen-exit' ? enterFullscreen : undefined}
+        onReenterFullscreen={enterFullscreen}
       />
 
-      <div className="min-h-screen bg-gray-50 flex flex-col select-none">
+      <Modal isOpen={confirmSubmitOpen} onClose={() => setConfirmSubmitOpen(false)} title="Submit this test?">
+        <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-3">
+              <p className="text-2xl font-bold text-emerald-700">{answeredCount}</p>
+              <p className="text-xs font-medium text-emerald-800">Answered</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-2 py-3">
+              <p className="text-2xl font-bold text-slate-700">{remainingCount}</p>
+              <p className="text-xs font-medium text-slate-600">Unanswered</p>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-2 py-3">
+              <p className="text-2xl font-bold text-amber-700">{session.markedForReview.size}</p>
+              <p className="text-xs font-medium text-amber-800">Marked</p>
+            </div>
+          </div>
+          <p className="text-sm text-slate-600">
+            {remainingCount > 0
+              ? `You still have ${remainingCount} unanswered question${remainingCount === 1 ? '' : 's'} and ${formatTime(timeLeft)} left. Unanswered questions score as incorrect.`
+              : `All questions answered with ${formatTime(timeLeft)} left. Submitting ends the test immediately.`}
+          </p>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => setConfirmSubmitOpen(false)}>Keep answering</Button>
+            <Button variant="primary" onClick={() => { setConfirmSubmitOpen(false); handleSubmit(); }}>
+              Submit test
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 flex flex-col select-none">
 
         {/* ── TOP BAR ── */}
-        <div className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5 sm:px-6">
             {/* Test name + progress */}
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-primary truncate">{test?.subject?.name || 'Aptitude Test'}</p>
-              <p className="text-xs text-gray-500">Q {currentIdx + 1} / {questions.length}</p>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
+                  <LayoutGrid size={16} />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-primary">{test?.subject?.name || 'Aptitude Test'}</p>
+                  <p className="text-xs text-slate-500">
+                    Question <span className="font-semibold text-slate-700">{currentIdx + 1}</span> of {questions.length}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Timer */}
-            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl font-mono font-bold text-lg transition-colors ${
-              isTimeCritical ? 'bg-red-100 text-red-600 animate-pulse' : 'bg-gray-100 text-primary'
-            }`}>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <circle cx="12" cy="12" r="10" strokeWidth="2"/>
-                <path strokeLinecap="round" strokeWidth="2" d="M12 6v6l4 2"/>
-              </svg>
+            <div
+              role="timer"
+              className={`order-3 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-1.5 font-mono text-lg font-bold tabular-nums transition-colors sm:order-none sm:w-auto ${timerClass}`}
+            >
+              <Clock size={16} className={timerState === 'critical' ? 'animate-pulse' : ''} />
               {formatTime(timeLeft)}
             </div>
 
             {/* Violations + Submit */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               {session.violations > 0 && (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-100 text-orange-700 rounded-lg text-xs font-semibold">
-                  {<AppIcon glyph="⚠️" />} {session.violations}/{MAX_VIOLATIONS}
+                <div className="flex items-center gap-1.5 rounded-lg bg-orange-100 px-2.5 py-1.5 text-xs font-semibold text-orange-700">
+                  <ShieldAlert size={14} /> {session.violations}/{MAX_VIOLATIONS}
                 </div>
               )}
-              <Button variant="primary" size="sm" onClick={() => handleSubmit(false)}>
-                Submit Test
+              <Button variant="primary" size="sm" onClick={() => setConfirmSubmitOpen(true)}>
+                Submit
               </Button>
             </div>
           </div>
 
           {/* Progress bar */}
-          <div className="h-1 bg-gray-100">
+          <div className="h-1 bg-slate-100">
             <motion.div
-              className="h-full bg-secondary"
+              className="h-full bg-gradient-to-r from-secondary to-primary"
               animate={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
               transition={{ duration: 0.3 }}
             />
           </div>
-        </div>
+        </header>
 
         {/* ── MAIN ── */}
         <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -436,12 +545,12 @@ const TestPage = () => {  const navigate = useNavigate();
                 initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
 
-                <Card className="shadow-card">
+                <Card className="border-slate-200 shadow-card">
                   {/* Question header */}
-                  <div className="flex items-start justify-between gap-3 mb-6">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-white text-sm font-bold flex-shrink-0">
-                        {currentIdx + 1}
+                  <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                        Question {currentIdx + 1}
                       </span>
                       {q.difficulty && (
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
@@ -457,39 +566,42 @@ const TestPage = () => {  const navigate = useNavigate();
                       )}
                     </div>
                     {session.markedForReview.has(q.id) && (
-                      <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 rounded-lg font-medium flex-shrink-0">
-                        {<AppIcon glyph="🚩" />} Marked
+                      <span className="inline-flex items-center gap-1 text-xs px-2 py-1 bg-amber-100 text-amber-700 rounded-lg font-medium flex-shrink-0">
+                        <Flag size={12} /> Marked for review
                       </span>
                     )}
                   </div>
 
                   {/* Question text */}
-                  <p className="text-base sm:text-lg font-medium text-gray-800 leading-relaxed mb-6">
-                    {q.questionText}
+                  <p className="mb-6 text-[15px] font-medium leading-relaxed text-slate-900 sm:text-lg">
+                    <MathText text={q.questionText} />
                   </p>
 
                   {/* Options */}
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {options.map((opt, i) => {
                       const letter = OPTION_LETTERS[i];
                       const isSelected = selectedIndex === i;
                       return (
                         <button key={i} onClick={() => handleSelectAnswer(q.id, i)}
-                          className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all ${
+                          aria-pressed={isSelected}
+                          className={`group flex w-full items-center gap-3.5 rounded-xl border-2 p-3.5 text-left transition-all sm:p-4 ${
                             isSelected
                               ? 'border-secondary bg-secondary/10 shadow-sm'
-                              : 'border-gray-200 bg-white hover:border-secondary/50 hover:bg-gray-50'
+                              : 'border-slate-200 bg-white hover:border-secondary/50 hover:bg-slate-50'
                           }`}>
-                          <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors ${
-                            isSelected ? 'bg-secondary text-white' : 'bg-gray-100 text-gray-600'
+                          <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
+                            isSelected ? 'bg-secondary text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
                           }`}>{letter}</span>
-                          <span className={`flex-1 text-sm sm:text-base ${isSelected ? 'text-primary font-medium' : 'text-gray-700'}`}>
-                            {opt}
+                          <span className={`min-w-0 flex-1 text-sm sm:text-base ${isSelected ? 'font-medium text-primary' : 'text-slate-700'}`}>
+                            <MathText text={opt} />
                           </span>
-                          {isSelected && (
-                            <svg className="w-5 h-5 text-secondary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
-                            </svg>
+                          {isSelected ? (
+                            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-secondary text-white">
+                              <Check size={14} />
+                            </span>
+                          ) : (
+                            <kbd className="hidden flex-shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-400 sm:block">{letter}</kbd>
                           )}
                         </button>
                       );
@@ -497,31 +609,31 @@ const TestPage = () => {  const navigate = useNavigate();
                   </div>
 
                   {/* Action row */}
-                  <div className="flex items-center justify-between mt-6 pt-5 border-t border-gray-100">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                     <div className="flex gap-2">
                       <button onClick={() => toggleMarkForReview(q.id)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                           session.markedForReview.has(q.id)
                             ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}>
-                        {<AppIcon glyph="🚩" />} {session.markedForReview.has(q.id) ? 'Unmark' : 'Mark for Review'}
+                        <Flag size={12} /> {session.markedForReview.has(q.id) ? 'Unmark' : 'Mark for review'}
                       </button>
                       {selectedLetter && (
                         <button onClick={() => handleClearAnswer(q.id)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">
-                          ✕ Clear
+                          className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200">
+                          <X size={12} /> Clear
                         </button>
                       )}
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => setCurrentIdx(i => Math.max(0, i - 1))} disabled={currentIdx === 0}
-                        className="px-4 py-1.5 rounded-lg text-sm font-medium border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                        ← Prev
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
+                        <ChevronLeft size={15} /> Prev
                       </button>
                       <button onClick={() => setCurrentIdx(i => Math.min(questions.length - 1, i + 1))} disabled={currentIdx === questions.length - 1}
-                        className="px-4 py-1.5 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                        Next →
+                        className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40">
+                        Next <ChevronRight size={15} />
                       </button>
                     </div>
                   </div>
@@ -531,71 +643,86 @@ const TestPage = () => {  const navigate = useNavigate();
           </div>
 
           {/* Question navigator */}
-          <div className="lg:col-span-4 xl:col-span-3">
-            <div className="lg:sticky lg:top-24 space-y-4">
-              <Card className="shadow-card">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Question Navigator</p>
+          <aside className="lg:col-span-4 xl:col-span-3">
+            <div className="space-y-4 lg:sticky lg:top-24">
+              <Card className="border-slate-200 shadow-card">
+                <button
+                  type="button"
+                  onClick={() => setPaletteOpen((open) => !open)}
+                  aria-expanded={paletteOpen}
+                  className="flex w-full items-center justify-between gap-2 text-left lg:cursor-default"
+                >
+                  <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <LayoutGrid size={14} /> Question navigator
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={`text-slate-400 transition-transform lg:hidden ${paletteOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
 
-                {/* Stats */}
-                <div className="grid grid-cols-3 gap-2 mb-4">
-                  {[
-                    { label: 'Answered', value: answeredCount, color: 'text-emerald-600' },
-                    { label: 'Marked', value: session.markedForReview.size, color: 'text-amber-600' },
-                    { label: 'Left', value: questions.length - answeredCount, color: 'text-gray-500' },
-                  ].map(s => (
-                    <div key={s.label} className="text-center bg-gray-50 rounded-lg py-2">
-                      <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
-                      <p className="text-xs text-gray-500">{s.label}</p>
-                    </div>
-                  ))}
-                </div>
+                <div className={paletteOpen ? 'mt-4 block' : 'hidden lg:mt-4 lg:block'}>
+                  {/* Stats */}
+                  <div className="mb-4 grid grid-cols-3 gap-2">
+                    {[
+                      { label: 'Answered', value: answeredCount, color: 'text-emerald-600', surface: 'bg-emerald-50' },
+                      { label: 'Marked', value: session.markedForReview.size, color: 'text-amber-600', surface: 'bg-amber-50' },
+                      { label: 'Left', value: remainingCount, color: 'text-slate-600', surface: 'bg-slate-50' },
+                    ].map(s => (
+                      <div key={s.label} className={`rounded-lg py-2 text-center ${s.surface}`}>
+                        <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
+                        <p className="text-xs text-gray-500">{s.label}</p>
+                      </div>
+                    ))}
+                  </div>
 
-                {/* Grid */}
-                <div className="grid grid-cols-5 gap-1.5 mb-4">
-                  {questions.map((question, i) => {
-                    const state = getQState(question.id);
-                    return (
-                      <button key={question.id} onClick={() => setCurrentIdx(i)}
-                        className={`aspect-square rounded-lg text-xs font-bold transition-all hover:scale-105 ${stateStyle[state]}`}
-                        title={`Q${i + 1} — ${state}`}>
-                        {i + 1}
-                      </button>
-                    );
-                  })}
-                </div>
+                  {/* Grid */}
+                  <div className="mb-4 grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
+                    {questions.map((question, i) => {
+                      const state = getQState(question.id);
+                      return (
+                        <button key={question.id} onClick={() => setCurrentIdx(i)}
+                          className={`aspect-square rounded-lg text-xs font-bold transition-all hover:scale-105 ${stateStyle[state]}`}
+                          title={`Q${i + 1} — ${state}`}>
+                          {i + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                {/* Legend */}
-                <div className="space-y-1.5">
-                  {[
-                    { color: 'bg-primary', label: 'Current' },
-                    { color: 'bg-emerald-500', label: 'Answered' },
-                    { color: 'bg-amber-400', label: 'Marked for Review' },
-                    { color: 'bg-gray-300', label: 'Visited' },
-                    { color: 'bg-gray-100 border border-gray-200', label: 'Not Visited' },
-                  ].map(l => (
-                    <div key={l.label} className="flex items-center gap-2">
-                      <div className={`w-3 h-3 rounded ${l.color} flex-shrink-0`} />
-                      <span className="text-xs text-gray-600">{l.label}</span>
-                    </div>
-                  ))}
+                  {/* Legend */}
+                  <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
+                    {[
+                      { color: 'bg-primary', label: 'Current' },
+                      { color: 'bg-emerald-500', label: 'Answered' },
+                      { color: 'bg-amber-400', label: 'Marked for review' },
+                      { color: 'bg-gray-300', label: 'Visited' },
+                      { color: 'bg-gray-100 border border-gray-200', label: 'Not visited' },
+                    ].map(l => (
+                      <div key={l.label} className="flex items-center gap-2">
+                        <div className={`h-3 w-3 rounded flex-shrink-0 ${l.color}`} />
+                        <span className="text-xs text-gray-600">{l.label}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </Card>
 
               {/* Submit card */}
-              <Card className="bg-gradient-to-br from-primary/5 to-secondary/5 border-secondary/20">
-                <p className="text-xs text-gray-600 mb-3">
+              <Card className="border-secondary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+                <p className="mb-3 text-xs text-gray-600">
                   {answeredCount} of {questions.length} answered
                 </p>
-                <div className="w-full bg-gray-200 rounded-full h-1.5 mb-3">
-                  <div className="bg-secondary h-1.5 rounded-full transition-all"
+                <div className="mb-3 h-1.5 w-full rounded-full bg-gray-200">
+                  <div className="h-1.5 rounded-full bg-secondary transition-all"
                     style={{ width: `${(answeredCount / questions.length) * 100}%` }} />
                 </div>
-                <Button variant="primary" className="w-full" onClick={() => handleSubmit(false)}>
+                <Button variant="primary" className="w-full" onClick={() => setConfirmSubmitOpen(true)}>
                   Submit Test
                 </Button>
               </Card>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </>

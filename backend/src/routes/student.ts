@@ -14,6 +14,16 @@ const joinClassSchema = z.object({
 
 const submitTestSchema = z.object({
   answers: z.record(z.string(), z.string()),
+  violationCount: z.number().int().min(0).optional(),
+  autoSubmitted: z.boolean().optional(),
+  violations: z.array(z.object({
+    type: z.string(),
+    timestamp: z.string().optional(),
+  })).optional(),
+});
+
+const teacherViolationSchema = z.object({
+  violationType: z.string().min(1),
 });
 
 // Classes
@@ -26,6 +36,7 @@ router.delete('/classes/:classId/leave', studentController.leaveClass.bind(stude
 
 // Teacher tests
 router.post('/tests/:testId/submit', validateBody(submitTestSchema), studentController.submitTeacherTest.bind(studentController));
+router.post('/tests/:testId/violation', validateBody(teacherViolationSchema), studentController.recordTeacherTestViolation.bind(studentController));
 router.get('/tests/:testId/result', studentController.getTestResult.bind(studentController));
 router.get('/tests/:testId/questions', studentController.getTeacherTestQuestions.bind(studentController));
 

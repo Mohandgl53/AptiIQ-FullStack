@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../../features/auth/store/authStore';
+import { getValidAccessToken } from '../../features/auth/session';
+import { SOCKET_BASE_URL } from '../constants';
 import type {
   LeaderboardEntry,
   NotificationItem,
@@ -8,8 +10,6 @@ import type {
   TestSubmissionEvent,
   TournamentUpdateEvent,
 } from '../types';
-
-const SOCKET_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3000';
 
 export const useSocket = () => {
   const { user } = useAuthStore();
@@ -19,33 +19,44 @@ export const useSocket = () => {
   useEffect(() => {
     if (!userId) return;
 
-    // Create socket connection
-    const socket = io(SOCKET_URL, {
-      transports: ['websocket', 'polling'],
-      auth: (callback) => callback({ token: localStorage.getItem('accessToken') }),
-      autoConnect: false,
-      reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionAttempts: 5,
-    });
+    let disposed = false;
+    let socket: Socket | null = null;
 
-    socket.on('connect', () => {
-      setConnectedSocket(socket);
-    });
+    const connect = async () => {
+      const token = await getValidAccessToken();
+      if (disposed || !token) return;
 
-    socket.on('disconnect', () => {
-      setConnectedSocket(null);
-    });
+      socket = io(SOCKET_BASE_URL, {
+        transports: ['websocket', 'polling'],
+        auth: (callback) => callback({ token }),
+        autoConnect: false,
+        reconnection: true,
+        reconnectionDelay: 1000,
+        reconnectionAttempts: 5,
+      });
 
-    socket.on('connect_error', (error) => {
-      console.error('Socket connection error:', error);
-    });
+      socket.on('connect', () => {
+        if (socket) setConnectedSocket(socket);
+      });
 
-    socket.connect();
+      socket.on('disconnect', () => {
+        setConnectedSocket(null);
+      });
+
+      socket.on('connect_error', (error) => {
+        console.error('Socket connection error:', error.message);
+      });
+
+      socket.connect();
+    };
+
+    void connect();
 
     // Cleanup on unmount
     return () => {
-      socket.disconnect();
+      disposed = true;
+      socket?.disconnect();
+      setConnectedSocket(null);
     };
   }, [userId]);
 

@@ -1093,66 +1093,136 @@
   "badges": [
     {
       "id": "badge-first-test",
-      "name": "First Steps",
+      "name": "First Attempt",
       "description": "Complete your first test",
-      "icon": "🎯",
+      "icon": "target",
       "criteriaType": "FIRST_TEST"
     },
     {
       "id": "badge-perfect",
-      "name": "Perfect Score",
+      "name": "Flawless Run",
       "description": "Score 100% on any test",
-      "icon": "💯",
+      "icon": "sparkles",
       "criteriaType": "PERFECT_SCORE"
     },
     {
       "id": "badge-streak-7",
-      "name": "Week Warrior",
+      "name": "Weekly Rhythm",
       "description": "Maintain a 7-day activity streak",
-      "icon": "🔥",
+      "icon": "calendar",
       "criteriaType": "STREAK_7"
     },
     {
       "id": "badge-streak-30",
-      "name": "Monthly Master",
+      "name": "Month of Momentum",
       "description": "Maintain a 30-day activity streak",
-      "icon": "🌟",
+      "icon": "rocket",
       "criteriaType": "STREAK_30"
     },
     {
       "id": "badge-tests-10",
-      "name": "Test Taker",
+      "name": "Practice Builder",
       "description": "Complete 10 tests",
-      "icon": "📝",
+      "icon": "chart-bars",
       "criteriaType": "TESTS_10"
     },
     {
       "id": "badge-tests-50",
-      "name": "Test Champion",
+      "name": "Test Marathon",
       "description": "Complete 50 tests",
-      "icon": "🏆",
+      "icon": "trophy",
       "criteriaType": "TESTS_50"
     },
     {
       "id": "badge-high-scorer",
-      "name": "High Achiever",
+      "name": "90% Club",
       "description": "Score 90% or above on any test",
-      "icon": "⭐",
+      "icon": "gauge",
       "criteriaType": "HIGH_SCORER"
     },
     {
       "id": "badge-subject-mastery",
-      "name": "Subject Master",
+      "name": "Subject Finisher",
       "description": "Complete all lessons in a subject",
-      "icon": "📐",
+      "icon": "graduation",
       "criteriaType": "SUBJECT_MASTERY"
     },
     {
       "id": "badge-fast-learner",
-      "name": "Fast Learner",
+      "name": "10-Lesson Run",
       "description": "Complete 10 lessons",
-      "icon": "⚡",
+      "icon": "book-check",
       "criteriaType": "FAST_LEARNER"
+    },
+    {
+      "id": "badge-first-lesson",
+      "name": "First Page",
+      "description": "Complete your first learning lesson",
+      "icon": "book",
+      "criteriaType": "FIRST_LESSON"
+    },
+    {
+      "id": "badge-lessons-25",
+      "name": "Learning Cartographer",
+      "description": "Complete 25 learning lessons",
+      "icon": "map",
+      "criteriaType": "LESSONS_25"
+    },
+    {
+      "id": "badge-domain-explorer",
+      "name": "Three-Domain Explorer",
+      "description": "Complete lessons in quantitative, reasoning, and verbal learning",
+      "icon": "brain-circuit",
+      "criteriaType": "DOMAIN_EXPLORER"
+    },
+    {
+      "id": "badge-streak-3",
+      "name": "Three-Day Rhythm",
+      "description": "Study on three consecutive days",
+      "icon": "clock",
+      "criteriaType": "STREAK_3"
+    },
+    {
+      "id": "badge-streak-14",
+      "name": "Fortnight Focus",
+      "description": "Study on fourteen consecutive days",
+      "icon": "flame",
+      "criteriaType": "STREAK_14"
+    },
+    {
+      "id": "badge-streak-100",
+      "name": "Century of Study",
+      "description": "Study on one hundred consecutive days",
+      "icon": "crown",
+      "criteriaType": "STREAK_100"
+    },
+    {
+      "id": "badge-tests-5",
+      "name": "Five-Test Foundation",
+      "description": "Complete five practice or class tests",
+      "icon": "clipboard",
+      "criteriaType": "TESTS_5"
+    },
+    {
+      "id": "badge-tests-25",
+      "name": "Test Strategist",
+      "description": "Complete twenty-five practice or class tests",
+      "icon": "chart-combined",
+      "criteriaType": "TESTS_25"
+    },
+    {
+      "id": "badge-difficulty-climber",
+      "name": "Hard-Question Climber",
+      "description": "Answer twenty hard questions correctly",
+      "icon": "chart-down",
+      "criteriaType": "DIFFICULTY_CLIMBER"
+    },
+    {
+      "id": "badge-improvement-20",
+      "name": "Personal Best Lift",
+      "description": "Improve your test score by twenty percentage points",
+      "icon": "trending-up",
+      "criteriaType": "IMPROVEMENT_20"
     }
   ]
 }

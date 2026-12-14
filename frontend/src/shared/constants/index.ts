@@ -1,4 +1,17 @@
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const defaultApiUrl = import.meta.env.PROD
+  ? 'https://aptiiq-api-live.onrender.com/api'
+  : 'http://localhost:3000/api';
+const configuredLocalhostUrl = import.meta.env.PROD
+  && /^https?:\/\/(localhost|127(?:\.\d{1,3}){3})(:\d+)?(?:\/|$)/i.test(configuredApiUrl || '');
+
+// A local .env can be present during a production build; never ship localhost
+// URLs into a deployed bundle, where they would point at each visitor's device.
+export const API_BASE_URL = (configuredApiUrl && !configuredLocalhostUrl ? configuredApiUrl : defaultApiUrl)
+  .replace(/\/$/, '');
+
+/** Socket.IO is served by the same backend origin as the REST API. */
+export const SOCKET_BASE_URL = new URL(API_BASE_URL).origin;
 
 export const ROUTES = {
   HOME: '/',

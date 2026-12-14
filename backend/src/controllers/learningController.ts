@@ -3,8 +3,28 @@ import { AuthRequest } from '../middleware/auth.js';
 import { prisma } from '../config/database.js';
 import { successResponse } from '../utils/response.js';
 import { badgeService } from '../services/badgeService.js';
+import { notificationService } from '../services/notificationService.js';
+import { curriculumService } from '../services/curriculumService.js';
 
 export class LearningController {
+  async getCurriculum(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const curriculum = await curriculumService.getCurriculum(req.user!.userId);
+      res.json(successResponse(curriculum));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getTopicLessons(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const result = await curriculumService.getTopicLessons(String(req.params.topicId), req.user!.userId);
+      res.json(successResponse(result));
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getSubjects(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const userId = req.user!.userId;
@@ -40,6 +60,8 @@ export class LearningController {
           icon: s.icon,
           orderIndex: s.orderIndex,
           chaptersCount: s._count.chapters,
+          totalLessons,
+          completedLessons,
           progress,
         };
       });
@@ -60,6 +82,7 @@ export class LearningController {
         orderBy: { orderIndex: 'asc' },
         include: {
           _count: { select: { lessons: true, questions: true } },
+          subject: { select: { id: true, name: true } },
           lessons: {
             include: {
               lessonProgress: { where: { userId } },
@@ -75,6 +98,7 @@ export class LearningController {
         return {
           id: ch.id,
           subjectId: ch.subjectId,
+          subject: ch.subject,
           name: ch.name,
           description: ch.description,
           orderIndex: ch.orderIndex,
@@ -100,7 +124,7 @@ export class LearningController {
         orderBy: { orderIndex: 'asc' },
         include: {
           lessonProgress: { where: { userId } },
-          chapter: { select: { name: true, description: true, subjectId: true } },
+          chapter: { select: { name: true, description: true, subjectId: true, subject: { select: { name: true } } } },
         },
       });
 
@@ -144,6 +168,8 @@ export class LearningController {
       const result = {
         id: lesson.id,
         chapterId: lesson.chapterId,
+        topicId: lesson.topicId,
+        topicOrderIndex: lesson.topicOrderIndex,
         name: lesson.name,
         content: lesson.content,
         orderIndex: lesson.orderIndex,
@@ -163,6 +189,10 @@ export class LearningController {
     try {
       const { lessonId } = req.params;
       const userId = req.user!.userId;
+      const existingProgress = await prisma.lessonProgress.findUnique({
+        where: { userId_lessonId: { userId, lessonId: String(lessonId) } },
+        select: { completed: true, completedAt: true },
+      });
       
       const progress = await prisma.lessonProgress.upsert({
         where: {
@@ -179,7 +209,7 @@ export class LearningController {
         },
         update: {
           completed: true,
-          completedAt: new Date(),
+          ...(existingProgress?.completedAt ? {} : { completedAt: new Date() }),
         },
       });
       
@@ -190,7 +220,11 @@ export class LearningController {
         where: { id: String(lessonId) },
         select: { chapter: { select: { subjectId: true } } },
       });
-      badgeService.onActivity(userId, { subjectId: lesson?.chapter?.subjectId }).catch(() => {});
+      badgeService.onActivity(userId, { subjectId: lesson?.chapter?.subjectId })
+        .then(({ newBadges }) => Promise.all(newBadges.map((name) => notificationService.push(userId, {
+          title: 'Badge earned', message: `You earned the "${name}" badge.`, type: 'ACHIEVEMENT', category: 'achievements', icon: '🏅',
+        }))))
+        .catch(() => {});
     } catch (error) {
       next(error);
     }

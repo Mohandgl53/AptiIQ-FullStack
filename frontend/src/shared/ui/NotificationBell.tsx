@@ -15,6 +15,11 @@ interface Notification {
   createdAt: string;
 }
 
+type BrowserNotificationPermission = NotificationPermission | 'unsupported';
+
+const getBrowserNotificationPermission = (): BrowserNotificationPermission =>
+  typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported';
+
 const getTimeAgo = (dateStr: string) => {
   const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
   if (seconds < 60) return 'Just now';
@@ -25,27 +30,37 @@ const getTimeAgo = (dateStr: string) => {
 
 export const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [browserPermission, setBrowserPermission] = useState<BrowserNotificationPermission>(getBrowserNotificationPermission);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
   const { data: notifications = [] } = useQuery({
     queryKey: ['notifications'],
     queryFn: api.notifications.getAll,
-    // No refetchInterval needed - using socket for real-time updates
+    refetchOnWindowFocus: true,
+    staleTime: 15_000,
+    refetchInterval: isOpen ? 15_000 : 60_000,
   });
 
   // Real-time notification updates via socket
   const handleNewNotification = useCallback((notification: Notification) => {
-    console.log('🔔 New notification received:', notification);
-    // Invalidate query to refetch and show new notification
+    queryClient.setQueryData<Notification[]>(['notifications'], (existing = []) => {
+      if (existing.some((item) => item.id === notification.id)) return existing;
+      return [notification, ...existing];
+    });
     queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    
+
     // Optional: Show browser notification if permission granted
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(notification.title, {
+    if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') {
+      const browserNotification = new Notification(notification.title, {
         body: notification.message,
-        icon: notification.icon,
+        icon: '/logo.svg',
       });
+      browserNotification.onclick = () => {
+        window.focus();
+        setIsOpen(true);
+        browserNotification.close();
+      };
     }
   }, [queryClient]);
 
@@ -53,17 +68,35 @@ export const NotificationBell = () => {
 
   const markReadMutation = useMutation({
     mutationFn: (id: string) => api.notifications.markRead(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+    onSuccess: (_, id) =>
+      queryClient.setQueryData<Notification[]>(['notifications'], (items = []) =>
+        items.map((item) => (item.id === id ? { ...item, read: true } : item)),
+      ),
+    onError: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
   const markAllReadMutation = useMutation({
     mutationFn: api.notifications.markAllRead,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+    onSuccess: () =>
+      queryClient.setQueryData<Notification[]>(['notifications'], (items = []) =>
+        items.map((item) => ({ ...item, read: true })),
+      ),
+    onError: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.notifications.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+    onSuccess: (_, id) =>
+      queryClient.setQueryData<Notification[]>(['notifications'], (items = []) =>
+        items.filter((item) => item.id !== id),
+      ),
+    onError: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+
+  const clearAllMutation = useMutation({
+    mutationFn: api.notifications.deleteAll,
+    onSuccess: () => queryClient.setQueryData<Notification[]>(['notifications'], () => []),
+    onError: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
   useEffect(() => {
@@ -76,10 +109,18 @@ export const NotificationBell = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const getTypeBg = (type: string, read: boolean) => {
-    if (read) return '';
+  const enableBrowserNotifications = async () => {
+    if (!('Notification' in window)) {
+      setBrowserPermission('unsupported');
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setBrowserPermission(permission);
+  };
+
+  const getTypeBg = (type: string) => {
     switch (type) {
       case 'achievement': return 'bg-yellow-50/40';
       case 'success': return 'bg-green-50/40';
@@ -115,17 +156,48 @@ export const NotificationBell = () => {
             className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50 max-h-[80vh] flex flex-col"
           >
             {/* Header */}
-            <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+            <div className="p-4 border-b border-gray-200 flex items-center justify-between gap-3">
               <h3 className="text-lg font-bold text-primary">Notifications</h3>
-              {unreadCount > 0 && (
-                <button
-                  onClick={() => markAllReadMutation.mutate()}
-                  className="text-xs text-secondary hover:underline"
-                  disabled={markAllReadMutation.isPending}
-                >
-                  Mark all as read
-                </button>
-              )}
+              <div className="flex items-center gap-3">
+                {unreadCount > 0 && (
+                  <button
+                    onClick={() => markAllReadMutation.mutate()}
+                    className="text-xs text-secondary hover:underline"
+                    disabled={markAllReadMutation.isPending}
+                  >
+                    Mark all as read
+                  </button>
+                )}
+                {notifications.length > 0 && (
+                  <button
+                    onClick={() => clearAllMutation.mutate()}
+                    className="text-xs font-semibold text-rose-600 hover:underline disabled:opacity-50"
+                    disabled={clearAllMutation.isPending}
+                  >
+                    {clearAllMutation.isPending ? 'Clearing…' : 'Clear all'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="border-b border-gray-100 bg-slate-50/70 px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-800">Browser alerts</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {browserPermission === 'granted' ? 'Enabled for this browser.'
+                      : browserPermission === 'denied' ? 'Blocked by browser settings.'
+                      : browserPermission === 'unsupported' ? 'Not supported by this browser.'
+                      : 'Get alerts while AptiIQ is open in another tab.'}
+                  </p>
+                </div>
+                {browserPermission === 'default' && (
+                  <button type="button" onClick={() => { void enableBrowserNotifications(); }} className="min-h-9 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                    Enable
+                  </button>
+                )}
+              </div>
+              {browserPermission === 'denied' && <p className="mt-2 text-xs text-slate-500">To turn them on, allow notifications for AptiIQ in your browser’s site settings.</p>}
             </div>
 
             {/* List */}
@@ -133,7 +205,8 @@ export const NotificationBell = () => {
               {notifications.length === 0 ? (
                 <div className="p-8 text-center text-gray-500">
                   <div className="text-4xl mb-2">{<AppIcon glyph="🔔" />}</div>
-                  <p>No notifications yet</p>
+                  <p className="font-semibold text-slate-700">You’re all caught up</p>
+                  <p className="mt-1 text-sm text-slate-500">New updates will appear here.</p>
                 </div>
               ) : (
                 <div className="divide-y divide-gray-100">
@@ -142,28 +215,34 @@ export const NotificationBell = () => {
                       key={notification.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className={`p-4 hover:bg-gray-50 cursor-pointer transition-smooth group ${getTypeBg(notification.type, notification.read)}`}
-                      onClick={() => !notification.read && markReadMutation.mutate(notification.id)}
+                      className={`p-4 transition-smooth group ${
+                        notification.read ? 'bg-white opacity-75 hover:opacity-100' : getTypeBg(notification.type)
+                      }`}
                     >
                       <div className="flex gap-3">
                         <div className="text-2xl flex-shrink-0"><AppIcon glyph={notification.icon} /></div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-1">
-                            <h4 className="font-semibold text-primary text-sm">{notification.title}</h4>
-                            <div className="flex items-center gap-1 flex-shrink-0">
-                              {!notification.read && <span className="w-2 h-2 bg-secondary rounded-full" />}
-                              <button
-                                onClick={(e) => { e.stopPropagation(); deleteMutation.mutate(notification.id); }}
-                                className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 text-xs transition-opacity"
-                                title="Delete"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-1">{notification.message}</p>
-                          <span className="text-xs text-gray-400">{getTimeAgo(notification.createdAt)}</span>
-                        </div>
+                        <button type="button" className="min-w-0 flex-1 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
+                          aria-label={notification.read ? `${notification.title}. ${notification.message}` : `Mark as read: ${notification.title}. ${notification.message}`}
+                          onClick={() => {
+                            if (!notification.read) markReadMutation.mutate(notification.id);
+                          }}>
+                          <span className="mb-1 flex items-start gap-2">
+                            <span className="flex-1 font-semibold text-primary text-sm">{notification.title}</span>
+                            {!notification.read && (
+                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-secondary" aria-label="Unread" />
+                            )}
+                          </span>
+                          <span className="mb-1 block text-sm text-gray-600">{notification.message}</span>
+                          <span className="block text-xs text-gray-400">{getTimeAgo(notification.createdAt)}</span>
+                        </button>
+                        <button
+                          onClick={() => deleteMutation.mutate(notification.id)}
+                          aria-label={`Dismiss ${notification.title}`}
+                          className="min-h-8 min-w-8 shrink-0 rounded-md text-gray-400 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 text-xs transition-colors"
+                          title="Dismiss notification"
+                        >
+                          ×
+                        </button>
                       </div>
                     </motion.div>
                   ))}
@@ -173,7 +252,11 @@ export const NotificationBell = () => {
 
             {notifications.length > 0 && (
               <div className="p-3 border-t border-gray-200 text-center">
-                <span className="text-sm text-gray-500">{notifications.length} notification{notifications.length !== 1 ? 's' : ''}</span>
+                <span className="text-sm text-gray-500">
+                  {unreadCount > 0
+                    ? `${unreadCount} unread · ${notifications.length} recent`
+                    : `${notifications.length} recent notification${notifications.length !== 1 ? 's' : ''}`}
+                </span>
               </div>
             )}
           </motion.div>
