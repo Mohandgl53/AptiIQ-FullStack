@@ -54,11 +54,10 @@ Render free web services sleep after ~15 minutes without traffic, and Neon's fre
 
 ### The free always-on recipe
 
-1. **Primary ping: an external scheduler at 4-minute intervals.**
-   - Create a free monitor at [cron-job.org](https://cron-job.org) (or UptimeRobot / Better Stack) for `https://<api-host>/api/health`, every 4 minutes, enabled 24/7.
-   - 4 minutes is below Neon's 5-minute suspend threshold, so the database never suspends, and well below Render's 15-minute sleep threshold, so the API never sleeps.
-   - Why external: GitHub's scheduled workflows are best-effort (often delayed) and are disabled after 60 days of repository inactivity.
-2. **Backup ping: GitHub Actions.** `.github/workflows/keep-alive.yml` pings `${BACKEND_URL}/api/health` every 5 minutes. Set a repository variable `BACKEND_URL` (Settings → Secrets and variables → Actions → Variables) to the API origin such as `https://aptiq-api.onrender.com`. It runs even if the external monitor lapses.
+1. **In-process keep-alive (primary).** When the API runs on Render, `startKeepAlive()` (`backend/src/lib/keepAlive.ts`) starts a cron job inside the server that requests its own `GET /api/health` every 4 minutes. Render sets `RENDER_EXTERNAL_URL` automatically; set `KEEP_ALIVE_MINUTES` (1–14) to tune the interval, or `KEEP_ALIVE_URL` to override the target. Because the health check runs a database query, this keeps both the API and Neon warm without any external service. It cannot *wake* a sleeping server, only prevent sleep.
+2. **External wake-up ping (backup).**
+   - `.github/workflows/keep-alive.yml` pings `${BACKEND_URL}/api/health` every 5 minutes (defaults to `https://aptiiq-api-live.onrender.com`; override with the repository variable `BACKEND_URL`). GitHub schedules are best-effort and can be delayed.
+   - For a reliable wake-up, add a free 4-minute monitor at [cron-job.org](https://cron-job.org) or UptimeRobot for the same URL.
 3. **Uptime alert (free):** point UptimeRobot at the same URL with email alerts, so you notice real downtime instead of a warm-but-broken API.
 
 ### Quotas to respect

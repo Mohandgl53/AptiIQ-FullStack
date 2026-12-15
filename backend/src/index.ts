@@ -8,6 +8,7 @@ import path from 'node:path';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { generalLimiter } from './middleware/rateLimiter.js';
+import { startKeepAlive } from './lib/keepAlive.js';
 import { logger } from './config/logger.js';
 import { isEmailConfigured } from './config/mailer.js';
 import { UPLOADS_DIR_PATH } from './config/upload.js';
@@ -144,6 +145,8 @@ httpServer.listen(PORT, () => {
   console.log(`📚 API available at http://localhost:${PORT}/api`);
   console.log(`🏥 Health check at http://localhost:${PORT}/api/health`);
   console.log(`🔌 Socket.io ready`);
+  // Keeps the free-tier host and database awake when deployed.
+  startKeepAlive();
 });
 
 // Graceful shutdown
