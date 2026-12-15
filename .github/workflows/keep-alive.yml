@@ -4,19 +4,15 @@ name: Keep backend awake
 # Neon compute suspends after ~5 minutes of inactivity. A request to the API's
 # health endpoint (which runs a database query) wakes both.
 #
-# Set the deployed API base URL as a repository variable named BACKEND_URL,
-# for example https://aptiq-api.onrender.com (Settings -> Secrets and
-# variables -> Actions -> Variables). Without it this workflow does nothing.
-#
-# Note: GitHub's shortest reliable schedule is every 5 minutes and runs can be
-# delayed, so this keeps Render awake well but may not keep Neon awake 100% of
-# the time. For a guaranteed always-on database, use a 4-minute ping from a
-# service like cron-job.org, or disable scale-to-zero on a paid Neon plan.
+# Pings the deployed API by default. Set a repository variable named
+# BACKEND_URL (Settings -> Secrets and variables -> Actions -> Variables) to
+# point somewhere else. For a database that never suspends, also add a
+# 4-minute external ping (see docs/deployment.md).
 
 on:
   schedule:
     # GitHub's minimum is 5 minutes, and runs can be delayed. Pair this with
-    # an external 4-minute ping (see docs/deployment.md) for full coverage.
+    # an external 4-minute ping for full coverage.
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
@@ -24,32 +20,20 @@ concurrency:
   group: keep-alive
   cancel-in-progress: true
 
+env:
+  BACKEND_URL: ${{ vars.BACKEND_URL || 'https://aptiiq-api-live.onrender.com' }}
+
 jobs:
   ping:
     name: Ping the API health endpoint
     runs-on: ubuntu-latest
-    timeout-minutes: 1
+    timeout-minutes: 2
     steps:
-      - name: Check configuration
-        id: config
-        env:
-          BACKEND_URL: ${{ vars.BACKEND_URL }}
-        run: |
-          if [ -z "$BACKEND_URL" ]; then
-            echo "BACKEND_URL repository variable is not set - skipping ping."
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Ping health endpoint
-        if: steps.config.outputs.configured == 'true'
-        env:
-          BACKEND_URL: ${{ vars.BACKEND_URL }}
         run: |
           url="${BACKEND_URL%/}/api/health"
           echo "Pinging $url"
-          code=$(curl --silent --show-error --location --max-time 60 --output /tmp/health.json --write-out '%{http_code}' "$url" || true)
+          code=$(curl --silent --show-error --location --max-time 90 --output /tmp/health.json --write-out '%{http_code}' "$url" || true)
           cat /tmp/health.json 2>/dev/null || true
           echo
           echo "HTTP $code"
