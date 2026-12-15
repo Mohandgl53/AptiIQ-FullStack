@@ -48,7 +48,28 @@ Any container host works. Build `backend/Dockerfile`, provide the variables list
 
 The same `dist/` output works on Netlify, Cloudflare Pages, GitHub Pages, or any static CDN. Configure an SPA fallback so unknown routes serve `index.html`.
 
-## 3. Post-deployment checklist
+## 3. Keeping free tiers awake (optional)
+
+Render free web services sleep after ~15 minutes without traffic, and Neon's free compute suspends after ~5 minutes idle. A periodic request to the API's health endpoint wakes both, because `GET /api/health` runs a database query.
+
+### The free always-on recipe
+
+1. **Primary ping: an external scheduler at 4-minute intervals.**
+   - Create a free monitor at [cron-job.org](https://cron-job.org) (or UptimeRobot / Better Stack) for `https://<api-host>/api/health`, every 4 minutes, enabled 24/7.
+   - 4 minutes is below Neon's 5-minute suspend threshold, so the database never suspends, and well below Render's 15-minute sleep threshold, so the API never sleeps.
+   - Why external: GitHub's scheduled workflows are best-effort (often delayed) and are disabled after 60 days of repository inactivity.
+2. **Backup ping: GitHub Actions.** `.github/workflows/keep-alive.yml` pings `${BACKEND_URL}/api/health` every 5 minutes. Set a repository variable `BACKEND_URL` (Settings → Secrets and variables → Actions → Variables) to the API origin such as `https://aptiq-api.onrender.com`. It runs even if the external monitor lapses.
+3. **Uptime alert (free):** point UptimeRobot at the same URL with email alerts, so you notice real downtime instead of a warm-but-broken API.
+
+### Quotas to respect
+
+- Render free: 750 instance-hours/month. One service awake 24/7 uses ~730, so avoid running other free services on the same account.
+- Neon free: a compute-hour allowance sized for roughly one small always-on compute. It fits, but leaves little headroom for heavy traffic - if you exceed it, let the database scale to zero and accept the ~1 s wake instead of paying.
+- If Render runs out of hours, it suspends the service regardless of pings; the same applies to Neon's compute allowance.
+
+A paid Render instance (no sleep) plus Neon scale-to-zero is the better long-term balance once the project matters more than a few dollars a month.
+
+## 4. Post-deployment checklist
 
 - [ ] `GET /api/health` reports the database as healthy.
 - [ ] `CORS_ORIGIN` exactly matches the production frontend origin.
