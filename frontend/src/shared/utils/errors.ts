@@ -18,6 +18,10 @@ export function getApiErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+export function isTimeoutError(error: unknown): boolean {
+  return isAxiosError(error) && (error.code === 'ECONNABORTED' || /timeout/i.test(error.message || ''));
+}
+
 /**
  * Extracts a human-readable message from an unknown thrown value, preferring
  * the `error` field returned by the AptiIQ API.
@@ -27,6 +31,9 @@ export function getErrorMessage(error: unknown, fallback: string): string {
     const body = error.response?.data as ApiErrorBody | undefined;
     if (typeof body?.error === 'string' && body.error.trim()) return body.error;
     if (typeof body?.message === 'string' && body.message.trim()) return body.message;
+    if (isTimeoutError(error)) {
+      return 'The server took too long to respond. It may be waking up - please try again in a moment.';
+    }
     if (error.message) return error.message;
   }
   if (error instanceof Error && error.message) return error.message;

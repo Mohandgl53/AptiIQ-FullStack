@@ -23,7 +23,9 @@ import type {
 // Create axios instance
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  // Render's free tier can take up to a minute to wake from sleep, so give
+  // requests enough room for a cold start instead of failing at 10s.
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
   },
