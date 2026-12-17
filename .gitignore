@@ -87,3 +87,5 @@ backend/prisma/append*.cjs
 playwright-report/
 test-results/
 blob-report/
+
+backups/

@@ -1,0 +1,38 @@
+name: Database backup
+
+on:
+  schedule:
+    # Daily at 02:30 UTC.
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secret
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::NEON_DATABASE_URL is not set. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Dump the database
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          mkdir -p backups
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          pg_dump -d "$DATABASE_URL" -Fc --no-owner --no-privileges --file="backups/aptiq-$stamp.dump"
+          ls -lh backups
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: backups/*.dump
+          retention-days: 30
