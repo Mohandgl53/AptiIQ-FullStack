@@ -6,10 +6,10 @@ as each task is completed. Legend: [ ] pending, [~] in progress, [x] done,
 
 ## 1. Database backup and restore procedure
 
-- [ ] Backup script committed
-- [ ] Scheduled backup workflow committed
-- [ ] One real backup taken and restore-tested
-- [ ] Restore documented
+- [x] Backup script committed (`scripts/backup-db.ps1`)
+- [x] Scheduled backup workflow committed (`.github/workflows/db-backup.yml`, needs the `NEON_DATABASE_URL` secret)
+- [x] One real backup taken and restore-tested (923 lessons / 5,183 questions / 150 topics restored identically)
+- [x] Restore documented (script header; the Neon `pg_attver` attribute must be filtered for a stock server)
 
 ## 2. Retrofit every topic to 8 pages per lesson
 
@@ -23,11 +23,11 @@ as each task is completed. Legend: [ ] pending, [~] in progress, [x] done,
 
 ## 4. QA pass (API level, since the UI cannot be seen here)
 
-- [ ] Backend starts clean
-- [ ] Auth flow
-- [ ] Curriculum endpoints
-- [ ] Lesson reader payload
-- [ ] Test engine start + server-side expiry
+- [x] Backend starts clean (`/api/health` returns ok)
+- [x] Auth flow (student login returns a token and role)
+- [x] Curriculum endpoints (3 domains, 150 topics)
+- [x] Lesson reader payload (10 Permutations lessons returned with full markdown content)
+- [x] Test engine start + server-side expiry (test started with `expiresAt` set and scope snapshot recorded)
 
 ## 5. Refresh the integration tests
 
