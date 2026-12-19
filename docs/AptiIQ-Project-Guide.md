@@ -227,4 +227,78 @@ API, SPA, REST, JWT, OAuth, ORM, Prisma, PostgreSQL, Neon, Vercel, Render, middl
 
 ---
 
+# APPENDIX A - BUTTON BY BUTTON, FILE BY FILE
+
+## A.1 Project structure
+
+- AptiIQ App/
+  - frontend/ (React, TypeScript, Vite)
+    - src/app/router.tsx - URL to page mapping.
+    - src/features/auth - login, register, Google sign-in.
+    - src/features/learning - Learn pages and the lesson reader.
+    - src/features/test-engine - taking a test and the results page.
+    - src/features/admin - AdminPage and admin/components.
+    - src/features/teacher - teacher dashboard, classes.
+    - src/features/profile - badges, streaks, history.
+    - src/shared/ui - reusable Card, Skeleton, Pagination.
+    - src/services/api.ts - the Axios client (JWT header, timeout).
+  - backend/ (Express, TypeScript)
+    - src/index.ts - app bootstrap, HTTP server, Socket.io.
+    - src/routes - auth, learning, test, admin, teacher, student, upload, profile.
+    - src/controllers - parse the request, call a service.
+    - src/services - business logic (curriculumService, questionScopeService, testService, adminService).
+    - src/middleware - auth (JWT and roles), validation (Zod), rate limiting.
+    - src/config - database (Prisma), logger, upload.
+    - src/lib - keepAlive.ts, the in-process cron.
+    - prisma/schema.prisma - the single source of truth.
+    - prisma/migrations - 14 versioned SQL migrations.
+    - prisma/import*.cjs - content importers.
+    - test - integration tests.
+  - docs - deployment notes, this guide, the readiness tracker.
+  - scripts - backup and PDF builder.
+  - .github/workflows - keep-alive and database backup.
+
+## A.2 The universal pipeline
+
+Button in React, then the Axios client with the JWT header, then the Express route, then middleware (CORS, rate limit, authenticate, Zod validation), then the controller, then the service, then Prisma, then PostgreSQL. Back comes a JSON envelope (success, data, message, timestamp), cached by TanStack Query, and React re-renders.
+
+Every button in the app is a variation of this same path - say that sentence and you can explain any feature.
+
+## A.3 Button example: Login
+
+1. On the login page (features/auth) the user enters the email and password and clicks Login.
+2. services/api.ts sends POST /api/auth/login with a JSON body through Axios.
+3. backend/src/routes/auth.ts matches the route; the Zod schema validates the body.
+4. controllers/authController.ts takes the body and calls the service.
+5. services/authService.ts uses Prisma to find the user by email, bcrypt compares the password, and a JWT access token plus a refresh token are created (the refresh token is stored in refresh_tokens).
+6. PostgreSQL: one user row read, one refresh-token row written.
+7. The response is { success: true, data: { user, accessToken, refreshToken } }.
+8. The frontend saves the token, Axios attaches Authorization: Bearer ... to every later call, and the router goes to the dashboard.
+
+Say: "The password is never stored - only its bcrypt hash. The access token is stateless; the refresh token is stored so sessions can be revoked."
+
+## A.4 Button example: Open a topic
+
+1. LearnDomainPage lists units and topics from GET /api/learning/curriculum (cached by TanStack Query).
+2. Clicking a topic navigates to /learn/topics/:topicId/lessons.
+3. TopicLessonsPage calls GET /api/learning/curriculum/topics/:topicId/lessons.
+4. The authenticate middleware verifies the JWT; the learning service uses Prisma to fetch the topic header and its lessons with the full markdown content.
+5. LessonDetailPage renders it through LessonContent.tsx, which treats each ## heading as one book page, turns bold-labelled lines (Core rule, Recognition clues) into callout cards and paginates with Prev and Next.
+6. Finishing calls POST /api/learning/lessons/:id/complete, writing LessonProgress; progress bars update and a badge may be awarded.
+
+## A.5 Button example: Start a test
+
+1. POST /api/tests/start with testType, questionCount and scope.
+2. questionScopeService.resolve turns DOMAIN, UNIT, TOPIC, TOPICS, LEGACY_CHAPTER or ALL into one Prisma where clause.
+3. testService picks random questions (seeded), creates the Test and one TestAnswer per question, and sets expiresAt.
+4. Answers save through POST /api/tests/:id/answers and are rejected after expiresAt.
+5. Submit grades the test - or marks it AUTO_SUBMITTED when time ran out.
+
+## A.6 The 30-second spoken version
+
+"The frontend is a React SPA. A click calls an endpoint through an Axios client carrying a JWT. Express runs CORS, a rate limiter, the auth middleware and Zod validation before the controller. The controller calls a service, which talks to PostgreSQL through Prisma, and the JSON returns to TanStack Query, which caches it and re-renders the page. For tests, the scope service builds the question set, the server sets the expiry time, and answers after it are rejected."
+
+---
+
 End of guide. Built from the AptiIQ repository and its documentation.
+
