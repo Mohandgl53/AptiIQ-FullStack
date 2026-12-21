@@ -9,6 +9,7 @@ on:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -21,11 +22,21 @@ jobs:
             exit 1
           fi
 
+      - name: Install the newest PostgreSQL client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+          echo "Using: $(pg_dump --version)"
+
       - name: Dump the database
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
           mkdir -p backups
+          echo "Server: $(psql "$DATABASE_URL" -t -A -c 'show server_version')"
           stamp=$(date -u +%Y%m%d-%H%M%S)
           pg_dump -d "$DATABASE_URL" -Fc --no-owner --no-privileges --file="backups/aptiq-$stamp.dump"
           ls -lh backups
