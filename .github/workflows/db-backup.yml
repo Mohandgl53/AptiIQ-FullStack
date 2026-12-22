@@ -46,4 +46,4 @@ jobs:
         with:
           name: db-backup
           path: backups/*.dump
-          retention-days: 30
+          retention-days: 90
